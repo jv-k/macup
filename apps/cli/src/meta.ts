@@ -98,6 +98,8 @@ export interface PluginDoc {
   commands: PluginCommandDoc[];
   /** Present when some verb runs as root and asks for a password. */
   elevation?: ElevationDoc;
+  /** True when `track` writes each package's ID next to its name (ADR 0090 amendment). */
+  identifies?: boolean;
   /** Present on `all`: the plugin ids it runs a verb on, in order. */
   constituents?: string[];
 }
@@ -371,6 +373,7 @@ function pluginDoc(plugin: Plugin, facts: PluginFacts): PluginDoc {
       ? { elevation: { verbs: [...rootVerbs], plugins: [...facts.elevatingPlugins] } }
       : {}),
     ...(facts.constituents ? { constituents: [...facts.constituents] } : {}),
+    ...(plugin.identify ? { identifies: true } : {}),
   };
 }
 
@@ -460,7 +463,8 @@ export function docsMetadata(): DocsMetadata {
       },
       ...ApplistKeySchema.options.map((key) => ({
         key,
-        type: 'list of names',
+        // An App Store entry may also carry its app's ID (ADR 0090 amendment).
+        type: key === 'appstore' ? 'list of names, or of `{ name, id }` pairs' : 'list of names',
         description: CONFIG_DESCRIPTIONS[key] ?? '',
       })),
       {

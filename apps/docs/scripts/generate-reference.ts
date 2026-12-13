@@ -143,6 +143,10 @@ function pluginIntro(p: PluginDoc): string {
   } else {
     out += 'It tracks no packages, so it has no `track`, `pin` or `skip` verbs.\n\n';
   }
+  if (p.identifies) {
+    out += `\`macup ${p.id} track\` writes each package's ID next to its name, and a new Mac installs by that ID. `;
+    out += 'It takes a name or an ID. See the [applist schema](/docs/reference/config-schema).\n\n';
+  }
   return out;
 }
 

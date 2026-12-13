@@ -91,3 +91,44 @@ Alternatives considered, and rejected:
 A fallback-listed app that the user relabelled in a bundle matches by name, so it is missed, as it
 was before this ADR. `bundle create` leaves such an app out, as it does any app with no App Store
 id on the machine. Uninstalling a ref with no id fails without running `mas`.
+
+
+## Amendment: an App Store entry holds its ID next to its name (2026-12-13, #730)
+
+`appBundles` above finds an App Store app by the name `mas list` prints, and the applist held
+App Store apps by that name alone. But `mas install` in mas 7 takes only an App Store ID. On a
+new Mac no listed app has an ID yet, so `mas install "Things 3"` failed for every App Store app,
+and an applist could not reproduce a machine's App Store apps.
+
+**The applist stores the ID next to the name, as a Brewfile does** (`mas "Xcode", id: 497799835`).
+An `appstore` entry is a name, as before, or `{ name: Things 3, id: 904280696 }`. The store writes
+the object form as a one-line flow map with the ID bare, and reads the ID as a string. A
+name-only applist stays valid, so `SCHEMA_VERSION` stays 1 and no migration runs.
+
+- **Only a person's command writes an ID.** `macup appstore track <name>` takes the ID from
+  `mas list` when the app is installed here, else from the one `mas search` result with that
+  exact title, case aside. Several apps with the title, or none, write nothing for that name:
+  `track` lists the candidates with their IDs and exits 1. `macup appstore track <id>` writes
+  the name `mas` reports. Tracking a name-only entry again adds its ID in place, its comments
+  kept. `--dry-run` resolves and prints the IDs and writes nothing. `macup init` writes the ID
+  `mas list` gives each app it adds. A read never writes the applist (#708).
+- **`Plugin.identify?(ctx, inputs)` finds the IDs.** An optional operation, signalled by presence
+  (ADR 0039): one answer per input, the name and ID it found or the candidates. `appstore`
+  implements it. The host's `trackPackages` asks it, so `track` and the Dashboard's fix write
+  through one path, and the host learns no backend's lookup.
+- **Install and update use the ID.** The install plan puts an entry's ID on its ref, as the
+  tracked view already did for a bundle's label (ADR 0090), and the applist's own ID comes
+  before a bundle's. A name-only entry is still tried by name, and its failure names
+  `macup appstore track <name>`.
+- **Doctor warns.** The Applist group warns when an entry of a plugin with `identify` has no ID,
+  names the entries, says a new Mac cannot install them, and hints the `track` that fixes them.
+  The finding carries the names as its `fix`, and the Dashboard's Doctor window shows a Fix IDs
+  button, on `f`, that runs the same track, says what it wrote and the candidates of each app it
+  could not match, then runs the checks again.
+
+`appBundles` is unchanged: the bundle path still comes from the name.
+
+Alternatives: macup fills the IDs in on a read, from `mas list`. A read must never write the
+applist (#708), and an app that is not installed has no ID there. A separate `appstore-ids` map
+beside the names. Two lists that must agree drift apart, and a Brewfile reader expects the ID on
+the entry.

@@ -127,7 +127,7 @@ const AppStoreId = z
  * One `appstore` entry (#730): the app's name, or the name with its App Store
  * id, `{ name: Things 3, id: 904280696 }`. `mas install` takes only an id, so
  * a name-only entry cannot be installed on a new Mac. Both forms load, so an
- * applist written before the id form stays valid (ADR 0077 amendment).
+ * applist written before the id form stays valid (ADR 0090 amendment).
  */
 export const AppStoreEntrySchema = z.union([
   z.string(),

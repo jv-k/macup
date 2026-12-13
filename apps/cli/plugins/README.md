@@ -230,5 +230,5 @@ writes each id beside its name as `{ name, id }`, and writes nothing for an
 unmatched input. The doctor warns about the plugin's tracked names that carry
 no id, and the Dashboard's Doctor window offers Fix IDs for them. Presence is
 the signal, as with `search`. appstore implements it with `mas list`, then
-`mas search` for a name and `mas info` for an id (ADR 0077 amendment). A
+`mas search` for a name and `mas info` for an id (ADR 0090 amendment). A
 plugin that installs by name declares nothing.

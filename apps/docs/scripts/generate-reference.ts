@@ -47,16 +47,21 @@ function prose(text: string, keys: readonly string[] = []): string {
         .replace(/</g, '&lt;')
         .replace(/(^|[\s(])(--[a-z][a-z-]*)/g, '$1`$2`');
       for (const key of keys) {
-        out = out.replace(new RegExp(`(^|[\\s(])(${key.replace(/\./g, '\\.')})(?=[\\s,.)]|$)`, 'g'), '$1`$2`');
+        out = out.replace(new RegExp(`(^|[\\s(])(${escapeRegExp(key)})(?=[\\s,.)]|$)`, 'g'), '$1`$2`');
       }
       return out;
     })
     .join('');
 }
 
-// A table cell: no line breaks, and a `|` escaped so it does not end the cell.
+// A table cell: no line breaks, and a `\` or a `|` escaped, so a `|` does not end the cell.
 function cell(text: string): string {
-  return text.replace(/\n/g, ' ').replace(/\|/g, '\\|');
+  return text.replace(/\n/g, ' ').replace(/[\\|]/g, '\\$&');
+}
+
+// `text` as a regular expression that matches it literally.
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function argLabel(a: ArgDoc): string {

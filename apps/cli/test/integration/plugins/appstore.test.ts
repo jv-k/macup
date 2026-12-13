@@ -164,6 +164,7 @@ describe('appstore plugin: install from the applist (#730)', () => {
       ['mas', 'install', 'Bear'],
     ]);
     expect(failed).toBeInstanceOf(ErrMutateFailed);
+    expect((failed as ErrMutateFailed).exitCode).toBe(1);
     const [bear] = (failed as ErrMutateFailed).failures;
     expect(bear?.ref.name).toBe('Bear');
     expect(bear?.message).toContain('Invalid app ID: Bear');

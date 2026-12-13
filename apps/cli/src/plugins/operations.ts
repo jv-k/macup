@@ -1022,6 +1022,16 @@ export interface TrackChange {
 /** An input to `track` that names no single package, with the packages it could mean (#730). */
 export type Unidentified = Extract<Identified, { readonly candidates: unknown }>;
 
+/**
+ * Why `track` wrote nothing for an input (#730), as the command line and the
+ * Doctor window both say it: several apps have the name, none has, or no app
+ * has the ID.
+ */
+export function unmatchedWhy(u: Pick<Unidentified, 'reason' | 'candidates'>): string {
+  if (u.reason === 'several') return `${u.candidates.length} apps have this name`;
+  return u.reason === 'no-id' ? 'no app has this ID' : 'no app has this name';
+}
+
 /** How one {@link trackPackages} call runs. */
 export interface TrackOptions {
   /** The context a plugin that identifies its packages asks its backend through. Without it, names are tracked as typed. */
@@ -1050,24 +1060,32 @@ export async function trackPackages(
   const key = trackedKey(plugin.manifest, subtype);
   const { ctx } = opts;
   if (plugin.identify === undefined || ctx === undefined) {
-    const stage = () => ({ key, ...store.add(key, names), ids: {}, unmatched: [] });
-    return writeApplist(store, 'track', stage, opts.dryRun);
+    return writeApplist(store, 'track', () => stageTrack(store, key, names), opts.dryRun);
   }
   await plugin.check(ctx);
   const found = await plugin.identify(ctx, names);
+  // An input tracked as typed keeps its spelling, so `things 3` takes the id
+  // of the `Things 3` the backend names rather than gaining a second entry.
+  const tracked = new Set(store.list(key));
   const ids = new Map<string, string>();
   const unmatched: Unidentified[] = [];
   for (const f of found) {
-    if ('id' in f) ids.set(f.name, f.id);
+    if ('id' in f) ids.set(tracked.has(f.input) ? f.input : f.name, f.id);
     else unmatched.push(f);
   }
-  const stage = () => ({
-    key,
-    ...store.add(key, [...ids.keys()], ids),
-    ids: Object.fromEntries(ids),
-    unmatched,
-  });
+  const stage = () => ({ ...stageTrack(store, key, [...ids.keys()], ids), unmatched });
   return writeApplist(store, 'track', stage, opts.dryRun);
+}
+
+// The change `track` stages for one key: the names added, with the id of
+// each that has one, and no unmatched input.
+function stageTrack(
+  store: ApplistStore,
+  key: ApplistKey,
+  names: readonly string[],
+  ids: ReadonlyMap<string, string> = new Map(),
+): TrackChange {
+  return { key, ...store.add(key, names, ids), ids: Object.fromEntries(ids), unmatched: [] };
 }
 
 /** What `untrack` staged: the key it wrote and the names split by whether they were there. */
@@ -1104,6 +1122,8 @@ export interface ApplistGroup {
   readonly plugin: Plugin;
   readonly subtype?: string | undefined;
   readonly names: readonly string[];
+  /** The id the backend gave a name, written beside it: an App Store app's (#730). */
+  readonly ids?: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -1119,9 +1139,10 @@ export function trackGroups(
   const keyed = groups.map((g) => ({
     key: trackedKey(g.plugin.manifest, g.subtype),
     names: g.names,
+    ids: new Map(Object.entries(g.ids ?? {})),
   }));
   return writeApplist(store, 'track', () =>
-    keyed.map(({ key, names }) => ({ key, ...store.add(key, names), ids: {}, unmatched: [] })),
+    keyed.map(({ key, names, ids }) => stageTrack(store, key, names, ids)),
   );
 }
 

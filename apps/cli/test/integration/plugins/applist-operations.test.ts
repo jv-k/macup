@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import appstorePlugin from '../../../plugins/appstore';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import { ConfigStore } from '../../../src/config/store';
@@ -17,6 +18,7 @@ import {
   type ApplistWriteResult,
   pinPackage,
   skipPackages,
+  trackGroups,
   trackPackages,
   unpinPackage,
   unskipPackages,
@@ -317,5 +319,20 @@ describe('skipPackages / unskipPackages', () => {
     expect(result.changed).toBe(false);
     expect(await backups()).toEqual([]);
     expect(await readFile(applistPath, 'utf8')).toBe(before);
+  });
+});
+
+describe('trackGroups', () => {
+  // Catches a Dashboard track or first-run setup that drops the id the
+  // backend listed, which leaves the App Store app name-only (#730).
+  it('writes the id each group carries beside its name', async () => {
+    const store = await storeFrom('notify: true\n');
+    const result = await trackGroups(store, [
+      { plugin: appstorePlugin, names: ['GarageBand'], ids: { GarageBand: '682658836' } },
+    ]);
+    expect(result.saved).toBe(true);
+    expect(await readFile(applistPath, 'utf8')).toContain(
+      'appstore:\n  - { name: GarageBand, id: 682658836 }\n',
+    );
   });
 });

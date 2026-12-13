@@ -24,6 +24,7 @@ import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { authorizeRun, dryRunElevationNote } from '../plugins/elevation';
+import { trackByIdCommand } from '../plugins/helpers';
 import {
   type MutationMode,
   type MutationReport,
@@ -42,6 +43,7 @@ import {
   pinPackage,
   skipPackages,
   trackPackages,
+  unmatchedWhy,
   unpinPackage,
   unskipPackages,
   untrackPackages,
@@ -129,15 +131,9 @@ export function makeCtx(deps: CommandDeps): PluginContext {
  * Say why `track` wrote nothing for one input (#730): several packages have
  * its name, or none has, then each candidate on a line of its own, id first.
  */
-function reportUnmatched({ input, candidates }: Unidentified): void {
-  const title = input.toLowerCase();
-  const several = candidates.length > 1 && candidates.every((c) => c.name.toLowerCase() === title);
-  const why = several
-    ? `${candidates.length} apps have this name`
-    : /^\d+$/.test(input)
-      ? 'no app has this ID'
-      : 'no app has this name';
-  log.printErr(log.warning(`${input}: ${why}, so nothing was written for it`));
+function reportUnmatched(u: Unidentified): void {
+  log.printErr(log.warning(`${u.input}: ${unmatchedWhy(u)}, so nothing was written for it`));
+  const { candidates } = u;
   for (const c of candidates) log.printErr(`  ${c.id}  ${c.name}`);
 }
 
@@ -609,7 +605,7 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
             list.map((n) => (ids[n] === undefined ? n : `${n} (${ids[n]})`)).join(', ');
           for (const u of unmatched) reportUnmatched(u);
           if (unmatched.length > 0) {
-            log.printErr(`Track by ID: macup ${manifest.id} track <id>`);
+            log.printErr(`Track by ID: ${trackByIdCommand(manifest.id)}`);
             process.exitCode = 1;
           }
           if (dryRun) {

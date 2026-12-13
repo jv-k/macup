@@ -39,6 +39,16 @@ export function shellWord(word: string): string {
 }
 
 /**
+ * The `track` a person runs to give packages their ids (#730): the
+ * command the doctor's hint, a failed install and a failed track all print.
+ * With no names it ends in `<id>`, for a name that matched no single package.
+ */
+export function trackByIdCommand(pluginId: string, names: readonly string[] = []): string {
+  const words = names.length === 0 ? ['<id>'] : names.map(shellWord);
+  return `macup ${pluginId} track ${words.join(' ')}`;
+}
+
+/**
  * The cap itself, over any failure text. The single-plugin command loop
  * (#162) applies it to the message of a bare Error a plugin threw, so the
  * report carries one truncation rule whether the text came from a subprocess

@@ -402,11 +402,17 @@ export interface IdentifiedPackage {
 
 /**
  * What {@link Plugin.identify} found for one input: the one package it names,
- * or the candidates when several or none match, each with its id.
+ * or the candidates when several or none match, each with its id. `reason`
+ * says which: several packages have the name, none has it, or no package
+ * has the id typed.
  */
 export type Identified =
   | ({ readonly input: string } & IdentifiedPackage)
-  | { readonly input: string; readonly candidates: readonly IdentifiedPackage[] };
+  | {
+      readonly input: string;
+      readonly reason: 'several' | 'no-name' | 'no-id';
+      readonly candidates: readonly IdentifiedPackage[];
+    };
 
 /**
  * One backend, behind the host's single contract. Adding a backend is a new

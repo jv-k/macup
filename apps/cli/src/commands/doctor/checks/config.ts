@@ -14,12 +14,12 @@ import { basename, join } from 'node:path';
 import { backupFileRe, backupPrefixFor } from '../../../config/backup';
 import { selectorLabel } from '../../../config/paths';
 import type { Tracked } from '../../../config/store';
-import { shellWord } from '../../../plugins/helpers';
+import { trackByIdCommand } from '../../../plugins/helpers';
 import { errorMessage } from '../../../plugins/probe';
 import { buildConfigReport } from '../../config';
 import { type CheckDeps, type CheckResult, type Section, formatBytes } from '../report';
 
-function checkConfigDir(deps: CheckDeps): CheckResult {
+function checkConfigDir(deps: Pick<CheckDeps, 'paths'>): CheckResult {
   const dir = deps.paths.configDir;
   if (!existsSync(dir)) {
     return { level: 'ok', label: 'Config dir', detail: `${dir} — not created yet` };
@@ -40,7 +40,7 @@ function checkConfigDir(deps: CheckDeps): CheckResult {
   }
 }
 
-async function checkBackups(deps: CheckDeps): Promise<CheckResult> {
+async function checkBackups(deps: Pick<CheckDeps, 'paths'>): Promise<CheckResult> {
   const dir = deps.paths.backupDir;
   // Scoped to the active applist (#17): another applist's snapshots can share
   // this directory, and counting them here would credit them to the wrong
@@ -83,7 +83,7 @@ async function checkBackups(deps: CheckDeps): Promise<CheckResult> {
  * new Mac cannot install them. The hint and the Dashboard's fix both track
  * them again, which writes their ids.
  */
-function missingIds(deps: CheckDeps, tracked: readonly Tracked[]): CheckResult[] {
+function missingIds(deps: Pick<CheckDeps, 'plugins'>, tracked: readonly Tracked[]): CheckResult[] {
   return deps.plugins.flatMap((plugin): CheckResult[] => {
     const { id, displayName, configKeys } = plugin.manifest;
     if (plugin.identify === undefined) return [];
@@ -97,7 +97,7 @@ function missingIds(deps: CheckDeps, tracked: readonly Tracked[]): CheckResult[]
         level: 'warn',
         label: `${displayName} IDs`,
         detail: `${apps}, so a new Mac cannot install them: ${names.join(', ')}`,
-        hint: `run: macup ${id} track ${names.map(shellWord).join(' ')}`,
+        hint: `run: ${trackByIdCommand(id, names)}`,
         fix: { plugin: id, names },
       },
     ];
@@ -105,7 +105,7 @@ function missingIds(deps: CheckDeps, tracked: readonly Tracked[]): CheckResult[]
 }
 
 /** Doctor section: config directory writability, the applist's schema, and the backup set. */
-export async function check(deps: CheckDeps): Promise<Section> {
+export async function check(deps: Pick<CheckDeps, 'paths' | 'plugins'>): Promise<Section> {
   const results: CheckResult[] = [];
 
   // Every other line in this section is about "the applist", and a reader

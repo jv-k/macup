@@ -7,7 +7,7 @@
  */
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
-import { boundFailureText, boundedFailureMessage, shellWord } from '../src/plugins/helpers';
+import { boundFailureText, boundedFailureMessage, trackByIdCommand } from '../src/plugins/helpers';
 import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../src/plugins/types';
 
 /**
@@ -168,14 +168,6 @@ function masTarget(ref: PackageRef, action: MasAction): string | undefined {
   return action === 'uninstall' ? ref.id || undefined : (ref.id ?? ref.name);
 }
 
-/**
- * What a person runs to give name-only `appstore` entries their ids (#730):
- * the sentence the doctor's hint, a failed install and a failed track share.
- */
-export function trackFix(names: readonly string[]): string {
-  return `Track ${names.length === 1 ? 'it' : 'them'} by ID: macup appstore track ${names.map(shellWord).join(' ')}`;
-}
-
 /** The `mas` subcommands {@link runMasAction} runs. */
 export type MasAction = 'install' | 'upgrade' | 'uninstall';
 
@@ -215,7 +207,8 @@ export async function runMasAction(
     if (r.exitCode !== 0) {
       // mas 7 takes only an id, so a name-only entry fails here: say how to
       // give it one (#730).
-      const fix = ref.id === undefined ? `. ${trackFix([ref.name])}` : '';
+      const fix =
+        ref.id === undefined ? `. Track it by ID: ${trackByIdCommand('appstore', [ref.name])}` : '';
       failures.push({ ref, message: `${boundedFailureMessage(r)}${fix}` });
     }
   }

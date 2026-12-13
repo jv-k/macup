@@ -488,11 +488,9 @@ describe('ConfigStore: App Store entries with an id (#730)', () => {
     );
     expect(r).toEqual({ added: ['Xcode'], skipped: [], identified: ['Things 3'] });
     await s.save('track');
-    const text = await readFile(applistPath, 'utf8');
-    expect(text).toContain(
-      '  # the to-do app\n  - { name: Things 3, id: 904280696 } # since 2019\n',
+    expect(await readFile(applistPath, 'utf8')).toBe(
+      'version: 1\nappstore:\n  # the to-do app\n  - { name: Things 3, id: 904280696 } # since 2019\n  - Bear\n  - { name: Xcode, id: 497799835 }\n',
     );
-    expect(text).toContain('  - Bear\n  - { name: Xcode, id: 497799835 }\n');
     expect(s.add('appstore', ['Things 3'], new Map([['Things 3', '904280696']]))).toEqual({
       added: [],
       skipped: ['Things 3'],

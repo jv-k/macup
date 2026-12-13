@@ -118,14 +118,18 @@ async function identifyOne(
     if (listed !== undefined) return { input, ...asPackage(listed) };
     const info = await runMas(ctx, ['info', input]);
     const name = info.exitCode === 0 ? parseMasInfoName(info.stdout) : undefined;
-    return name === undefined ? { input, candidates: [] } : { input, name, id: input };
+    return name === undefined
+      ? { input, reason: 'no-id', candidates: [] }
+      : { input, name, id: input };
   }
   const mine = installed.filter((e) => sameTitle(e.name, input));
   if (mine.length === 1) return { input, ...asPackage(mine[0] as IdentifiedPackage) };
   const found = parseMasSearch((await runMas(ctx, ['search', input])).stdout).map(asPackage);
   const exact = found.filter((e) => sameTitle(e.name, input));
   if (exact.length === 1) return { input, ...(exact[0] as IdentifiedPackage) };
-  return { input, candidates: exact.length > 1 ? exact : found };
+  return exact.length > 1
+    ? { input, reason: 'several', candidates: exact }
+    : { input, reason: 'no-name', candidates: found };
 }
 
 const appstore: Plugin = {

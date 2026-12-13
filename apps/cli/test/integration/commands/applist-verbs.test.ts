@@ -288,6 +288,12 @@ describe('appstore track writes the App Store id', () => {
       'Things 3',
       'appstore:\n  - { name: Things 3, id: 904280696 }\n',
     ],
+    [
+      'a name-only entry in other case, which keeps its spelling',
+      'appstore:\n  - things 3\n',
+      'things 3',
+      'appstore:\n  - { name: things 3, id: 904280696 }\n',
+    ],
   ])('writes %s', async (_case, applist, arg, written) => {
     await appstoreTrack(applist, [arg]);
     expect(await readFile(applistPath, 'utf8')).toContain(written);

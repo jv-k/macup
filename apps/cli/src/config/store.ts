@@ -346,8 +346,8 @@ function entryId(node: unknown): string | undefined {
   return scalarValue(node.get('id', true));
 }
 
-// The one key lookup: list() and the read's tracked view both come through
-// here, so the two cannot resolve a key differently.
+// The entries of one key with the id each carries: the read's tracked view
+// and id() come through here.
 function entriesUnder(doc: Document, key: SeqKey): Tracked[] {
   if (key === BUNDLES_KEY) return [];
   return (resolveSeq(doc, key)?.items ?? []).map((node) => {
@@ -356,6 +356,8 @@ function entriesUnder(doc: Document, key: SeqKey): Tracked[] {
   });
 }
 
+// The one name lookup: list(), add() and remove() come through here, and it
+// names an entry as entriesUnder does, so the two cannot disagree.
 function namesUnder(doc: Document, key: SeqKey): readonly string[] {
   return resolveSeq(doc, key)?.items.map(entryName) ?? [];
 }

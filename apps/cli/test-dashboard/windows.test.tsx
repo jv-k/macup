@@ -202,7 +202,7 @@ describe('the floating windows', () => {
       await view.answer();
       const after = view.captureCharFrame();
       expect(after).toContain(`${GLYPHS.success} Wrote the ID of GarageBand (682658836)`);
-      expect(after).toMatch(/Notez +No single match\. Its candidates:/);
+      expect(after).toMatch(/Notez +No app has this name\. Its candidates:/);
       expect(after).toContain('1474276998  Notezilla');
       expect(after).toMatch(
         /Mac App Store IDs +1 app has no ID, so a new Mac cannot install them: Notez/,

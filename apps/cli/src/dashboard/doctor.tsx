@@ -18,14 +18,18 @@
 import { TextAttributes } from '@opentui/core';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import type { CheckLevel, DoctorFix, DoctorReport } from '../commands/doctor/report';
+import { ErrPluginUnavailable } from '../errors';
+import { trackByIdCommand } from '../plugins/helpers';
 import {
   type ApplistStore,
   type ApplistWriteResult,
   type TrackChange,
   trackPackages,
+  unmatchedWhy,
 } from '../plugins/operations';
 import { errorMessage } from '../plugins/probe';
 import type { Plugin, PluginContext } from '../plugins/types';
+import { capital } from '../ui/log';
 import { type FactPart, systemFacts } from '../ui/system-box';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { FACT_GAP } from './layout';
@@ -87,7 +91,7 @@ export interface Fix {
  * What the Fix IDs button runs (#730): the track `macup <plugin> track
  * <names>` runs, through the plugin the fix names, so the button writes what
  * the doctor's hint would.
- * @throws Error when no plugin here has the fix's id.
+ * @throws ErrPluginUnavailable when no plugin here has the fix's id.
  */
 export function trackForFix(
   plugins: readonly Plugin[],
@@ -96,7 +100,8 @@ export function trackForFix(
 ): (fix: DoctorFix) => Promise<FixResult> {
   return async (fix) => {
     const plugin = plugins.find((p) => p.manifest.id === fix.plugin);
-    if (plugin === undefined) throw new Error(`No ${fix.plugin} plugin is on this Mac`);
+    if (plugin === undefined)
+      throw new ErrPluginUnavailable(fix.plugin, 'its plugin is not on this Mac');
     return trackPackages(plugin, store, fix.names, undefined, { ctx });
   };
 }
@@ -236,11 +241,10 @@ function fixLines(state: FixState): WindowLine[] {
         kind: 'check',
         tone: 'warning',
         name: u.input,
-        text:
-          u.candidates.length > 0 ? 'No single match. Its candidates:' : 'No app has this name.',
+        text: `${capital(unmatchedWhy(u))}.${u.candidates.length > 0 ? ' Its candidates:' : ''}`,
       },
       ...u.candidates.map((c): WindowLine => ({ kind: 'detail', text: `${c.id}  ${c.name}` })),
-      { kind: 'fix', text: `Track it by ID: macup ${fix.plugin} track <id>` },
+      { kind: 'fix', text: `Track it by ID: ${trackByIdCommand(fix.plugin)}` },
     ]),
     { kind: 'blank' },
   ];

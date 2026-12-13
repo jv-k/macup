@@ -925,7 +925,7 @@ const VERBS: readonly VerbSpec[] = [
       },
       'dry-run': {
         type: 'boolean',
-        description: 'Print what would be tracked, App Store IDs included, without writing.',
+        description: 'Print what would be tracked, without writing the applist.',
       },
     },
   },

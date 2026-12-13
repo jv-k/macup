@@ -205,7 +205,7 @@ describe('the floating windows', () => {
       expect(after).toMatch(/Notez +No app has this name\. Its candidates:/);
       expect(after).toContain('1474276998  Notezilla');
       expect(after).toMatch(
-        /Mac App Store IDs +1 app has no ID, so a new Mac cannot install them: Notez/,
+        /Mac App Store IDs +1 app has no ID, so a new Mac cannot install it: Notez/,
       );
       expect(await view.applist()).toContain(
         '  - { name: GarageBand, id: 682658836 }\n  - Notez\n',

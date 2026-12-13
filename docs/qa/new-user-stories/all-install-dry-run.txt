@@ -1,0 +1,14 @@
+  ! Plugin "npm" unavailable: `npm` not found on PATH.
+  ! Plugin "pnpm" unavailable: `pnpm` not found on PATH.
+  ! Plugin "go" unavailable: `go` not found on PATH.
+  ! Plugin "cargo" unavailable: `cargo` not found on PATH.
+  ! Plugin "appstore" unavailable: `mas` not found on PATH.
+  ! Plugin "xcode" unavailable: `mas` not found on PATH.
+
+INSTALLING ALL PLUGINS
+
+[dry-run] brew install jq
+
+  ℹ brew    jq  planned
+
+  Dry run: 1 planned

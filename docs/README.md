@@ -10,6 +10,7 @@ What macup does and why, with acceptance conditions.
 - [PRD.md](PRD.md): the product requirements, scope, and acceptance for the CLI.
 - [features/](features/README.md): one testable requirements file per shipped feature.
 - [../CONTEXT.md](../CONTEXT.md): the domain glossary, the words to use and to avoid.
+- [ux/new-user-stories.md](ux/new-user-stories.md): new-user stories for install and package tracking, with the gaps each one shows.
 
 ## Reference
 

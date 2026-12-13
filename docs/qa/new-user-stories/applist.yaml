@@ -1,0 +1,5 @@
+brew:
+  formulas:
+    - jq
+go:
+  - golang.org/x/tools/cmd/stringer

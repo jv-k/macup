@@ -1,0 +1,36 @@
+{
+  "mode": "install",
+  "dryRun": true,
+  "plugins": [
+    {
+      "pluginId": "brew",
+      "status": "ran"
+    },
+    {
+      "pluginId": "pip",
+      "status": "ran"
+    },
+    {
+      "pluginId": "system",
+      "status": "ran"
+    }
+  ],
+  "packages": [
+    {
+      "pluginId": "brew",
+      "ref": {
+        "kind": "formula",
+        "name": "jq"
+      },
+      "outcome": "planned"
+    }
+  ],
+  "summary": {
+    "installed": 0,
+    "already-present": 0,
+    "failed": 0,
+    "unavailable": 0,
+    "planned": 1,
+    "disabled": 0
+  }
+}

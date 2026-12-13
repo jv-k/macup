@@ -1,0 +1,19 @@
+  ! Plugin "brew" unavailable: `brew` not found on PATH.
+  ! Plugin "npm" unavailable: `npm` not found on PATH.
+  ! Plugin "pnpm" unavailable: `pnpm` not found on PATH.
+  ! Plugin "go" unavailable: `go` not found on PATH.
+  ! Plugin "cargo" unavailable: `cargo` not found on PATH.
+  ! Plugin "appstore" unavailable: `mas` not found on PATH.
+  ! Plugin "xcode" unavailable: `mas` not found on PATH.
+plugins: 3 / 10 available  (platform: darwin)
+
+  ✖ brew      Homebrew                          missing: brew
+  ✖ npm       npm (global)                      missing: npm
+  ✖ pnpm      pnpm (global)                     missing: pnpm
+  ✔ pip       pip (global)                      list, install, update, track, untrack
+  ✖ go        go (global)                       missing: go
+  ✖ cargo     cargo (global)                    missing: cargo
+  ✖ appstore  Mac App Store                     missing: mas
+  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
+  ✔ system    macOS system updates              list, install, update
+  ✔ all       All plugins                       list, install, update

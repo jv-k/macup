@@ -513,8 +513,8 @@ export async function renderDashboard(width: number, height: number, options: Re
     const outcome = runner.wait().then(async () => {
       if (options.doctorFails) throw new Error('The config check could not read the applist');
       if (!options.checkApplist) return DOCTOR_REPORT;
-      // Only the fields the Applist section reads.
-      const deps = {
+      // The fields the Applist section reads.
+      const deps: Pick<CheckDeps, 'paths' | 'plugins'> = {
         plugins: registry,
         paths: {
           applistPath,
@@ -523,7 +523,7 @@ export async function renderDashboard(width: number, height: number, options: Re
           source: 'home-macup',
           explicit: false,
         },
-      } as unknown as CheckDeps;
+      };
       const applist = await checkApplist(deps);
       return buildReport(
         DOCTOR_REPORT.version,

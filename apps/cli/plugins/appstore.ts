@@ -10,6 +10,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ErrInfoFailed, ErrPluginUnavailable } from '../src/errors';
 import type {
+  Identified,
+  IdentifiedPackage,
   InfoCommand,
   ListOptions,
   MutateOptions,
@@ -22,8 +24,10 @@ import type {
 import {
   MAS_ENV,
   discoverInstalledMasApps,
+  parseMasInfoName,
   parseMasList,
   parseMasOutdated,
+  parseMasSearch,
   runMas,
   runMasAction,
 } from './mas';
@@ -90,6 +94,38 @@ async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<P
   });
 
   return onlyOutdated ? result.filter((s) => s.updateStatus === 'outdated') : result;
+}
+
+// Whether two App Store titles are the same title, case aside.
+const sameTitle = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+const asPackage = ({ name, id }: IdentifiedPackage): IdentifiedPackage => ({ name, id });
+
+/**
+ * The App Store app one name or id stands for (#730). An id takes the name
+ * `mas list` gives it, else the one `mas info` reports. A name takes the id of
+ * the installed app with that title, else of the one `mas search` result with
+ * that exact title. Several apps with the title, or none, give the
+ * candidates: the apps with the title, else every search result.
+ */
+async function identifyOne(
+  ctx: PluginContext,
+  input: string,
+  installed: readonly IdentifiedPackage[],
+): Promise<Identified> {
+  if (/^\d+$/.test(input)) {
+    const listed = installed.find((e) => e.id === input);
+    if (listed !== undefined) return { input, ...asPackage(listed) };
+    const info = await runMas(ctx, ['info', input]);
+    const name = info.exitCode === 0 ? parseMasInfoName(info.stdout) : undefined;
+    return name === undefined ? { input, candidates: [] } : { input, name, id: input };
+  }
+  const mine = installed.filter((e) => sameTitle(e.name, input));
+  if (mine.length === 1) return { input, ...asPackage(mine[0] as IdentifiedPackage) };
+  const found = parseMasSearch((await runMas(ctx, ['search', input])).stdout).map(asPackage);
+  const exact = found.filter((e) => sameTitle(e.name, input));
+  if (exact.length === 1) return { input, ...(exact[0] as IdentifiedPackage) };
+  return { input, candidates: exact.length > 1 ? exact : found };
 }
 
 const appstore: Plugin = {
@@ -175,6 +211,14 @@ const appstore: Plugin = {
     if (id === undefined)
       throw new ErrInfoFailed(`No App Store id for ${ref.name}, so mas cannot show it`);
     return { cmd: 'mas', args: ['info', id], env: MAS_ENV };
+  },
+
+  /** The App Store id of each name, or the name of each id, from one `mas list` and a search or lookup where it does not answer (#730). */
+  async identify(ctx: PluginContext, inputs: readonly string[]): Promise<Identified[]> {
+    const installed = parseMasList((await runMas(ctx, ['list'])).stdout).map(asPackage);
+    const out: Identified[] = [];
+    for (const input of inputs) out.push(await identifyOne(ctx, input, installed));
+    return out;
   },
 
   // The App Store installs an app under the name `mas list` prints (ADR 0077).

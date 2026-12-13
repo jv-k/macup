@@ -2,6 +2,7 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import appstorePlugin from '../../../plugins/appstore';
 import type { CliDeps } from '../../../src/cli/types';
 import { runDoctor } from '../../../src/commands/doctor';
 import { check as checkCache } from '../../../src/commands/doctor/checks/cache';
@@ -529,6 +530,41 @@ describe('doctor — Applist section names the selected applist (#17)', () => {
       }),
     );
     expect(section.results.map((r) => r.label)).not.toContain('Applist');
+    await rm(dir, { recursive: true, force: true });
+  });
+});
+
+describe('doctor: App Store entries with no ID (#730)', () => {
+  // Catches a name-only entry that goes unreported, a finding that does not
+  // name the apps or the command that fixes them, an entry with an id
+  // counted as missing one, and a finding the Dashboard cannot act on.
+  it('warns about the name-only entries, names them and the fix, and gives the Dashboard the names', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-ids-'));
+    const applistPath = join(dir, 'applist.yaml');
+    await writeFile(
+      applistPath,
+      'appstore:\n  - Things 3\n  - { name: Xcode, id: 497799835 }\n  - Bear\n',
+      'utf8',
+    );
+    const section = await checkConfig(
+      makeDeps({
+        plugins: [appstorePlugin],
+        paths: {
+          applistPath,
+          configDir: dir,
+          backupDir: join(dir, 'backups'),
+          source: 'home-macup',
+          explicit: false,
+        },
+      }),
+    );
+    expect(section.results.find((r) => r.label === 'Mac App Store IDs')).toEqual({
+      level: 'warn',
+      label: 'Mac App Store IDs',
+      detail: '2 apps have no ID, so a new Mac cannot install them: Things 3, Bear',
+      hint: "run: macup appstore track 'Things 3' Bear",
+      fix: { plugin: 'appstore', names: ['Things 3', 'Bear'] },
+    });
     await rm(dir, { recursive: true, force: true });
   });
 });

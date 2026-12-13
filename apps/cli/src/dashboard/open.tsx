@@ -48,6 +48,7 @@ import { Dashboard } from './app';
 import { homeRelative, loadBundles } from './bundles';
 import { checkBackend } from './checks';
 import { copyText } from './clipboard';
+import { trackForFix } from './doctor';
 import { authorizeOnNormalScreen } from './elevate';
 import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
@@ -107,6 +108,8 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
   // each run reads them from the applist (ADR 0099).
   const doctor = () =>
     runDoctorChecks({ ...buildCheckDeps(deps), disabled: store.disabledPlugins(), signal });
+  // The Doctor window's Fix IDs button tracks the apps with no ID again (#730).
+  const fixIds = trackForFix(deps.registry, store, { exec: deps.exec, log: deps.log, signal });
   // The bundles tab reads the round's adopted set and the other bundles,
   // offline (#350), and its verbs act on them through the bundle operations
   // (#351). Their plugin set is the built-ins, unfiltered by PATH, as the
@@ -202,6 +205,7 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
           tracked={tracked}
           check={check}
           doctor={doctor}
+          fixIds={fixIds}
           copy={copy}
           star={star}
           selfUpdate={() => newerMacup(() => selfUpdate({ check: true }))}

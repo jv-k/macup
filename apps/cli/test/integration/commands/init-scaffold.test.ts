@@ -4,11 +4,16 @@
 //
 // Driven against fake plugins and the FixtureExecRunner: no live subprocess.
 
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import appstorePlugin from '../../../plugins/appstore';
 import { formatDetectionPlan, runInitScaffold } from '../../../src/commands/init-scaffold';
 import type { ApplistKey } from '../../../src/config/schema';
+import { ConfigStore } from '../../../src/config/store';
 import { ErrPluginUnavailable } from '../../../src/errors';
-import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import { detectInstalled } from '../../../src/plugins/detect';
 import type {
   LeavesOptions,
@@ -766,5 +771,46 @@ describe('runInitScaffold --prune (#127)', () => {
     const { args, printed } = pruneHarness({ npm: ['typescript'] }, { dryRun: true });
     await expect(runInitScaffold(args)).resolves.toBe(0);
     expect(printed.join('\n')).toMatch(/\[dry-run\] nothing to untrack/i);
+  });
+});
+
+describe('runInitScaffold writes App Store ids (#730)', () => {
+  // Catches an id the scan had from mas list but dropped on the way to the
+  // applist, which leaves a new Mac unable to install the app.
+  it('tracks each App Store app it finds with the id mas list gives it', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-init-ids-'));
+    try {
+      const applistPath = join(dir, 'applist.yaml');
+      const ctx = {
+        exec: new FixtureExecRunner({
+          fixtures: await loadFixtures(join(__dirname, '../../fixtures/recordings/mas.json')),
+          onPath: ['mas'],
+        }),
+        log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+        signal: new AbortController().signal,
+      };
+      const store = new ConfigStore({ applistPath, backupDir: join(dir, 'backups') });
+      await store.load();
+      const code = await runInitScaffold({
+        plan: await detectInstalled([appstorePlugin], ctx),
+        store,
+        applistPath,
+        trackedAlready: 0,
+        confirm: async () => true,
+        print: () => {},
+        printErr: () => {},
+        dryRun: false,
+        interactive: false,
+        force: false,
+        prune: false,
+        confirmPrune: async () => true,
+      });
+      expect(code).toBe(0);
+      expect(await readFile(applistPath, 'utf8')).toContain(
+        'appstore:\n  - { name: 1Password 7, id: 1333542190 }\n  - { name: GarageBand, id: 682658836 }\n',
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

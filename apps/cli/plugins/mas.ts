@@ -7,7 +7,7 @@
  */
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
-import { boundFailureText, boundedFailureMessage } from '../src/plugins/helpers';
+import { boundFailureText, boundedFailureMessage, shellWord } from '../src/plugins/helpers';
 import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../src/plugins/types';
 
 /**
@@ -63,6 +63,21 @@ export function parseMasList(stdout: string): MasEntry[] {
     }
   }
   return result;
+}
+
+/**
+ * Parse `mas search` output: one `<id>  <name>  (<version>)` line per app, the
+ * shape `mas list` prints. A line that does not match is skipped.
+ */
+export const parseMasSearch = parseMasList;
+
+// "Keynote 14.2 [Free]": the name, its version, then the price in brackets.
+const INFO_HEAD_RE = /^(.*\S)\s+\S+\s+\[[^\]]*\]\s*$/;
+
+/** The app's name from `mas info <id>` output, or undefined when its first line is not the name, version and price. */
+export function parseMasInfoName(stdout: string): string | undefined {
+  const head = stdout.split('\n').find((line) => line.trim() !== '');
+  return head === undefined ? undefined : INFO_HEAD_RE.exec(head.trim())?.[1];
 }
 
 /** Parse `mas outdated` output. A line that does not match is skipped. */
@@ -153,6 +168,14 @@ function masTarget(ref: PackageRef, action: MasAction): string | undefined {
   return action === 'uninstall' ? ref.id || undefined : (ref.id ?? ref.name);
 }
 
+/**
+ * What a person runs to give name-only `appstore` entries their ids (#730):
+ * the sentence the doctor's hint, a failed install and a failed track share.
+ */
+export function trackFix(names: readonly string[]): string {
+  return `Track ${names.length === 1 ? 'it' : 'them'} by ID: macup appstore track ${names.map(shellWord).join(' ')}`;
+}
+
 /** The `mas` subcommands {@link runMasAction} runs. */
 export type MasAction = 'install' | 'upgrade' | 'uninstall';
 
@@ -190,7 +213,10 @@ export async function runMasAction(
       kind: 'user-action',
     });
     if (r.exitCode !== 0) {
-      failures.push({ ref, message: boundedFailureMessage(r) });
+      // mas 7 takes only an id, so a name-only entry fails here: say how to
+      // give it one (#730).
+      const fix = ref.id === undefined ? `. ${trackFix([ref.name])}` : '';
+      failures.push({ ref, message: `${boundedFailureMessage(r)}${fix}` });
     }
   }
   if (failures.length > 0) {

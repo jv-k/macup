@@ -35,6 +35,7 @@ import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
+  type Unidentified,
   explicitRef,
   listPackages,
   packageInfo,
@@ -122,6 +123,22 @@ function authorizeFor(deps: CommandDeps): Authorize {
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */
 export function makeCtx(deps: CommandDeps): PluginContext {
   return deps.pluginContext ?? { exec: deps.exec, log: deps.log, signal: deps.signal };
+}
+
+/**
+ * Say why `track` wrote nothing for one input (#730): several packages have
+ * its name, or none has, then each candidate on a line of its own, id first.
+ */
+function reportUnmatched({ input, candidates }: Unidentified): void {
+  const title = input.toLowerCase();
+  const several = candidates.length > 1 && candidates.every((c) => c.name.toLowerCase() === title);
+  const why = several
+    ? `${candidates.length} apps have this name`
+    : /^\d+$/.test(input)
+      ? 'no app has this ID'
+      : 'no app has this name';
+  log.printErr(log.warning(`${input}: ${why}, so nothing was written for it`));
+  for (const c of candidates) log.printErr(`  ${c.id}  ${c.name}`);
 }
 
 /**
@@ -581,14 +598,34 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
       /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
         const { subtype, names } = readVerbArgs(plugin, track, { args, rawArgs });
-        const result = await trackPackages(plugin, await deps.getStore(), names, subtype);
-        reportWrite(result, 'track', ({ key, added, skipped }) => {
+        const dryRun = Boolean(args['dry-run']);
+        const result = await trackPackages(plugin, await deps.getStore(), names, subtype, {
+          ctx: makeCtx(deps),
+          dryRun,
+        });
+        reportWrite(result, 'track', ({ key, added, skipped, identified, ids, unmatched }) => {
+          // An id the plugin found is shown beside its name (#730).
+          const named = (list: readonly string[]) =>
+            list.map((n) => (ids[n] === undefined ? n : `${n} (${ids[n]})`)).join(', ');
+          for (const u of unmatched) reportUnmatched(u);
+          if (unmatched.length > 0) {
+            log.printErr(`Track by ID: macup ${manifest.id} track <id>`);
+            process.exitCode = 1;
+          }
+          if (dryRun) {
+            if (added.length > 0) log.print(`[dry-run] would track in ${key}: ${named(added)}`);
+            if (identified.length > 0)
+              log.print(`[dry-run] would add the ID of ${named(identified)}`);
+            if (skipped.length > 0) log.print(log.info(`Already tracked: ${skipped.join(', ')}`));
+            return;
+          }
+          if (identified.length > 0) {
+            log.print(log.success(`Added the ID of ${named(identified)} in ${key}`));
+          }
           if (added.length > 0) {
-            log.print(log.success(`Tracked in ${key}: ${added.join(', ')}`));
-            if (skipped.length > 0) {
-              log.print(log.info(`Already tracked: ${skipped.join(', ')}`));
-            }
-          } else {
+            log.print(log.success(`Tracked in ${key}: ${named(added)}`));
+            if (skipped.length > 0) log.print(log.info(`Already tracked: ${skipped.join(', ')}`));
+          } else if (skipped.length > 0 && identified.length === 0) {
             // Every name was already tracked. Echo them and suggest install
             // (the action a user typing `track <name>` is most likely after).
             log.print(log.info(`Already tracked in ${key}: ${skipped.join(', ')}`));
@@ -599,6 +636,8 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
                 ),
               );
             }
+          } else if (skipped.length > 0) {
+            log.print(log.info(`Already tracked: ${skipped.join(', ')}`));
           }
         });
       },

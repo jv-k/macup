@@ -13,6 +13,8 @@ import { readdir, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { backupFileRe, backupPrefixFor } from '../../../config/backup';
 import { selectorLabel } from '../../../config/paths';
+import type { Tracked } from '../../../config/store';
+import { shellWord } from '../../../plugins/helpers';
 import { errorMessage } from '../../../plugins/probe';
 import { buildConfigReport } from '../../config';
 import { type CheckDeps, type CheckResult, type Section, formatBytes } from '../report';
@@ -75,6 +77,33 @@ async function checkBackups(deps: CheckDeps): Promise<CheckResult> {
   };
 }
 
+/**
+ * One warning per plugin that installs by id (`identify`, #730) whose
+ * tracked names carry none: `mas install` takes only an App Store id, so a
+ * new Mac cannot install them. The hint and the Dashboard's fix both track
+ * them again, which writes their ids.
+ */
+function missingIds(deps: CheckDeps, tracked: readonly Tracked[]): CheckResult[] {
+  return deps.plugins.flatMap((plugin): CheckResult[] => {
+    const { id, displayName, configKeys } = plugin.manifest;
+    if (plugin.identify === undefined) return [];
+    const names = tracked
+      .filter((t) => configKeys.includes(t.key) && t.id === undefined)
+      .map((t) => t.name);
+    if (names.length === 0) return [];
+    const apps = `${names.length} ${names.length === 1 ? 'app has' : 'apps have'} no ID`;
+    return [
+      {
+        level: 'warn',
+        label: `${displayName} IDs`,
+        detail: `${apps}, so a new Mac cannot install them: ${names.join(', ')}`,
+        hint: `run: macup ${id} track ${names.map(shellWord).join(' ')}`,
+        fix: { plugin: id, names },
+      },
+    ];
+  });
+}
+
 /** Doctor section: config directory writability, the applist's schema, and the backup set. */
 export async function check(deps: CheckDeps): Promise<Section> {
   const results: CheckResult[] = [];
@@ -118,6 +147,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
       label: applistLabel,
       detail: `${report.applistPath} — valid (${report.pinsCount} pins, ${report.skipCount} skips)`,
     });
+    results.push(...missingIds(deps, report.tracked));
   } else {
     results.push({
       level: 'error',

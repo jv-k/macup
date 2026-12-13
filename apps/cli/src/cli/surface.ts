@@ -923,6 +923,10 @@ const VERBS: readonly VerbSpec[] = [
         required: true,
         description: 'One or more package names to track.',
       },
+      'dry-run': {
+        type: 'boolean',
+        description: 'Print what would be tracked, App Store IDs included, without writing.',
+      },
     },
   },
   {

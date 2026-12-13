@@ -57,13 +57,20 @@ import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
 import { openAdoptedSet } from '../src/bundles/adopted';
 import { statePath } from '../src/bundles/state';
-import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
+import { check as checkApplist } from '../src/commands/doctor/checks/config';
+import {
+  type CheckDeps,
+  type DoctorFix,
+  type DoctorReport,
+  buildReport,
+} from '../src/commands/doctor/report';
 import { runSelfUpdate } from '../src/commands/self-update';
 import { bundlesDir } from '../src/config/paths';
 import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
 import { type BundleSourceLabel, homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
+import { trackForFix } from '../src/dashboard/doctor';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
 import { newerMacup } from '../src/dashboard/self-update';
@@ -372,6 +379,11 @@ export interface RenderOptions {
   readonly missing?: readonly string[];
   /** Whether the doctor's checks fail rather than answer with their report. */
   readonly doctorFails?: boolean;
+  /**
+   * Whether the doctor's Applist section is the real check of the applist,
+   * so it reports App Store apps with no ID and offers Fix IDs (#730).
+   */
+  readonly checkApplist?: boolean;
   /** Whether Copy to clipboard fails, as it does where neither OSC 52 nor pbcopy works. */
   readonly copyFails?: boolean;
   /** Answers that take the place of the recordings' for the same command. */
@@ -495,12 +507,49 @@ export async function renderDashboard(width: number, height: number, options: Re
     if (options.hang?.includes(plugin.manifest.id)) hungFlight.add(outcome);
     return outcome;
   };
+  // Told of the doctor's next run, which the Fix IDs button starts once it has written.
+  let nextDoctor: (outcome: Promise<unknown>) => void = () => {};
   const doctor = () => {
-    const outcome = runner.wait().then(() => {
+    const outcome = runner.wait().then(async () => {
       if (options.doctorFails) throw new Error('The config check could not read the applist');
-      return DOCTOR_REPORT;
+      if (!options.checkApplist) return DOCTOR_REPORT;
+      // Only the fields the Applist section reads.
+      const deps = {
+        plugins: registry,
+        paths: {
+          applistPath,
+          configDir: dir,
+          backupDir: join(dir, 'backups'),
+          source: 'home-macup',
+          explicit: false,
+        },
+      } as unknown as CheckDeps;
+      const applist = await checkApplist(deps);
+      return buildReport(
+        DOCTOR_REPORT.version,
+        DOCTOR_REPORT.sections.map((s) => (s.title === applist.title ? applist : s)),
+      );
     });
     inFlight.push(outcome.catch(() => undefined));
+    nextDoctor(outcome);
+    return outcome;
+  };
+  // The Doctor window's Fix IDs button runs the real track, behind the gate (#730).
+  const trackFix = trackForFix(registry, store, {
+    exec: runner,
+    log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+    signal,
+  });
+  // One `answer()` lets the fix and the checks it runs again both land.
+  const fixIds = (fix: DoctorFix) => {
+    const rerun = new Promise<unknown>((resolve) => {
+      nextDoctor = (checks) => {
+        nextDoctor = () => {};
+        resolve(checks.catch(() => undefined));
+      };
+    });
+    const outcome = runner.wait().then(() => trackFix(fix));
+    inFlight.push(outcome.then(() => rerun).catch(() => undefined));
     return outcome;
   };
   // Each read opens the adopted set again: the render tests do not run the
@@ -596,6 +645,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       tracked={trackedPackages(registry, store)}
       check={check}
       doctor={doctor}
+      fixIds={fixIds}
       copy={copy}
       star={star}
       {...(options.macupLatest === undefined ? {} : { selfUpdate: askSelfUpdate })}

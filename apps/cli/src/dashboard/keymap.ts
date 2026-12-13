@@ -199,6 +199,8 @@ export interface OpenWindow {
   readonly checking?: boolean;
   /** Whether the run has finished, which y needs to copy its output. */
   readonly done?: boolean;
+  /** Whether the doctor's report has a fix that f runs: App Store apps with no ID (#730). */
+  readonly fixable?: boolean;
 }
 
 /** The keys of the Settings window (ADR 0099): move between its plugins, and step a plugin's setting. */
@@ -310,6 +312,8 @@ export type Action =
   | { readonly kind: 'subtype' }
   | { readonly kind: 'check' }
   | { readonly kind: 'run-doctor' }
+  /** f in the Doctor window, or its Fix IDs button: track the apps with no ID again, which writes their IDs (#730). */
+  | { readonly kind: 'fix-ids' }
   | { readonly kind: 'search' }
   /** Alt with s on a tab with nothing to search, which says so. */
   | { readonly kind: 'no-search' }
@@ -537,6 +541,11 @@ const HELP = {
     says: 'Show the version, the author and the homepage',
   },
   star: { group: 'Windows', keys: 's', says: 'Star macup on GitHub, in About' },
+  fixIds: {
+    group: 'Windows',
+    keys: 'f',
+    says: 'Write the IDs of the App Store apps the doctor names, in Doctor',
+  },
   settings: {
     group: 'Windows',
     keys: altCap(','),
@@ -608,8 +617,9 @@ export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /**
  * The keys of the Actions row's buttons (layout H), the Display row's section
- * control (#447) and subtype control, the run window's Copy button and
- * About's Star on GitHub button (#564). A click sends Alt with the key
+ * control (#447) and subtype control, the run window's Copy button,
+ * About's Star on GitHub button (#564) and the Doctor window's Fix IDs
+ * button (#730). A click sends Alt with the key
  * ({@link altCap}). Install takes i on a package table and on the BUNDLES
  * tab alike.
  */
@@ -623,6 +633,7 @@ export const BUTTON_KEYS = {
   subtype: 'e',
   copy: 'y',
   star: 's',
+  fixIds: 'f',
 } as const;
 
 /**
@@ -1334,6 +1345,14 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'run-doctor' }),
     hint: { cap: 'r', word: 'Run again', drop: 6 },
     help: HELP.check,
+  },
+  {
+    layer: 'window',
+    takes: named(BUTTON_KEYS.fixIds),
+    live: (mode) => openWindow(mode)?.id === 'doctor' && openWindow(mode)?.fixable === true,
+    action: () => ({ kind: 'fix-ids' }),
+    hint: { cap: BUTTON_KEYS.fixIds, word: 'Fix IDs', drop: 7 },
+    help: HELP.fixIds,
   },
   {
     layer: 'window',

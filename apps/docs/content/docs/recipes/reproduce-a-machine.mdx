@@ -35,12 +35,32 @@ macup npm track typescript prettier
 macup pnpm track eslint
 ```
 
-App Store apps track by the name `macup appstore list --all` shows. Xcode
-belongs to the `xcode` plugin, not `appstore`.
+App Store apps track by the name `macup appstore list --all` shows, or by
+their App Store ID. Xcode belongs to the `xcode` plugin, not `appstore`.
 
 ```bash
 macup appstore track Keynote
 ```
+
+`mas install` takes only an App Store ID, so `track` writes the app's ID next to
+its name. It takes the ID from `mas list` when the app is installed, or from
+the one `mas search` result with that exact name. The entry then reads like a
+Brewfile's `mas` line:
+
+```yaml
+appstore:
+  - { name: Keynote, id: 409183694 }
+```
+
+When several apps have the name, or none has, `track` writes nothing for it,
+lists the candidates with their IDs, and exits 1. Track the one you mean by
+its ID:
+
+```bash
+macup appstore track 409183694
+```
+
+Add `--dry-run` to see the IDs `track` would write without writing them.
 
 To capture everything already installed in one step, let `macup init` write the
 applist from what it finds:
@@ -48,6 +68,20 @@ applist from what it finds:
 ```bash
 macup init
 ```
+
+`init` writes each App Store app with its ID.
+
+### Give older App Store entries their IDs
+
+An applist written before macup stored IDs lists App Store apps by name
+alone. A new Mac cannot install those. `macup doctor` names them in its
+Applist group, and tracking them again adds each ID in place, comments kept:
+
+```bash
+macup appstore track Keynote 'Things 3'
+```
+
+In the Dashboard, the Doctor window's Fix IDs button runs the same track.
 
 </Step>
 

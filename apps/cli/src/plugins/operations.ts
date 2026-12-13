@@ -38,6 +38,7 @@ import {
 } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
+  Identified,
   InfoCommand,
   ListOptions,
   MutateOptions,
@@ -76,10 +77,11 @@ export interface TrackedStore {
    */
   unresolved?(): readonly UnresolvedBundle[];
   /**
-   * The backend id a tracked name carries: an App Store app's id, from an
-   * adopted bundle that lists the app by a label (ADR 0090). Undefined for a
-   * name with none, and absent on a store with no adopted bundles, so the
-   * name is matched by Package identity alone.
+   * The backend id a tracked name carries: an App Store app's id, from the
+   * applist's `{ name, id }` entry (#730) or an adopted bundle that lists the
+   * app by a label (ADR 0090). Undefined for a name with none, and absent on
+   * a store that holds no ids, so the name is matched by Package identity
+   * alone.
    */
   id?(key: ApplistKey, name: string): string | undefined;
 }
@@ -511,11 +513,13 @@ export async function planInstall(
   const refs: PackageRef[] = [];
   for (const key of keys) {
     for (const name of store.list(key)) {
-      refs.push(
+      const ref: PackageRef =
         subtype !== undefined
           ? packageRefForSubtype(manifest, name, subtype)
-          : { kind: kindForConfigKey(manifest, key), name },
-      );
+          : { kind: kindForConfigKey(manifest, key), name };
+      // An App Store entry's id, so mas 7 installs it by id (#730).
+      const id = store.id?.(key, name);
+      refs.push(id === undefined ? ref : { ...ref, id });
     }
   }
   return refs.length > 0 ? { refs } : { refs, emptyKey: keys[0] };
@@ -979,8 +983,14 @@ async function writeApplist<T>(
   store: ApplistStore,
   operation: string,
   stage: () => T,
+  dryRun = false,
 ): Promise<ApplistWriteResult<T>> {
   const change = stage();
+  // A dry run stages the change to report it, then drops it unwritten.
+  if (dryRun) {
+    store.discard();
+    return { saved: true, change, changed: false };
+  }
   let save: SaveResult;
   try {
     save = await store.save(operation);
@@ -1001,22 +1011,63 @@ export interface TrackChange {
   readonly key: ApplistKey;
   readonly added: string[];
   readonly skipped: string[];
+  /** Names tracked without an id that took one (#730). */
+  readonly identified: string[];
+  /** The id the plugin found for each name it identified (#730). Empty for a plugin that does not identify. */
+  readonly ids: Readonly<Record<string, string>>;
+  /** The inputs the plugin found no single package for, with the candidates: nothing was written for them (#730). */
+  readonly unmatched: readonly Unidentified[];
+}
+
+/** An input to `track` that names no single package, with the packages it could mean (#730). */
+export type Unidentified = Extract<Identified, { readonly candidates: unknown }>;
+
+/** How one {@link trackPackages} call runs. */
+export interface TrackOptions {
+  /** The context a plugin that identifies its packages asks its backend through. Without it, names are tracked as typed. */
+  readonly ctx?: PluginContext;
+  /** Work out and report the change, and write nothing. */
+  readonly dryRun?: boolean;
 }
 
 /**
  * Track names under one applist key: put them in the applist, never on the
  * machine. Names already there are reported as skipped, and a call that adds
- * nothing writes nothing.
+ * nothing writes nothing. A plugin with `identify` first finds each input's
+ * package and id (#730): the name it reports is tracked with its id, a name
+ * already tracked without one takes it, and an input with no single match is
+ * reported unmatched and written nowhere.
  * @throws Error when the plugin declares no `configKeys`; see {@link trackedKey}.
+ * @throws ErrPluginUnavailable from `check()` when the plugin identifies and its backend is missing.
  */
-export function trackPackages(
+export async function trackPackages(
   plugin: Plugin,
   store: ApplistStore,
   names: readonly string[],
   subtype?: string,
+  opts: TrackOptions = {},
 ): Promise<ApplistWriteResult<TrackChange>> {
   const key = trackedKey(plugin.manifest, subtype);
-  return writeApplist(store, 'track', () => ({ key, ...store.add(key, names) }));
+  const { ctx } = opts;
+  if (plugin.identify === undefined || ctx === undefined) {
+    const stage = () => ({ key, ...store.add(key, names), ids: {}, unmatched: [] });
+    return writeApplist(store, 'track', stage, opts.dryRun);
+  }
+  await plugin.check(ctx);
+  const found = await plugin.identify(ctx, names);
+  const ids = new Map<string, string>();
+  const unmatched: Unidentified[] = [];
+  for (const f of found) {
+    if ('id' in f) ids.set(f.name, f.id);
+    else unmatched.push(f);
+  }
+  const stage = () => ({
+    key,
+    ...store.add(key, [...ids.keys()], ids),
+    ids: Object.fromEntries(ids),
+    unmatched,
+  });
+  return writeApplist(store, 'track', stage, opts.dryRun);
 }
 
 /** What `untrack` staged: the key it wrote and the names split by whether they were there. */
@@ -1070,7 +1121,7 @@ export function trackGroups(
     names: g.names,
   }));
   return writeApplist(store, 'track', () =>
-    keyed.map(({ key, names }) => ({ key, ...store.add(key, names) })),
+    keyed.map(({ key, names }) => ({ key, ...store.add(key, names), ids: {}, unmatched: [] })),
   );
 }
 

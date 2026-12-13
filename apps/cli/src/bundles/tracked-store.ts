@@ -11,8 +11,9 @@
  * under it (#485). Skips come from the applist alone. `marker` names a moved
  * bundle's added packages and its surplus, so `list` can mark the rows
  * instead of printing a stderr line (ADR 0063).
- * `id` gives the App Store id an adopted bundle lists a label under, so the
- * host matches the app `mas list` names by id (ADR 0090, #429).
+ * `id` gives the App Store id the applist's entry carries (#730), else the
+ * one an adopted bundle lists a label under, so the host matches the app
+ * `mas list` names by id (ADR 0090, #429).
  * `claims` names who holds a name, the applist first and then each adopted
  * bundle in `claimsOn` order, and `unresolved` names each dangling bundle with
  * no last-known set, so the Drift module can tell the two apart (#433).
@@ -108,8 +109,11 @@ export function trackedView(
       return claims;
     },
     id(key, name) {
-      // The first adopted bundle that lists the name under this key with an
-      // id, so `list` and `update` match the app `mas list` names by it (#429).
+      // The applist's own id first (#730), then the first adopted bundle that
+      // lists the name under this key with an id, so `list` and `update`
+      // match the app `mas list` names by it (#429).
+      const own = literal.id?.(key, name);
+      if (own !== undefined) return own;
       for (const b of adopted.bundles) {
         const pkg = b.packages.find(
           (p) => p.id !== undefined && p.name === name && keyFor(plugins, p) === key,

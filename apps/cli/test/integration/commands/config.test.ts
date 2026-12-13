@@ -126,6 +126,7 @@ describe('formatConfigReport', () => {
       schemaValid: true,
       pinsCount: 3,
       skipCount: 1,
+      tracked: [],
       backupDir: '/x/backups',
     });
     expect(out).toContain('applist:');
@@ -144,6 +145,7 @@ describe('formatConfigReport', () => {
       schemaValid: true,
       pinsCount: 0,
       skipCount: 0,
+      tracked: [],
       backupDir: '/backups',
       legacyLocation: { from: '/old/applist.yaml', to: '/new/applist.yaml' },
     });

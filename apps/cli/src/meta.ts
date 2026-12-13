@@ -272,7 +272,8 @@ const ENV_VARS: EnvVarDoc[] = [
 // (src/config/schema.ts). The other keys follow it, in the order of
 // ApplistSchema.
 const CONFIG_DESCRIPTIONS: Record<string, string> = {
-  appstore: 'Mac App Store app names tracked for updates.',
+  appstore:
+    'Mac App Store apps tracked for updates. Each entry is a name, or the name with its App Store ID: `{ name: Things 3, id: 904280696 }`. A new Mac can install only an entry with an ID. `macup appstore track <name>` writes it.',
   npm: 'Global npm package names tracked for updates.',
   pnpm: 'Global pnpm package names tracked for updates.',
   pip: 'Global pip (pip3) package names tracked for updates.',

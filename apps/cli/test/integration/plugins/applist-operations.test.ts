@@ -64,7 +64,14 @@ describe('trackPackages', () => {
     const store = await storeFrom('brew:\n  formulas:\n    - git\n');
     const result = saved(await trackPackages(brewPlugin, store, ['git', 'jq'], 'formulas'));
 
-    expect(result.change).toEqual({ key: 'brew.formulas', added: ['jq'], skipped: ['git'] });
+    expect(result.change).toEqual({
+      key: 'brew.formulas',
+      added: ['jq'],
+      skipped: ['git'],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(result.changed).toBe(true);
     expect(result.backupPath).toBeDefined();
     expect(await backups()).toHaveLength(1);
@@ -75,7 +82,14 @@ describe('trackPackages', () => {
     const store = await storeFrom('npm:\n  - typescript\n');
     const result = saved(await trackPackages(npmPlugin, store, ['eslint']));
 
-    expect(result.change).toEqual({ key: 'npm', added: ['eslint'], skipped: [] });
+    expect(result.change).toEqual({
+      key: 'npm',
+      added: ['eslint'],
+      skipped: [],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(await onDisk()).toMatchObject({ npm: ['typescript', 'eslint'] });
   });
 
@@ -84,7 +98,14 @@ describe('trackPackages', () => {
     const store = await storeFrom(before);
     const result = saved(await trackPackages(brewPlugin, store, ['git'], 'formulas'));
 
-    expect(result.change).toEqual({ key: 'brew.formulas', added: [], skipped: ['git'] });
+    expect(result.change).toEqual({
+      key: 'brew.formulas',
+      added: [],
+      skipped: ['git'],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(result.changed).toBe(false);
     expect(result.backupPath).toBeUndefined();
     expect(await backups()).toEqual([]);

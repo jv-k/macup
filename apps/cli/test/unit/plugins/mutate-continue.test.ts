@@ -57,13 +57,15 @@ const loops: readonly Loop[] = [
   {
     label: 'mas install (runMasAction)',
     run: (ctx, refs, opts) => runMasAction(ctx, refs, 'install', opts),
-    ref: (name) => ({ kind: 'appstore', name }),
+    // An id, so a failure is mas's text alone: a name-only ref's failure also
+    // names the track that gives it one (#730).
+    ref: (name) => ({ kind: 'appstore', name, id: name }),
     argv: (name) => ['mas', ['install', name]],
   },
   {
     label: 'mas upgrade (runMasAction)',
     run: (ctx, refs, opts) => runMasAction(ctx, refs, 'upgrade', opts),
-    ref: (name) => ({ kind: 'appstore', name }),
+    ref: (name) => ({ kind: 'appstore', name, id: name }),
     argv: (name) => ['mas', ['upgrade', name]],
   },
   systemInstall,

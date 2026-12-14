@@ -87,7 +87,7 @@ export async function runUndo(deps: UndoDeps): Promise<BackupEntry | null> {
 export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const backups = new BackupStore(paths);
-  await runUndo({
+  const reverted = await runUndo({
     backups,
     readCurrent: async () => {
       try {
@@ -110,7 +110,8 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
     },
     print: log.print,
   });
-  log.print(log.success('Done.'));
+  // Nothing reverted has already said why, so Done would contradict it (#732).
+  if (reverted) log.print(log.success('Done.'));
 }
 
 /**

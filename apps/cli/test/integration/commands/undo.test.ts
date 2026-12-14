@@ -2,8 +2,11 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type UndoDeps, runUndo } from '../../../src/commands/undo';
+import { runRestoreAction } from '../../../src/commands/restore';
+import { type UndoDeps, runUndo, runUndoAction } from '../../../src/commands/undo';
 import { type BackupEntry, BackupStore } from '../../../src/config/backup';
+import { captureStreams } from '../../fixtures/streams';
+import { absentConfigPaths, stubCliDeps } from '../../fixtures/stub-cli-deps';
 
 let workDir: string;
 let backupDir: string;
@@ -105,5 +108,18 @@ describe('runUndo', () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]?.current).toContain('prettier');
     expect(seen[0]?.backup).not.toContain('prettier');
+  });
+});
+
+// #732: with nothing to revert, undo printed `✔ Done.` under its own
+// `nothing to undo` line, and restore did the same under `nothing to restore`.
+describe('a revert with nothing to do prints no Done', () => {
+  it.each([
+    { verb: 'undo', run: runUndoAction, said: 'No backups found — nothing to undo.' },
+    { verb: 'restore', run: runRestoreAction, said: 'No backups found — nothing to restore.' },
+  ])('macup $verb with no backups', async ({ run, said }) => {
+    const deps = stubCliDeps({ resolvePaths: absentConfigPaths(join(workDir, 'no-config')) });
+    const { stdout } = await captureStreams(() => run({}, deps), { console: true });
+    expect(stdout.trim()).toBe(said);
   });
 });

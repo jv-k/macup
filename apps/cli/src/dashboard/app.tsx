@@ -246,7 +246,7 @@ import {
   tabMark,
   tableRows,
   targetText,
-  updateTakes,
+  updateApplies,
 } from './rows';
 import {
   type QueueEntry,
@@ -1375,7 +1375,7 @@ export function Dashboard({
   // Update over two or more rows it takes asks first, in a dialog that lists
   // them, as Update all does. One row updates at once.
   const askUpdate = (rows: readonly Row[]) => {
-    const queue = rows.filter(updateTakes);
+    const queue = rows.filter(updateApplies);
     if (queue.length < 2) return start({ verb: 'update', rows: [...rows] });
     setDialog({ kind: 'confirm-all', focus: 0, rows: queue });
   };

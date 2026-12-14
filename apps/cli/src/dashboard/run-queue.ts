@@ -14,7 +14,7 @@
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { COLUMN_GAP, WINDOW_LINE_INDENT, spaces } from './layout';
-import { type Row, fitCell, updateTakes } from './rows';
+import { type Row, fitCell, updateApplies } from './rows';
 import type { RunLine, RunStep } from './session';
 import type { ViewLine } from './window-lines';
 
@@ -29,7 +29,7 @@ export interface QueueEntry {
 
 /** The queue of an Update run: the rows among `rows` that Update takes, in their order. */
 export function updateQueue(rows: readonly Row[]): QueueEntry[] {
-  return rows.filter(updateTakes).map((r) => ({
+  return rows.filter(updateApplies).map((r) => ({
     key: r.key,
     name: r.name,
     backend: r.backend,

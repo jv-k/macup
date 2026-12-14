@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { APPLIST, cursorLine, pressAlt, renderDashboard } from './harness';
+import { APPLIST, TAB, cursorLine, pressAlt, renderDashboard, tabTo } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -73,6 +73,9 @@ describe('package table', () => {
         expect(git).not.toContain('Outdated');
         expect(frame).toContain('Update all 4');
         expect(frame).toContain('Checked 5 plugins, 4 outdated');
+        // brew's own tab counts it neither.
+        await tabTo(view, TAB.brew);
+        expect(view.captureCharFrame()).toContain('Update all 0');
       } finally {
         await view.dispose();
       }

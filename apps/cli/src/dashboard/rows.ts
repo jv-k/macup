@@ -113,8 +113,17 @@ export const STATES: Readonly<
  */
 const HELD_BACK: ReadonlySet<RowState> = new Set(['skipped', 'pinned']);
 
+/** The states of a row whose package is on disk, which Uninstall can remove. */
+export const ON_DISK: ReadonlySet<RowState> = new Set([
+  'current',
+  'outdated',
+  'skipped',
+  'pinned',
+  'uncheckable',
+]);
+
 /** Whether Update takes `row`: an outdated row, or a held-back one, which the run holds back and says why. */
-export const updateTakes = (row: Pick<Row, 'state'>): boolean =>
+export const updateApplies = (row: Pick<Row, 'state'>): boolean =>
   row.state === 'outdated' || HELD_BACK.has(row.state);
 
 /** A row state as the state column says it: its glyph, then its word. */

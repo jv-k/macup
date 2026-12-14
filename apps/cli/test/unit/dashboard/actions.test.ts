@@ -17,7 +17,7 @@ describe('actionsFor', () => {
       case: 'counts each entry over the marked rows, in the menu order',
       rows: [
         row('git', { state: 'outdated' }),
-        row('jq', { state: 'outdated', tracked: false }),
+        row('jq', { state: 'skipped', tracked: false }),
         row('iterm2', { state: 'not-installed' }),
         row('ripgrep', {}),
       ],

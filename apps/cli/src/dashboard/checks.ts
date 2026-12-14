@@ -66,7 +66,11 @@ export type CheckProblem = Extract<BackendCheck, { readonly reason: string }>;
 export const isProblem = (check: BackendCheck): check is CheckProblem =>
   check.state !== 'checking' && check.state !== 'loaded';
 
-/** A listed package's key in a check's {@link BackendCheck} `heldBack`: its kind and its name. */
+/**
+ * A listed package's key in a check's {@link BackendCheck} `heldBack`: its kind
+ * and its name. One check lists one backend, so the key leaves out the backend
+ * that a table row's key starts with.
+ */
 export const listedKey = (ref: Pick<PackageRef, 'kind' | 'name'>): string =>
   `${ref.kind}:${ref.name}`;
 

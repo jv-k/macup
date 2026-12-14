@@ -45,8 +45,6 @@ export interface OutdatedEntry extends PackageStatus {
   changesTitle?: string;
 }
 
-export type { HeldBackEntry, HeldBackReason } from '../plugins/operations';
-
 /** One backend's contribution to the cross-plugin report, including why it could not answer. */
 export interface OutdatedPluginSummary {
   pluginId: string;

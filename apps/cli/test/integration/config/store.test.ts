@@ -329,6 +329,20 @@ describe('ConfigStore — legacy layout migration', () => {
     expect(written).toContain('casks:');
   });
 
+  it('migrates in memory under a dry run, and writes neither the file nor a backup (#708)', async () => {
+    const legacy = 'brew_formulas:\n  - git\nnpm_apps:\n  - typescript\n';
+    await seed(legacy);
+
+    const s = new ConfigStore({ applistPath, backupDir }, { dryRun: true });
+    const result = await s.load();
+
+    expect(result).toEqual({ migrated: false, wouldMigrate: true });
+    expect(s.list('brew.formulas')).toEqual(['git']);
+    expect(s.list('npm')).toEqual(['typescript']);
+    expect(await readFile(applistPath, 'utf8')).toBe(legacy);
+    await expect(readdir(backupDir)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
   it('preserves list-item comments through the migration', async () => {
     const legacy = ['brew_formulas:', '  # tools', '  - git # my git', '  - curl', ''].join('\n');
     await seed(legacy);

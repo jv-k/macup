@@ -60,8 +60,8 @@ export interface CliDeps {
   readonly resolvePaths: () => PathResolution;
   /**
    * Open the applist. Not side-effect free: loading migrates a pre-1.x layout
-   * and refuses a named-but-missing applist (ADR 0044), so a dry-run path uses
-   * {@link CliDeps.resolvePaths} instead.
+   * and refuses a named-but-missing applist (ADR 0044). Under --dry-run the
+   * migration stays in memory and nothing is written (#708).
    */
   readonly getStore: () => Promise<ConfigStore>;
   /**

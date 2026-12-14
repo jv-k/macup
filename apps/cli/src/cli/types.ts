@@ -22,6 +22,15 @@ import type { ExecRunner, Logger, PluginContext } from '../plugins/types';
 /** citty's parsed args, untyped at this boundary because each command knows its own shape. */
 export type ParsedArgs = Record<string, unknown>;
 
+/** How {@link CliDeps.getStore} opens the applist for one caller. */
+export interface StoreOpenOptions {
+  /**
+   * Where the migration line prints. `stdout` by default. `check` asks for
+   * `stderr`, because the shell notice prints check's stdout (#735).
+   */
+  readonly notices?: 'stdout' | 'stderr';
+}
+
 /**
  * Everything a command is handed: the exec runner, the registry, config access,
  * and the machine facts. Assembled once by `bootstrap` (`src/cli/bootstrap.ts`)
@@ -61,9 +70,10 @@ export interface CliDeps {
   /**
    * Open the applist. Not side-effect free: loading migrates a pre-1.x layout
    * and refuses a named-but-missing applist (ADR 0044). Under --dry-run the
-   * migration stays in memory and nothing is written (#708).
+   * migration stays in memory and nothing is written (#708). The line that
+   * says so prints on stdout, unless `notices` sends it to stderr.
    */
-  readonly getStore: () => Promise<ConfigStore>;
+  readonly getStore: (options?: StoreOpenOptions) => Promise<ConfigStore>;
   /**
    * Lay the adopted bundles over a literal store, for the read and plan
    * paths (#81). Resolves once per run and prints its warnings once.

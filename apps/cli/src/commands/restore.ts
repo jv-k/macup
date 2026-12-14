@@ -51,7 +51,7 @@ export async function runRestore(deps: RestoreDeps): Promise<BackupEntry | null>
 export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const backups = new BackupStore(paths);
-  await runRestore({
+  const restored = await runRestore({
     backups,
     select: async (entries) => {
       const choice = await select({
@@ -73,7 +73,8 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
     },
     print: log.print,
   });
-  log.print(log.success('Done.'));
+  // Nothing restored has already said why, so Done would contradict it (#732).
+  if (restored) log.print(log.success('Done.'));
 }
 
 /** `macup restore`. */

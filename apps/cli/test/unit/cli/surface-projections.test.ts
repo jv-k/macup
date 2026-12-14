@@ -15,12 +15,12 @@ import {
   type NounName,
   type PluginSurface,
   TOP_LEVEL_COMMANDS,
-  pluginSurface,
 } from '../../../src/cli/surface';
 import type { CliDeps } from '../../../src/cli/types';
 import {
   COMPOSITE_DECLARATION,
   buildCompositeCommand,
+  surfaceOf as surfaceOfPlugin,
   withComposite,
 } from '../../../src/commands/composite';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
@@ -67,7 +67,7 @@ const widget: Plugin = {
 
 const backends: readonly Plugin[] = [...BUILTIN_PLUGINS, widget];
 const surfaces = new Map<string, PluginSurface>(
-  withComposite(backends).map((p) => [p.manifest.id, pluginSurface(p.manifest)]),
+  withComposite(backends).map((p) => [p.manifest.id, surfaceOfPlugin(p)]),
 );
 const surfaceOf = (id: string): PluginSurface => surfaces.get(id) as PluginSurface;
 

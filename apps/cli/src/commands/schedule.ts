@@ -53,7 +53,8 @@ const WEEKDAY = 1;
 
 // The variables the job takes from the shell that installed it, when set:
 // PATH so it finds macup and the backends, and the ones that say where the
-// applist and the state directory are.
+// applist and the state directory are. An applist the install named takes
+// the place of the shell's MACUP_APPLIST (#732).
 const PASSED_ENV = ['PATH', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'MACUP_APPLIST', 'MACUP_CONFIG'];
 
 /** Everything {@link runSchedule} reads, injected so no branch needs the real launchd. */
@@ -66,6 +67,12 @@ export interface ScheduleDeps {
   readonly env: NodeJS.ProcessEnv;
   /** The user id that names the launchd GUI domain, `gui/<uid>`. */
   readonly uid: number;
+  /**
+   * The applist the install named with `--applist` or `$MACUP_APPLIST`, as an
+   * absolute path. The job gets it as `MACUP_APPLIST`, so it reads that file
+   * from any working directory. Absent when the install named none.
+   */
+  readonly applist?: string;
 }
 
 /**
@@ -194,7 +201,8 @@ async function install(deps: ScheduleDeps, req: ScheduleRequest): Promise<Schedu
     logPath: join(state, 'schedule.log'),
   };
   const plistPath = plistPathFor(deps.home);
-  const plist = renderPlist(spec, deps.env, join(state, 'schedule-output.log'));
+  const jobEnv = deps.applist ? { ...deps.env, MACUP_APPLIST: deps.applist } : deps.env;
+  const plist = renderPlist(spec, jobEnv, join(state, 'schedule-output.log'));
   const domain = `gui/${deps.uid}`;
   // A job already loaded is unloaded first, so a second install replaces it.
   const replacing = existsSync(plistPath);
@@ -352,6 +360,8 @@ export function buildScheduleCommand(deps: CliDeps) {
     ...nounCommandDef('schedule'),
     /** @throws see {@link runSchedule}. */
     async run({ args }) {
+      // `--applist` beats `$MACUP_APPLIST`, and both resolve to an absolute path.
+      const paths = deps.resolvePaths();
       const result = await runSchedule(
         {
           exec: deps.exec,
@@ -359,6 +369,7 @@ export function buildScheduleCommand(deps: CliDeps) {
           home: deps.home,
           env: deps.env,
           uid: process.getuid?.() ?? 0,
+          ...(paths.explicit ? { applist: paths.applistPath } : {}),
         },
         scheduleRequest(args),
       );

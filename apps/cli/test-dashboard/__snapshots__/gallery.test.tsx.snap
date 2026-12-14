@@ -3381,8 +3381,8 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  │   ╭────────────────────────── NOT AVAILABLE ───────────────────────────╮   │ 
- │   │  The npm command is not installed. Install it, or remove npm from  │   │ 
- │   │  the applist.                                                      │   │ 
+ │   │  The npm command is not installed. Install it, or disable npm in   │   │ 
+ │   │  Settings (alt+,).                                                 │   │ 
  │   ╰────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
   3 more rows the same as the one above
@@ -3409,9 +3409,9 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
- │                 ╭───────────────────────────────── NOT AVAILABLE ─────────────────────────────────╮                │ 
- │                 │  The npm command is not installed. Install it, or remove npm from the applist.  │                │ 
- │                 ╰─────────────────────────────────────────────────────────────────────────────────╯                │ 
+ │               ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮              │ 
+ │               │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │              │ 
+ │               ╰─────────────────────────────────────────────────────────────────────────────────────╯              │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3437,9 +3437,9 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
- │                                                         ╭───────────────────────────────── NOT AVAILABLE ─────────────────────────────────╮                                                        │ 
- │                                                         │  The npm command is not installed. Install it, or remove npm from the applist.  │                                                        │ 
- │                                                         ╰─────────────────────────────────────────────────────────────────────────────────╯                                                        │ 
+ │                                                       ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮                                                      │ 
+ │                                                       │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │                                                      │ 
+ │                                                       ╰─────────────────────────────────────────────────────────────────────────────────────╯                                                      │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 

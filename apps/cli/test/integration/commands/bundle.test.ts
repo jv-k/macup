@@ -20,7 +20,7 @@ import {
   UNBUILT_BUNDLE_VERBS,
   buildBundleCommand,
 } from '../../../src/commands/bundle';
-import { ErrUsage } from '../../../src/errors';
+import { ErrBundleNotFound, ErrUsage } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { type MainEnv, recording, runMain } from '../../fixtures/run-main';
 
@@ -252,6 +252,23 @@ describe('bundle show and export', () => {
     const file = await run(['bundle', 'export', 'tools']);
     expect(file.stdout).toBe(await readFile(bundleFile('tools'), 'utf8'));
   });
+
+  // #732: a name no bundle has blamed the applist, `Invalid configuration at
+  // <applist>`, and named no bundle the reader could pick.
+  it.each(['show', 'export'])(
+    '%s of a name no bundle has says so and names the bundles',
+    async (verb) => {
+      await scene();
+      const err = await runCommand(bundleCommand(), { rawArgs: [verb, 'tols'] }).catch(
+        (e: unknown) => e,
+      );
+      expect(err).toBeInstanceOf(ErrBundleNotFound);
+      expect((err as ErrBundleNotFound).exitCode).toBe(1);
+      expect((err as ErrBundleNotFound).message).toBe(
+        'No bundle is named "tols". The bundles are base, cli-essentials, design, lint, tools, web and web-dev.',
+      );
+    },
+  );
 });
 
 describe('bundle create', () => {

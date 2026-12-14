@@ -30,6 +30,7 @@ import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
 import { type TrackedStore, listPackages } from '../plugins/operations';
 import { errorMessage } from '../plugins/probe';
 import type { Logger, PackageStatus, Plugin, PluginContext } from '../plugins/types';
+import { WINDOW_KEYS } from './keymap';
 
 /** Where one backend's check stands. */
 export type BackendCheck =
@@ -72,7 +73,7 @@ const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
  * What a backend's failed check, search or info command says: what happened,
  * then the backend's own message as it gave it, and no key to press. An
  * unavailable backend names the command it misses, read again from `onPath`,
- * and a backend with no applist key has nothing to remove.
+ * and that disabling the plugin in Settings stops its checks (ADR 0099).
  */
 export function problemText(
   plugin: Plugin,
@@ -80,18 +81,14 @@ export function problemText(
   onPath: (cmd: string) => boolean,
   doing: 'check' | 'search' | 'info' = 'check',
 ): string {
-  const { id, requires, configKeys } = plugin.manifest;
+  const { id, requires } = plugin.manifest;
   if (err instanceof ErrPluginUnavailable) {
     const missing = requires.find((bin) => !onPath(bin));
     const [what, fix] =
       missing === undefined
         ? [`The ${id} plugin is not available (${err.reason}).`, 'Fix that']
         : [`The ${missing} command is not installed.`, 'Install it'];
-    const todo =
-      configKeys.length === 0
-        ? `${fix} to check ${id}.`
-        : `${fix}, or remove ${id} from the applist.`;
-    return `${what} ${todo}`;
+    return `${what} ${fix}, or disable ${id} in Settings (alt+${WINDOW_KEYS.settings}).`;
   }
   return `The ${id} ${doing} failed. ${errorMessage(err)}`;
 }

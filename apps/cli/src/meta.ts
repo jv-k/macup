@@ -27,9 +27,8 @@ import {
   defaultSubtypeId,
   nounFlags,
   nounVerbFlags,
-  pluginSurface,
 } from './cli/surface';
-import { COMPOSITE_DECLARATION } from './commands/composite';
+import { COMPOSITE_DECLARATION, surfaceOf } from './commands/composite';
 import { ApplistKeySchema } from './config/schema';
 import { BUILTIN_PLUGINS } from './plugins/registry';
 import type { ElevatableOperation, Plugin } from './plugins/types';
@@ -332,7 +331,7 @@ interface PluginFacts {
 function pluginDoc(plugin: Plugin, facts: PluginFacts): PluginDoc {
   const m = plugin.manifest;
   const subtypes = m.subtypes ?? [];
-  const verbs = pluginSurface(m).verbs;
+  const verbs = surfaceOf(plugin).verbs;
   const verbNames = new Set<string>(verbs.map((v) => v.name));
   const rootVerbs = facts.elevates.filter((v) => v === 'uninstall' || verbNames.has(v));
   return {

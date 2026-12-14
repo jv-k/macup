@@ -11,11 +11,11 @@
  * @module
  */
 
-import { withComposite } from '../commands/composite';
+import { surfaceOf, withComposite } from '../commands/composite';
 import * as logui from '../ui/log';
 import { page } from '../ui/pager';
 import { getVersion } from '../version';
-import { GLOBAL_FLAGS, TOP_LEVEL_COMMANDS, pluginSurface } from './surface';
+import { GLOBAL_FLAGS, TOP_LEVEL_COMMANDS } from './surface';
 import type { CliDeps } from './types';
 
 /**
@@ -114,7 +114,7 @@ export function buildHelp(deps: CliDeps): string {
   }));
   const enabledRows: logui.ColumnRow[] = withComposite(deps.registry).map((plugin) => {
     const m = plugin.manifest;
-    const cmds = pluginSurface(m)
+    const cmds = surfaceOf(plugin)
       .verbs.filter((v) => v.admittedBy === 'capability')
       .map((v) => v.name);
     const subtypeHint =

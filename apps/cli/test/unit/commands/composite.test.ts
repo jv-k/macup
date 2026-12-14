@@ -19,6 +19,7 @@ import {
   withComposite,
 } from '../../../src/commands/composite';
 import type { CommandDeps } from '../../../src/commands/from-manifest';
+import { ErrUsage } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ListOptions, PackageStatus, Plugin, PluginContext } from '../../../src/plugins/types';
 import { underJson } from '../../fixtures/json-output';
@@ -185,5 +186,30 @@ describe('buildCompositeCommand — list', () => {
     const payload = JSON.parse(logs.join(''));
     expect(payload.error).toContain('mas');
     expect(payload.packages).toEqual([]);
+  });
+});
+
+// #732: `all update jq` updated every outdated package and dropped `jq` in
+// silence. The surface no longer declares names, and the command refuses one
+// before any plugin runs.
+describe('buildCompositeCommand: package names', () => {
+  it.each(['install', 'update'])('refuses a package name given to all %s', async (verb) => {
+    const deps: CommandDeps = {
+      exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
+      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+      getStore: async () => ({}) as never,
+      suppressBar: true,
+      signal: new AbortController().signal,
+    };
+    const subCmds = buildCompositeCommand([fakePlugin('brew', async () => [])], deps)
+      .subCommands as SubCommandsDef;
+    const err = await runCommand(subCmds[verb] as CommandDef, { rawArgs: ['jq', '--dry-run'] })
+      .then(() => undefined)
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ErrUsage);
+    expect((err as ErrUsage).exitCode).toBe(1);
+    expect((err as ErrUsage).message).toBe(
+      `\`macup all ${verb}\` runs every plugin, so it takes no package names. To ${verb} jq, name its plugin: \`macup <plugin> ${verb} jq\`.`,
+    );
   });
 });

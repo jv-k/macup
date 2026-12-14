@@ -26,12 +26,18 @@ import {
   planBundleCreate,
 } from '../bundles/create';
 import { bodyDocument, documentText } from '../bundles/document';
-import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
+import {
+  type BundleSource,
+  type ResolvedBundle,
+  classifyReference,
+  lookupName,
+  resolveBundle,
+} from '../bundles/resolve';
 import { starterBundleText } from '../bundles/starter';
 import { BUNDLE_VERBS, type BundleVerbName, nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { atomicWriteFile } from '../config/store';
-import { ErrUsage, MacupError } from '../errors';
+import { ErrBundleNotFound, ErrUsage, MacupError } from '../errors';
 import * as logui from '../ui/log';
 import { isCancel } from '../ui/prompt';
 import {
@@ -132,15 +138,20 @@ function renderCatalog(entries: readonly CatalogEntry[], color: boolean): string
   return lines.join('\n');
 }
 
-async function listVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
-  const setup = await readSetup(deps);
-  const entries = await listBundles({
+// Every bundle the read setup can reach, as `bundle list` lists them.
+function catalogOf(setup: ReadSetup): Promise<CatalogEntry[]> {
+  return listBundles({
     definitions: setup.applist.bundleDefinitions,
     applistPath: setup.applistPath,
     adopted: setup.applist.bundles,
     bundlesDir: setup.bundlesDir,
     cacheDir: setup.cacheDir,
   });
+}
+
+async function listVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
+  const setup = await readSetup(deps);
+  const entries = await catalogOf(setup);
   // The shells' lookup: one name per line and nothing else (ADR 0082 decision 9).
   if (args.names === true) {
     for (const name of catalogNames(entries)) process.stdout.write(`${name}\n`);
@@ -166,9 +177,17 @@ async function definitionText(resolved: ResolvedBundle): Promise<string> {
   return readFile(resolved.source.path, 'utf8');
 }
 
+/** @throws ErrBundleNotFound when a bare name reaches no bundle. */
 async function resolveOffline(args: ParsedArgs, deps: CliDeps): Promise<ResolvedBundle> {
   const setup = await readSetup(deps);
-  const resolved = await resolveBundle(String(args.name), setup.resolve);
+  const ref = String(args.name);
+  // A bare name no source has is a name to correct, not a broken applist (#732).
+  if (classifyReference(ref) === 'name') {
+    const { sources } = await lookupName(ref, setup.resolve);
+    if (sources.length === 0)
+      throw new ErrBundleNotFound(ref, catalogNames(await catalogOf(setup)));
+  }
+  const resolved = await resolveBundle(ref, setup.resolve);
   warnAll(resolved.warnings);
   return resolved;
 }

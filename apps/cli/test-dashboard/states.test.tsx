@@ -70,7 +70,7 @@ describe('the blank, loading and error states', () => {
       },
       says: [
         'NOT AVAILABLE',
-        'The npm command is not installed. Install it, or remove npm from the applist.',
+        'The npm command is not installed. Install it, or disable npm in Settings (alt+,).',
       ],
     },
     {

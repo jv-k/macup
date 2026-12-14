@@ -119,14 +119,28 @@ describe('macup schedule install (#88)', () => {
       args: ['all', 'update', '--yes', '--notify'],
       calendar: WEEKLY,
     },
+    {
+      // #732: the applist the install named, absolute, over the shell's.
+      when: 'carrying the applist --applist named over $MACUP_APPLIST',
+      request: {},
+      applist: '/Users/u/named.yaml',
+      env: { PATH: '/usr/bin:/bin', MACUP_APPLIST: 'relative.yaml', MACUP_CONFIG: '/c.yaml' },
+      job: { PATH: '/usr/bin:/bin', MACUP_APPLIST: '/Users/u/named.yaml', MACUP_CONFIG: '/c.yaml' },
+      args: ['outdated', '--notify'],
+      calendar: DAILY,
+    },
   ])('writes the agent and loads it $when', async (row) => {
-    const d = deps([bootstrap()], { env: { ...row.env, HOME: home, TERM: 'xterm' } });
+    const d = {
+      ...deps([bootstrap()], { env: { ...row.env, HOME: home, TERM: 'xterm' } }),
+      ...('applist' in row ? { applist: row.applist } : {}),
+    };
     const run = vi.spyOn(d.exec, 'run');
     const result = await runSchedule(d, { action: 'install', ...row.request });
 
+    const job = ('job' in row ? row.job : row.env) as Record<string, string>;
     const expected = plist(
       row.args,
-      Object.fromEntries(Object.entries(row.env).map(([k, v]) => [k, v.replaceAll('&', '&amp;')])),
+      Object.fromEntries(Object.entries(job).map(([k, v]) => [k, v.replaceAll('&', '&amp;')])),
       row.calendar,
     );
     expect(await readFile(plistPath, 'utf8')).toBe(expected);

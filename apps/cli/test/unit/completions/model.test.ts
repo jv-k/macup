@@ -13,9 +13,8 @@ import {
   GLOBAL_FLAGS,
   nounFlags,
   nounVerbFlags,
-  pluginSurface,
 } from '../../../src/cli/surface';
-import { withComposite } from '../../../src/commands/composite';
+import { surfaceOf, withComposite } from '../../../src/commands/composite';
 import { SUPPORTED_SHELLS } from '../../../src/commands/shell';
 import {
   type HeadNode,
@@ -92,7 +91,7 @@ describe('completionModel', () => {
     for (const plugin of plugins) {
       expect(head(plugin.manifest.id)?.kind).toBe('plugin');
       expect(verbsOf(plugin.manifest.id), plugin.manifest.id).toEqual(
-        pluginSurface(plugin.manifest).verbs.map((v) => ({
+        surfaceOf(plugin).verbs.map((v) => ({
           word: v.name,
           flags: v.flags.filter((f) => f.inCompletions).map((f) => f.flag),
         })),

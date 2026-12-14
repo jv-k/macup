@@ -174,6 +174,52 @@ export const ApplistSchema = z.object({
 /** @see {@link ApplistSchema} */
 export type Applist = z.infer<typeof ApplistSchema>;
 
+/** A top-level applist key the schema does not know, which zod drops in silence (#732). */
+export interface UnknownApplistKey {
+  /** The key as the file spells it. */
+  readonly key: string;
+  /** The known top-level key that takes the fewest edits to reach from it. */
+  readonly closest: string;
+}
+
+// Every top-level key the schema declares. Each plugin's key is here whether
+// the plugin is disabled or its binary is missing, so neither reads as a typo.
+const KNOWN_KEYS: readonly string[] = Object.keys(ApplistSchema.shape);
+
+// The edit distance between two keys: insertions, deletions and substitutions.
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      next[j] = Math.min((row[j] ?? 0) + 1, (next[j - 1] ?? 0) + 1, (row[j - 1] ?? 0) + cost);
+    }
+    row = next;
+  }
+  return row[b.length] ?? 0;
+}
+
+/**
+ * The top-level keys of a parsed applist that the schema does not know, each
+ * with the known key closest to it, in file order. Anything but a map has none.
+ */
+export function unknownApplistKeys(doc: unknown): UnknownApplistKey[] {
+  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return [];
+  return Object.keys(doc)
+    .filter((key) => !KNOWN_KEYS.includes(key))
+    .map((key) => {
+      const ranked = KNOWN_KEYS.map((known) => ({ known, d: editDistance(key, known) }));
+      const best = ranked.reduce((a, b) => (b.d < a.d ? b : a));
+      return { key, closest: best.known };
+    });
+}
+
+/** The warning for one unknown top-level key, which the run prints and doctor reports. */
+export function unknownKeyMessage({ key, closest }: UnknownApplistKey): string {
+  return `The applist key \`${key}\` is unknown, so macup ignores it. Did you mean \`${closest}\`?`;
+}
+
 // Renders a zod path as the dotted/indexed form the user actually sees in
 // applist.yaml: ['brew','casks',0] -> `brew.casks[0]`.
 function formatPath(path: ReadonlyArray<PropertyKey>): string {

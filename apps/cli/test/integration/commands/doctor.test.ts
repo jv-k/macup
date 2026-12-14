@@ -569,6 +569,39 @@ describe('doctor: App Store entries with no ID (#730)', () => {
   });
 });
 
+describe('doctor: a misspelt top-level applist key (#732)', () => {
+  // Catches a key zod drops that the Applist group never names, one that
+  // fails the group rather than warning, and a file that fails validation,
+  // where the run still warns about the key.
+  it.each([
+    { file: 'a valid file', text: 'brw:\n  formulas: [jq]\nnpm: [typescript]\n' },
+    { file: 'a file that fails validation', text: 'brw:\n  formulas: [jq]\nnpm: 5\n' },
+  ])('warns about the unknown key in $file, with the known key closest to it', async ({ text }) => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-keys-'));
+    const applistPath = join(dir, 'applist.yaml');
+    await writeFile(applistPath, text, 'utf8');
+    const section = await checkConfig(
+      makeDeps({
+        paths: {
+          applistPath,
+          configDir: dir,
+          backupDir: join(dir, 'backups'),
+          source: 'home-macup',
+          explicit: false,
+        },
+      }),
+    );
+    expect(section.results.filter((r) => r.label === 'Unknown key')).toEqual([
+      {
+        level: 'warn',
+        label: 'Unknown key',
+        detail: 'The applist key `brw` is unknown, so macup ignores it. Did you mean `brew`?',
+      },
+    ]);
+    await rm(dir, { recursive: true, force: true });
+  });
+});
+
 // ADR 0021 (amended): a legacy applist is read and written where it is. Doctor
 // used to promise a migration on the first change that no code performs.
 describe('doctor — a legacy applist is used in place', () => {

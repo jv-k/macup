@@ -48,14 +48,17 @@ describe('xcode refs keep the kind the plugin reports (#183, #213)', () => {
 
   function subcommand(plugin: Plugin, verb: 'install' | 'update', logged: string[]): CommandDef {
     const runner = new FixtureExecRunner({
+      // xcode elevates install and update (#732): the host asks sudo once,
+      // then runs mas as `sudo -n`.
       fixtures: [
+        { cmd: 'sudo', args: ['-n', '-v'], result: { stdout: '', stderr: '', exitCode: 0 } },
         {
-          cmd: 'mas',
-          args: ['upgrade', '497799835'],
+          cmd: 'sudo',
+          args: ['-n', 'env', 'MAS_NO_AUTO_INDEX=1', 'mas', 'upgrade', '497799835'],
           result: { stdout: '', stderr: '', exitCode: 0 },
         },
       ],
-      onPath: ['mas', 'xcode-select', 'pkgutil'],
+      onPath: ['mas', 'xcode-select', 'pkgutil', 'sudo'],
     });
     const log = {
       info: (m: string) => void logged.push(m),

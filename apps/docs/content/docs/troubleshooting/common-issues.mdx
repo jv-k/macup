@@ -103,6 +103,18 @@ macup brew skip some-formula
 
 npm and pnpm report standard semver, so pins there behave as you expect.
 
+## A tracked package is never checked
+
+macup ignores a top-level applist key that it does not know, so a misspelt key
+tracks nothing. Each run warns about the key and names the closest known key,
+and `macup doctor` reports it in its Applist group:
+
+```text
+  ! The applist key `brw` is unknown, so macup ignores it. Did you mean `brew`?
+```
+
+Correct the key in the applist. The run goes on with the warning.
+
 ## Migrating from macos-updatetool
 
 You used the predecessor `macos-updatetool` and want your old config honored.

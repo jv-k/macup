@@ -10,8 +10,10 @@
  * tree. This module imports nothing from those renderers, so any of them can
  * read it without a cycle.
  *
- * The composite `all` is not in `BUILTIN_PLUGINS` (ADR 0053); its verbs come
- * from `pluginSurface(COMPOSITE_MANIFEST)` the same way a backend's do.
+ * The composite `all` is not in `BUILTIN_PLUGINS` (ADR 0053). Its verbs come
+ * from `pluginSurface(COMPOSITE_MANIFEST)` the same way a backend's do, and
+ * `compositeSurface()` in `commands/composite.ts` takes away the package names
+ * and adds the `--yes` of `all install` (#732).
  *
  * @module
  */
@@ -727,10 +729,13 @@ export interface SurfaceFlag {
   readonly inCompletions: boolean;
 }
 
-// The non-positional entries of an arg def, `--`-spelled, in declaration order.
-// A boolean that is on by default is typed in its negated form, `--no-defer`,
-// which is the spelling citty parses into `defer: false` and prints in help.
-function flagsOf(args: ArgsDef): SurfaceFlag[] {
+/**
+ * The non-positional entries of an arg def, `--`-spelled, in declaration
+ * order. A boolean that is on by default is typed in its negated form,
+ * `--no-defer`, which is the spelling citty parses into `defer: false` and
+ * prints in help. The composite reads it for the verbs it reshapes (#732).
+ */
+export function flagsOf(args: ArgsDef): SurfaceFlag[] {
   return Object.entries(args)
     .filter(([, def]) => def.type !== 'positional')
     .map(([name, def]) => ({
@@ -869,10 +874,8 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Emit the end-of-run report as JSON instead of text.',
       },
-      yes: {
-        type: 'boolean',
-        description: 'Ask nothing: skip the confirmation.',
-      },
+      // No `--yes`: a plugin's install asks nothing, so the flag would be
+      // accepted and do nothing (#732). `all install` adds its own.
       notify: NOTIFY_ARG,
     },
   },

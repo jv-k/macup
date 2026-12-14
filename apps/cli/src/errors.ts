@@ -134,6 +134,30 @@ export class ErrAmbiguousPackage extends MacupError {
   }
 }
 
+/**
+ * A bundle verb that reads one bundle was given a bare name that no source
+ * has (#732): no inline body, no file, no cached remote and no starter
+ * bundle. The applist is not at fault, so the message names no file. It lists
+ * the bundles there are, so the reader can pick one.
+ */
+export class ErrBundleNotFound extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'bundle-not-found';
+
+  constructor(
+    /** The name as the command line gave it. */
+    readonly bundle: string,
+    /** Every bundle name the catalog holds, once each, in catalog order. */
+    readonly known: readonly string[],
+  ) {
+    const last = known.at(-1);
+    const list = known.length > 1 ? `${known.slice(0, -1).join(', ')} and ${last}` : last;
+    super(
+      `No bundle is named "${bundle}".${list === undefined ? '' : ` The bundles are ${list}.`}`,
+    );
+  }
+}
+
 /** A backup listed a moment ago is gone — deleted or moved between listing and restore. */
 export class ErrBackupNotFound extends MacupError {
   /** @see {@link MacupError.kind} */

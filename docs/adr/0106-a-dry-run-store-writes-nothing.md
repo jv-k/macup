@@ -12,8 +12,10 @@ exceptions.
 
 The flag is parsed by each command, after bootstrap has built `getStore`. Nothing in the
 `ExecRunner` carries it, and the store took no part in a dry run. Only `track` and the
-`plugins` toggles declare `--dry-run`. The other applist verbs do not, and the parser lets the
-flag through, so `untrack --dry-run` reaches `save()`.
+`plugins` toggles declare `--dry-run`. The other applist verbs do not. Typed after the verb,
+the flag is rejected before the verb runs. Typed before the plugin name
+(`macup --dry-run brew untrack git`), the verb runs and reaches `save()`, and the parser rejects
+the flag only after that (#758).
 
 ADR 0058 rejected a `load({ readOnly: true })` flag, because one method would then have two
 contracts and a wrong value at a call site would rewrite the user's file.
@@ -40,7 +42,8 @@ migrates in memory and reports `wouldMigrate`, and bootstrap prints one `[dry-ru
 
 - A store's write contract is fixed when it is built, for the whole run, so no call site can pass
   the wrong value.
-- A verb that declares no `--dry-run` writes nothing when the flag is typed, but still prints its
-  success line. Giving those verbs a dry-run report of their own is separate work.
+- A verb that declares no `--dry-run` writes nothing when the flag is typed before the plugin
+  name, but still prints its success line and then exits 1 with the usage error. #758 rejects
+  the flag before the verb runs.
 - `--dry-run` has two readers, the raw-argv read in bootstrap and each command's own parse. They
   agree because both see the same argv.

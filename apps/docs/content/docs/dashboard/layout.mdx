@@ -86,6 +86,10 @@ The State column shows one of these:
 - `◐ Checking`: the plugin has not answered yet.
 - `✔ Current`: the installed version is the latest.
 - `↓ Outdated`: the plugin offers a newer version.
+- `- Skipped`: the plugin offers a newer version, but the applist skips the
+  package, so no update touches it.
+- `≤ Pinned`: the plugin offers a newer version, but it is above the
+  package's pin, so no update touches it.
 - `? Uncheckable`: the plugin cannot say whether the package is current, so
   no update touches it.
 - `• Not installed`: the applist tracks the package, but it is not on this

@@ -304,7 +304,13 @@ export interface BundleRow {
 }
 
 /** The row states of a package that is on the machine. */
-const INSTALLED: ReadonlySet<Row['state']> = new Set(['current', 'outdated', 'uncheckable']);
+const INSTALLED: ReadonlySet<Row['state']> = new Set([
+  'current',
+  'outdated',
+  'skipped',
+  'pinned',
+  'uncheckable',
+]);
 
 /** The package table of one bundle, each package judged by its backend's check. */
 export function packageRows(

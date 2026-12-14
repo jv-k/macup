@@ -14,7 +14,7 @@
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { COLUMN_GAP, WINDOW_LINE_INDENT, spaces } from './layout';
-import { type Row, fitCell } from './rows';
+import { type Row, fitCell, updateTakes } from './rows';
 import type { RunLine, RunStep } from './session';
 import type { ViewLine } from './window-lines';
 
@@ -27,19 +27,17 @@ export interface QueueEntry {
   readonly versions: string;
 }
 
-/** The queue of an Update run: the outdated rows among `rows`, in their order. */
+/** The queue of an Update run: the rows among `rows` that Update takes, in their order. */
 export function updateQueue(rows: readonly Row[]): QueueEntry[] {
-  return rows
-    .filter((r) => r.state === 'outdated')
-    .map((r) => ({
-      key: r.key,
-      name: r.name,
-      backend: r.backend,
-      versions:
-        r.installed !== undefined && r.latest !== undefined
-          ? `${r.installed} ${GLYPHS.arrow} ${r.latest}`
-          : '',
-    }));
+  return rows.filter(updateTakes).map((r) => ({
+    key: r.key,
+    name: r.name,
+    backend: r.backend,
+    versions:
+      r.installed !== undefined && r.latest !== undefined
+        ? `${r.installed} ${GLYPHS.arrow} ${r.latest}`
+        : '',
+  }));
 }
 
 /**

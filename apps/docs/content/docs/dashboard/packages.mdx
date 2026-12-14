@@ -26,7 +26,10 @@ To update several packages together, mark them with `space`, then press
 that lists each package with its plugin and versions.
 
 A pinned package updates no higher than its pin, and a skipped package does
-not update. The run window says which packages it held back. A cask or App
+not update. A skipped package with a newer version shows `- Skipped`, and a
+package whose newer version is above its pin shows `≤ Pinned`. Update all does
+not count these rows. When you update one of them, the run holds it back, and
+the run window says which packages it held back. A cask or App
 Store app that is open waits for the next run, and the run window says so too.
 
 ## Update everything

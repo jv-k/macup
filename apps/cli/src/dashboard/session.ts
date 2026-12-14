@@ -150,6 +150,7 @@ import {
   canTrack,
   rowKey,
   trackedPackages,
+  updateTakes,
 } from './rows';
 import { selfUpdateSaid } from './self-update';
 import { type Tab, buildTabs } from './tabs';
@@ -934,7 +935,8 @@ export class DashboardSession {
     switch (request.verb) {
       case 'update': {
         // The marked rows' own refs, from the listing that drew them.
-        const keys = new Set(request.rows.filter((r) => r.state === 'outdated').map((r) => r.key));
+        // A held-back row goes to the plan too, which holds it back and says why (#734).
+        const keys = new Set(request.rows.filter(updateTakes).map((r) => r.key));
         const refs = new Map<string, PackageRef[]>();
         for (const { manifest } of this.plugins()) {
           const id = manifest.id;

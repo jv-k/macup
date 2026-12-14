@@ -11,6 +11,10 @@
  * shows only in the hint bar and the help (#445, #518). The activity line,
  * the ALL table and the blank panel all draw this one sentence.
  *
+ * A loaded check also says which outdated packages `update` would hold back,
+ * and why, by the rule `update`, `outdated` and `check` share (#734), so the
+ * table draws them as held back and Update all does not count them.
+ *
  * Each check has a time limit, in the dashboard alone (#303): 30 seconds, or
  * the longer limit a plugin declares as `checkTimeoutMs` in its manifest, as
  * brew does for `brew outdated` (ADR 0084). A check that runs out of time is
@@ -27,15 +31,26 @@
  */
 
 import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
-import { type TrackedStore, listPackages } from '../plugins/operations';
+import {
+  type HeldBackReason,
+  type PolicyStore,
+  heldBackOf,
+  listPackages,
+  selectionOf,
+} from '../plugins/operations';
 import { errorMessage } from '../plugins/probe';
-import type { Logger, PackageStatus, Plugin, PluginContext } from '../plugins/types';
+import type { Logger, PackageRef, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import { WINDOW_KEYS } from './keymap';
 
 /** Where one backend's check stands. */
 export type BackendCheck =
   | { readonly state: 'checking' }
-  | { readonly state: 'loaded'; readonly statuses: readonly PackageStatus[] }
+  | {
+      readonly state: 'loaded';
+      readonly statuses: readonly PackageStatus[];
+      /** Why `update` holds each listed package back, by {@link listedKey}. None held back when absent. */
+      readonly heldBack?: ReadonlyMap<string, HeldBackReason>;
+    }
   | {
       readonly state: 'unavailable' | 'failed' | 'timed-out';
       /** The line the dashboard draws: what happened, then any fix. Names no key. */
@@ -50,6 +65,17 @@ export type CheckProblem = Extract<BackendCheck, { readonly reason: string }>;
 /** Whether `check` answered without loading. */
 export const isProblem = (check: BackendCheck): check is CheckProblem =>
   check.state !== 'checking' && check.state !== 'loaded';
+
+/** A listed package's key in a check's {@link BackendCheck} `heldBack`: its kind and its name. */
+export const listedKey = (ref: Pick<PackageRef, 'kind' | 'name'>): string =>
+  `${ref.kind}:${ref.name}`;
+
+/** Why `update` holds `status` back, by the check that listed it, or undefined when it does not. */
+export const heldBackIn = (
+  check: BackendCheck,
+  status: PackageStatus,
+): HeldBackReason | undefined =>
+  check.state === 'loaded' ? check.heldBack?.get(listedKey(status.ref)) : undefined;
 
 /** A check that has not answered yet. */
 export const CHECKING: BackendCheck = { state: 'checking' };
@@ -99,13 +125,15 @@ export function problemText(
  * tracks yet (#331). The table marks the tracked rows from the tracked
  * packages it holds, which a track or untrack rewrites without checking the
  * backend again, so the check's own tracked names would be stale by then.
+ * The pins and skips `store` holds decide which outdated packages are held
+ * back, through `selectionOf` (#734).
  * The check stops after `timeoutMs`, {@link checkTimeoutMs} unless given.
  * Never throws: every outcome is a {@link BackendCheck}.
  */
 export async function checkBackend(
   plugin: Plugin,
   deps: Pick<PluginContext, 'exec' | 'signal'>,
-  store: TrackedStore,
+  store: PolicyStore,
   timeoutMs: number = checkTimeoutMs(plugin),
 ): Promise<BackendCheck> {
   try {
@@ -116,7 +144,10 @@ export async function checkBackend(
       { showAll: true },
       { timeoutMs },
     );
-    return { state: 'loaded', statuses };
+    const heldBack = new Map(
+      heldBackOf(selectionOf(plugin, statuses, store)).map((s) => [listedKey(s.ref), s.reason]),
+    );
+    return { state: 'loaded', statuses, ...(heldBack.size === 0 ? {} : { heldBack }) };
   } catch (err) {
     if (err instanceof ProbeTimeoutError) {
       // No backend message to relay: the time limit is the whole story.

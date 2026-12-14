@@ -52,7 +52,7 @@ import {
   unknownThemeMessage,
 } from '../ui/theme';
 import { getVersion } from '../version';
-import type { CliDeps } from './types';
+import type { CliDeps, StoreOpenOptions } from './types';
 
 /**
  * What bootstrap needs from the outside world. The env, home, cwd, existence
@@ -341,17 +341,18 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     log.warn(logui.warning(unknownKeyMessage(unknown)));
   }
 
-  const getStore = async (): Promise<ConfigStore> => {
+  const getStore = async (options: StoreOpenOptions = {}): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR
     // 0058); the diagnostics read through the same store without loading.
     const store = new ConfigStore(resolvePaths(), { dryRun: input.dryRun });
     const result = await store.load();
+    const notice = options.notices === 'stderr' ? logui.printErr : logui.print;
     if (result.wouldMigrate) {
-      logui.print(logui.info('[dry-run] would migrate applist.yaml to the new layout'));
+      notice(logui.info('[dry-run] would migrate applist.yaml to the new layout'));
     }
     if (result.migrated) {
       const suffix = result.migrationBackupPath ? ` (backup: ${result.migrationBackupPath})` : '';
-      logui.print(logui.info(`migrated applist.yaml to new layout${suffix}`));
+      notice(logui.info(`migrated applist.yaml to new layout${suffix}`));
     }
     return store;
   };

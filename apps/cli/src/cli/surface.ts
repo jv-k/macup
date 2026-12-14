@@ -10,8 +10,10 @@
  * tree. This module imports nothing from those renderers, so any of them can
  * read it without a cycle.
  *
- * The composite `all` is not in `BUILTIN_PLUGINS` (ADR 0053); its verbs come
- * from `pluginSurface(COMPOSITE_MANIFEST)` the same way a backend's do.
+ * The composite `all` is not in `BUILTIN_PLUGINS` (ADR 0053). Its verbs come
+ * from `pluginSurface(COMPOSITE_MANIFEST)` the same way a backend's do, and
+ * `compositeSurface()` in `commands/composite.ts` takes away the package names
+ * and adds the `--yes` of `all install` (#732).
  *
  * @module
  */
@@ -727,10 +729,13 @@ export interface SurfaceFlag {
   readonly inCompletions: boolean;
 }
 
-// The non-positional entries of an arg def, `--`-spelled, in declaration order.
-// A boolean that is on by default is typed in its negated form, `--no-defer`,
-// which is the spelling citty parses into `defer: false` and prints in help.
-function flagsOf(args: ArgsDef): SurfaceFlag[] {
+/**
+ * The non-positional entries of an arg def, `--`-spelled, in declaration
+ * order. A boolean that is on by default is typed in its negated form,
+ * `--no-defer`, which is the spelling citty parses into `defer: false` and
+ * prints in help. The composite reads it for the verbs it reshapes (#732).
+ */
+export function flagsOf(args: ArgsDef): SurfaceFlag[] {
   return Object.entries(args)
     .filter(([, def]) => def.type !== 'positional')
     .map(([name, def]) => ({
@@ -822,8 +827,6 @@ interface VerbSpec {
   readonly description: (manifest: PluginManifest) => string;
   /** The verb's own args; a subtyped plugin's subtype args precede them. */
   readonly args: ArgsDef;
-  /** The args only the Composite's verb takes, and a plugin's leaves out. @see {@link scopedArgs} */
-  readonly compositeOnly?: readonly string[];
 }
 
 /**
@@ -871,15 +874,10 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Emit the end-of-run report as JSON instead of text.',
       },
-      yes: {
-        type: 'boolean',
-        description: 'Ask nothing: skip the confirmation.',
-      },
+      // No `--yes`: a plugin's install asks nothing, so the flag would be
+      // accepted and do nothing (#732). `all install` adds its own.
       notify: NOTIFY_ARG,
     },
-    // `all install` confirms the whole run. A plugin's install asks nothing,
-    // so a `--yes` there would be accepted and do nothing.
-    compositeOnly: ['yes'],
   },
   {
     name: 'update',
@@ -1102,21 +1100,15 @@ function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault
 }
 
 /**
- * A verb's args for one manifest, each left out where it would be accepted
- * and do nothing. `--all` widens the tracked set to every installed package,
- * so a plugin with no applist keys (`xcode`, `system`, the composite `all`)
- * already acts on everything and is not offered it (`plugins/operations.ts`).
- * The Composite runs every plugin's packages, so it takes no package names,
- * and only it takes the verb's {@link VerbSpec.compositeOnly} args (#732).
+ * A verb's args for one manifest. `--all` widens the tracked set to every
+ * installed package, so a plugin with no applist keys (`xcode`, `system`, the
+ * composite `all`) already acts on everything and is not offered the flag: it
+ * would be accepted and do nothing (`plugins/operations.ts`).
  */
-function scopedArgs(spec: VerbSpec, manifest: PluginManifest): ArgsDef {
-  const composite = manifest.composite === true;
-  const kept = Object.entries(spec.args).filter(([name]) => {
-    if (name === 'all') return manifest.configKeys.length > 0;
-    if (name === 'packages') return !composite;
-    return composite || !spec.compositeOnly?.includes(name);
-  });
-  return Object.fromEntries(kept);
+function scopedArgs(args: ArgsDef, manifest: PluginManifest): ArgsDef {
+  if (manifest.configKeys.length > 0 || !('all' in args)) return args;
+  const { all: _all, ...rest } = args;
+  return rest;
 }
 
 function admits(spec: VerbSpec, manifest: PluginManifest): boolean {
@@ -1138,7 +1130,7 @@ export function pluginSurface(manifest: PluginManifest): PluginSurface {
     const shortcuts = flagsOf(subtypeArgs).filter((f) => f.flag !== '--subtype');
     const subtypeFlag: SurfaceFlag[] =
       'subtype' in subtypeArgs ? [{ flag: '--subtype', inCompletions: false }] : [];
-    const args = scopedArgs(spec, manifest);
+    const args = scopedArgs(spec.args, manifest);
     return {
       name: spec.name,
       description: spec.description(manifest),

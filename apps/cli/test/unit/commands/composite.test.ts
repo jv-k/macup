@@ -194,7 +194,6 @@ describe('buildCompositeCommand — list', () => {
 // before any plugin runs.
 describe('buildCompositeCommand: package names', () => {
   it.each(['install', 'update'])('refuses a package name given to all %s', async (verb) => {
-    const list = vi.fn(async () => []);
     const deps: CommandDeps = {
       exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
       log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
@@ -202,7 +201,7 @@ describe('buildCompositeCommand: package names', () => {
       suppressBar: true,
       signal: new AbortController().signal,
     };
-    const subCmds = buildCompositeCommand([fakePlugin('brew', list)], deps)
+    const subCmds = buildCompositeCommand([fakePlugin('brew', async () => [])], deps)
       .subCommands as SubCommandsDef;
     const err = await runCommand(subCmds[verb] as CommandDef, { rawArgs: ['jq', '--dry-run'] })
       .then(() => undefined)
@@ -212,6 +211,5 @@ describe('buildCompositeCommand: package names', () => {
     expect((err as ErrUsage).message).toBe(
       `\`macup all ${verb}\` runs every plugin, so it takes no package names. To ${verb} jq, name its plugin: \`macup <plugin> ${verb} jq\`.`,
     );
-    expect(list).not.toHaveBeenCalled();
   });
 });

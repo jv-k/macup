@@ -29,8 +29,8 @@ import {
   SHELL_ARG_COMMANDS,
   nounFlags,
   nounVerbFlags,
-  pluginSurface,
 } from '../cli/surface';
+import { surfaceOf } from '../commands/composite';
 import { SUPPORTED_SHELLS } from '../commands/shell';
 import type { Plugin } from '../plugins/types';
 
@@ -137,7 +137,7 @@ export function completionModel(
       kind: 'plugin',
       word: p.manifest.id,
       description: marked.has(p) ? `${p.manifest.displayName} (disabled)` : p.manifest.displayName,
-      verbs: pluginSurface(p.manifest).verbs.map((v) => ({
+      verbs: surfaceOf(p).verbs.map((v) => ({
         word: v.name,
         // `--subtype` takes a value, and its shortcuts are what TAB offers.
         flags: v.flags.filter((f) => f.inCompletions).map((f) => f.flag),

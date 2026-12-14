@@ -57,3 +57,20 @@ which never asks.
 - A child with no controlling terminal gets no SIGHUP when the terminal closes. Quitting the
   Dashboard still stops the running command through its abort signal, but a crash of macup leaves
   that command running until it ends.
+
+## Amendment: the Xcode plugin elevates install and update (2026-12-14, #732)
+
+The Xcode plugin installs and updates Xcode.app with the same `mas install` and `mas upgrade` as the
+App Store plugin, so mas 7 needs root for them too. It declared no `elevates`, so each of those
+commands ran sudo by itself, which is the hazard this ADR removes.
+
+**The Xcode plugin declares `elevates: ['install', 'update']`.** The host asks for the password
+once, before the run, and runs each command of the verb as `sudo -n`.
+
+Elevation is per operation (ADR 0075), so `xcode-select --install`, the install of the Command Line
+Tools, runs as `sudo -n` too. An install of the Command Line Tools alone now asks for the password,
+and Apple's installer starts from a root process. An update of the Command Line Tools runs no
+command, because the `system` plugin owns it.
+
+Alternative: elevate only the mas commands. ADR 0075 names an operation, not a command, so this
+needs a new contract for one plugin.

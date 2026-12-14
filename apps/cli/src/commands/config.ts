@@ -31,7 +31,7 @@ export interface ConfigReport {
   skipCount: number;
   /** Every tracked name with the id it carries, as the store reads them. Empty unless the file validates. */
   tracked: readonly Tracked[];
-  /** The top-level keys the schema does not know, which macup ignores (#732). Empty unless the file validates. */
+  /** The top-level keys the schema does not know, which macup ignores (#732). Empty when the file does not parse. */
   unknownKeys: readonly UnknownApplistKey[];
   backupDir: string;
   deprecationWarning?: string;

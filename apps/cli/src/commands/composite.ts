@@ -26,8 +26,14 @@
  * @module
  */
 
-import { type CommandDef, defineCommand } from 'citty';
-import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { type ArgDef, type CommandDef, defineCommand } from 'citty';
+import {
+  type PluginSurface,
+  type VerbName,
+  commandDefOf,
+  flagsOf,
+  pluginSurface,
+} from '../cli/surface';
 import { ErrUsage } from '../errors';
 import {
   type MutationMode,
@@ -82,7 +88,6 @@ export const COMPOSITE_MANIFEST: PluginManifest = {
   supportedOS: ['darwin'],
   requires: [],
   configKeys: [],
-  composite: true,
   capabilities: {
     list: true,
     install: true,
@@ -116,6 +121,36 @@ export const COMPOSITE_DECLARATION: Plugin = {
     );
   },
 };
+
+// `all install` confirms the whole run, where a plugin's install asks nothing
+// and so takes no `--yes` (#732).
+const INSTALL_YES: ArgDef = { type: 'boolean', description: 'Ask nothing: skip the confirmation.' };
+
+/**
+ * What `all` presents on the command line: the verbs its manifest admits, as
+ * a plugin's, with two differences (#732). It runs every plugin's packages, so
+ * no verb takes package names. It confirms the whole run first, so `install`
+ * takes `--yes`.
+ */
+export function compositeSurface(): PluginSurface {
+  const surface = pluginSurface(COMPOSITE_MANIFEST);
+  const verbs = surface.verbs.map((verb) => {
+    const { packages: _packages, ...rest } = verb.args;
+    const args = verb.name === 'install' ? { ...rest, yes: INSTALL_YES } : rest;
+    return { ...verb, args, flags: flagsOf(args) };
+  });
+  return { ...surface, verbs };
+}
+
+/**
+ * The surface one plugin presents, or `all`'s when given
+ * {@link COMPOSITE_DECLARATION}. The read-only surfaces that list `all`
+ * beside the plugins read it through here, so none of them asks which is
+ * which (ADR 0053).
+ */
+export function surfaceOf(plugin: Plugin): PluginSurface {
+  return plugin === COMPOSITE_DECLARATION ? compositeSurface() : pluginSurface(plugin.manifest);
+}
 
 /**
  * `plugins` with {@link COMPOSITE_DECLARATION} appended. The one shape the
@@ -274,16 +309,16 @@ export function buildCompositeCommand(
   disabled: readonly Plugin[] = [],
 ): CommandDef {
   const { manifest } = COMPOSITE_DECLARATION;
-  const surface = pluginSurface(manifest);
+  const surface = compositeSurface();
   const define = (name: VerbName) => {
     const verb = surface.verbs.find((v) => v.name === name);
     if (!verb) throw new Error(`composite manifest does not admit \`${name}\``);
     return {
       ...commandDefOf(verb),
-      // The composite has no subtypes, so what readVerbArgs reads is the
-      // names alone. Its check makes a flag the verb does not declare a usage
-      // error, as on a plugin's verb (#404). The composite runs every plugin,
-      // so a package name is one too, where it was dropped in silence (#732).
+      // The composite has no subtypes, so readVerbArgs reads the names alone.
+      // Its check makes a flag the verb does not declare a usage error, as on
+      // a plugin's verb (#404). The composite runs every plugin's packages, so
+      // a package name is a usage error too (#732).
       /** @throws ErrUsage on a flag the verb does not declare (see `readVerbArgs`), or on a package name. */
       setup: ({ args, rawArgs }: { args: Record<string, unknown>; rawArgs: string[] }) => {
         const { names } = readVerbArgs(COMPOSITE_DECLARATION, verb, { args, rawArgs });

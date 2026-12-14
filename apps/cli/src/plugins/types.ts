@@ -189,13 +189,6 @@ export interface PluginManifest {
    * and cask. Absent means the default (ADR 0084).
    */
   readonly checkTimeoutMs?: number;
-  /**
-   * Set on the Composite's declaration alone (`commands/composite.ts`), never
-   * on a plugin. Its install and update run every plugin's packages and confirm
-   * the whole run first, so the surface gives them no package names and gives
-   * install `--yes` (#732). Absent on every plugin.
-   */
-  readonly composite?: true;
   /** Optional: plugin-specific version comparator. Default uses semver. */
   compareVersions?(a: string, b: string): -1 | 0 | 1;
   /**

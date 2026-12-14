@@ -151,10 +151,6 @@ export async function check(deps: Pick<CheckDeps, 'paths' | 'plugins'>): Promise
       detail: `${report.applistPath} — valid (${report.pinsCount} pins, ${report.skipCount} skips)`,
     });
     results.push(...missingIds(deps, report.tracked));
-    // A key zod drops tracks nothing, so a typo warns. It never fails the run.
-    for (const unknown of report.unknownKeys) {
-      results.push({ level: 'warn', label: 'Unknown key', detail: unknownKeyMessage(unknown) });
-    }
   } else {
     results.push({
       level: 'error',
@@ -164,6 +160,11 @@ export async function check(deps: Pick<CheckDeps, 'paths' | 'plugins'>): Promise
     });
   }
 
+  // A key zod drops tracks nothing, so a typo warns, valid file or not. It
+  // never fails the run.
+  for (const unknown of report.unknownKeys) {
+    results.push({ level: 'warn', label: 'Unknown key', detail: unknownKeyMessage(unknown) });
+  }
   if (report.deprecationWarning) {
     results.push({ level: 'warn', label: 'Config source', detail: report.deprecationWarning });
   }

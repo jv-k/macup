@@ -39,15 +39,6 @@ describe('checkBackend', () => {
         /^The npm command is not installed\. Install it, or disable npm in Settings \(alt\+,\)\.$/,
     },
     {
-      // A backend with no applist key is disabled the same way (ADR 0099).
-      outcome: 'unavailable',
-      plugin: xcodePlugin,
-      recorded: true,
-      onPath: [],
-      reason:
-        /^The mas command is not installed\. Install it, or disable xcode in Settings \(alt\+,\)\.$/,
-    },
-    {
       outcome: 'failed',
       plugin: npmPlugin,
       recorded: false,

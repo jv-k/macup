@@ -146,7 +146,7 @@ export interface ApplistRead {
   readonly bundles: readonly string[];
   /** The inline bundle bodies under `bundle-definitions:`, by name. Empty unless the file validates. */
   readonly bundleDefinitions: Readonly<Record<string, BundleBody>>;
-  /** The top-level keys the schema does not know, which the file holds but macup ignores (#732). Empty unless the file validates. */
+  /** The top-level keys the schema does not know, which the file holds but macup ignores (#732). Empty when the file does not parse. */
   readonly unknownKeys: readonly UnknownApplistKey[];
 }
 
@@ -535,6 +535,9 @@ export class ConfigStore {
     // Validated in its migrated shape: zod strips unknown keys, so a legacy
     // list only fails validation once it sits under its modern key.
     const js = doc.toJS() ?? {};
+    // Found before validation, so the run's warning and doctor agree on a
+    // file that fails it.
+    const unknownKeys = unknownApplistKeys(js);
     const parsed = ApplistSchema.safeParse(js);
     if (!parsed.success) {
       return {
@@ -544,6 +547,7 @@ export class ConfigStore {
           issues: formatApplistIssueLines(parsed.error),
           legacyLayout: migrated,
           ...nothing,
+          unknownKeys,
         },
       };
     }
@@ -562,6 +566,7 @@ export class ConfigStore {
           ],
           legacyLayout: migrated,
           ...nothing,
+          unknownKeys,
         },
       };
     }
@@ -579,7 +584,7 @@ export class ConfigStore {
         // so the read and the loaded store cannot disagree.
         bundles: namesUnder(doc, BUNDLES_KEY),
         bundleDefinitions: definitionsIn(doc),
-        unknownKeys: unknownApplistKeys(js),
+        unknownKeys,
       },
     };
   }
@@ -1138,8 +1143,7 @@ export class ConfigStore {
     // null, silently replaced the user's list, and only surfaced on the
     // NEXT load, once the good data was already overwritten. Refusing here
     // keeps the file on disk intact and blames the mutation, not the file.
-    const js = doc.toJS() ?? {};
-    const parsed = ApplistSchema.safeParse(js);
+    const parsed = ApplistSchema.safeParse(doc.toJS() ?? {});
     if (!parsed.success) {
       throw new ErrInvalidConfig(
         this.paths.applistPath,

@@ -46,7 +46,7 @@ const FAILED: CheckProblem = {
 };
 const UNAVAILABLE: CheckProblem = {
   state: 'unavailable',
-  reason: 'The npm command is not installed. Install it, or remove npm from the applist.',
+  reason: 'The npm command is not installed. Install it, or disable npm in Settings (alt+,).',
 };
 
 /**

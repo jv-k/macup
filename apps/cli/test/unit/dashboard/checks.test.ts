@@ -35,15 +35,17 @@ describe('checkBackend', () => {
       plugin: npmPlugin,
       recorded: true,
       onPath: [],
-      reason: /^The npm command is not installed\. Install it, or remove npm from the applist\.$/,
+      reason:
+        /^The npm command is not installed\. Install it, or disable npm in Settings \(alt\+,\)\.$/,
     },
     {
-      // A backend with no applist key has nothing to remove.
+      // A backend with no applist key is disabled the same way (ADR 0099).
       outcome: 'unavailable',
       plugin: xcodePlugin,
       recorded: true,
       onPath: [],
-      reason: /^The mas command is not installed\. Install it to check xcode\.$/,
+      reason:
+        /^The mas command is not installed\. Install it, or disable xcode in Settings \(alt\+,\)\.$/,
     },
     {
       outcome: 'failed',
@@ -58,7 +60,7 @@ describe('checkBackend', () => {
       recorded: true,
       onPath: ['npm'],
       reason:
-        /^The npm-old plugin is not available \(npm 6 is too old\)\. Fix that, or remove npm-old from the applist\.$/,
+        /^The npm-old plugin is not available \(npm 6 is too old\)\. Fix that, or disable npm-old in Settings \(alt\+,\)\.$/,
     },
   ])(
     'reads as $outcome for $plugin.manifest.id',

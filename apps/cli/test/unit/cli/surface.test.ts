@@ -13,6 +13,7 @@ import {
   pluginSurface,
   reservedFlagNames,
 } from '../../../src/cli/surface';
+import { COMPOSITE_MANIFEST } from '../../../src/commands/composite';
 import type { PluginManifest } from '../../../src/plugins/types';
 import { UNFLAGGED_FIRST_SUBTYPES } from '../../fixtures/subtypes';
 
@@ -187,6 +188,25 @@ describe('pluginSurface — args and flags', () => {
       (v) => v.name === 'pin',
     );
     expect(pin?.flags).toEqual([]);
+  });
+});
+
+// #732: `all install` and `all update` run every plugin's packages, so they
+// take no names, and confirm the whole run first, so they take --yes. A
+// plugin's install asks nothing, so it takes no --yes.
+describe('pluginSurface: the args of the Composite and of a plugin (#732)', () => {
+  const plugin = mkManifest({ configKeys: ['npm'] });
+  it.each([
+    { of: 'all', manifest: COMPOSITE_MANIFEST, verb: 'install', has: ['yes'], lacks: ['packages'] },
+    { of: 'all', manifest: COMPOSITE_MANIFEST, verb: 'update', has: ['yes'], lacks: ['packages'] },
+    { of: 'a plugin', manifest: plugin, verb: 'install', has: ['packages'], lacks: ['yes'] },
+    { of: 'a plugin', manifest: plugin, verb: 'update', has: ['packages', 'yes'], lacks: [] },
+  ])('gives $verb of $of $has and not $lacks', ({ manifest, verb, has, lacks }) => {
+    const args = Object.keys(
+      pluginSurface(manifest).verbs.find((v) => v.name === verb)?.args ?? {},
+    );
+    for (const name of has) expect(args).toContain(name);
+    for (const name of lacks) expect(args).not.toContain(name);
   });
 });
 

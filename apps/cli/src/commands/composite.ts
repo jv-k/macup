@@ -28,6 +28,7 @@
 
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { ErrUsage } from '../errors';
 import {
   type MutationMode,
   buildMutationReport,
@@ -81,6 +82,7 @@ export const COMPOSITE_MANIFEST: PluginManifest = {
   supportedOS: ['darwin'],
   requires: [],
   configKeys: [],
+  composite: true,
   capabilities: {
     list: true,
     install: true,
@@ -278,13 +280,19 @@ export function buildCompositeCommand(
     if (!verb) throw new Error(`composite manifest does not admit \`${name}\``);
     return {
       ...commandDefOf(verb),
-      // The composite takes no package names and has no subtypes, so what
-      // readVerbArgs reads is dropped: the call is for its check, which makes
-      // a flag the verb does not declare a usage error, as on a plugin's verb
-      // (#404).
-      /** @throws ErrUsage on a flag the verb does not declare (see `readVerbArgs`). */
+      // The composite has no subtypes, so what readVerbArgs reads is the
+      // names alone. Its check makes a flag the verb does not declare a usage
+      // error, as on a plugin's verb (#404). The composite runs every plugin,
+      // so a package name is one too, where it was dropped in silence (#732).
+      /** @throws ErrUsage on a flag the verb does not declare (see `readVerbArgs`), or on a package name. */
       setup: ({ args, rawArgs }: { args: Record<string, unknown>; rawArgs: string[] }) => {
-        readVerbArgs(COMPOSITE_DECLARATION, verb, { args, rawArgs });
+        const { names } = readVerbArgs(COMPOSITE_DECLARATION, verb, { args, rawArgs });
+        if (names.length > 0) {
+          const list = names.join(' ');
+          throw new ErrUsage(
+            `\`macup ${manifest.id} ${name}\` runs every plugin, so it takes no package names. To ${name} ${list}, name its plugin: \`macup <plugin> ${name} ${list}\`.`,
+          );
+        }
       },
     };
   };

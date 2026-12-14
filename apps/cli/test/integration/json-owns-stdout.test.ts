@@ -90,7 +90,7 @@ const SCENES: Record<string, Scene> = {
     human: () => 'No tracked packages. Showing all installed.',
   },
   '<plugin> install': {
-    args: ['brew', 'install', '--json', '--yes'],
+    args: ['brew', 'install', '--json'],
     setup: (cli) => brewMachine(cli),
     human: () => 'INSTALLING HOMEBREW (2)',
   },
@@ -217,7 +217,7 @@ describe('under --json at a terminal, stdout holds one JSON document (#436)', ()
   // live output and the warnings its queries raise. The fixture runners above
   // never stream, so this one does: each install line on stdout, and a
   // warning on stderr from every query.
-  it('macup brew install --json --yes, with a backend that streams', async () => {
+  it('macup brew install --json, with a backend that streams', async () => {
     const machine = await brewMachine(cli);
     const exec: ExecRunner = {
       onPath: (cmd) => machine.onPath(cmd),
@@ -227,7 +227,7 @@ describe('under --json at a terminal, stdout holds one JSON document (#436)', ()
         return machine.run(cmd, args);
       },
     };
-    const r = await runMain(['brew', 'install', '--json', '--yes'], {
+    const r = await runMain(['brew', 'install', '--json'], {
       env: cli.env,
       home: cli.home,
       cwd: cli.home,

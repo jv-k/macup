@@ -137,6 +137,11 @@ const xcode: Plugin = {
       untrack: false,
       outdated: true,
     },
+    // Xcode installs and updates through `mas install` and `mas upgrade`,
+    // which need root in mas 7, as for the appstore plugin (ADR 0101). The
+    // host asks for the password once and runs each command of the verb as
+    // `sudo -n`, `xcode-select --install` too, so mas never asks itself.
+    elevates: ['install', 'update'],
   },
 
   check: defaultCheck('xcode', ['mas', 'xcode-select', 'pkgutil']),

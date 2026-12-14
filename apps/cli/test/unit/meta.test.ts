@@ -230,9 +230,10 @@ describe('docsMetadata — the complete reference', () => {
       plugins: ['appstore'],
     });
     expect(plugin('system')?.elevation?.verbs).toEqual(['install', 'update']);
+    expect(plugin('xcode')?.elevation?.verbs).toEqual(['install', 'update']);
     expect(plugin('all')?.elevation).toEqual({
       verbs: ['install', 'update'],
-      plugins: ['appstore', 'system'],
+      plugins: ['appstore', 'xcode', 'system'],
     });
     expect(plugin('npm')?.elevation).toBeUndefined();
   });

@@ -273,9 +273,11 @@ describe('the elevation surface', () => {
         p.manifest.elevates,
       ]),
     );
+    // xcode runs the same `mas install` and `mas upgrade` as appstore (#732).
     expect(surface).toEqual({
       system: ['install', 'update'],
       appstore: ['install', 'update', 'uninstall'],
+      xcode: ['install', 'update'],
     });
   });
 });

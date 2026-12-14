@@ -14,8 +14,9 @@ import systemPlugin from '../../../plugins/system';
 import type { SelfUpdateResult } from '../../../src/commands/self-update';
 import type { ConfigStore } from '../../../src/config/store';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
-import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
+import { type Row, tableRows, trackedPackages, updateAllRows } from '../../../src/dashboard/rows';
 import { DashboardSession, type RunLine, type VerbRequest } from '../../../src/dashboard/session';
+import { ALL_TAB } from '../../../src/dashboard/tabs';
 import { ErrMutateFailed, ErrSelfUpdate } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
@@ -102,15 +103,17 @@ const GIT_AND_FOO: readonly PackageRef[] = [
  * Run one update-all over npm and system from their recordings, and return
  * every command the session ran after the first checks, with each
  * authorization it asked for as `authorize <ids> <verb>` and the Run record
- * as `record <plugin>/<name>@<version>,...`. Only the cases that check the
- * run window pass `listen`, so the rest ignore what the session says.
+ * as `record <plugin>/<name>@<version>,...`. Also return the rows Update all
+ * takes on the ALL tab from the same checks, which its count, its dialog and
+ * its queue read. Only the cases that check the run window pass `listen`, so
+ * the rest ignore what the session says.
  */
 async function updateAll(
   applist: ReturnType<typeof tempApplist>,
   text: string,
   request: VerbRequest,
   listen: (line: RunLine) => void = () => {},
-): Promise<string[]> {
+): Promise<{ commands: string[]; allTab: Row[] }> {
   const store = await applist.store(text);
   const recordings = [
     ...(await loadFixtures(NPM_RECORDING)),
@@ -147,10 +150,16 @@ async function updateAll(
     },
     bundles: noBundles(store),
   });
+  const notInAll = session.settings().filter((s) => s.setting === 'not-in-all');
+  const allTab = updateAllRows(
+    tableRows(plugins, trackedPackages(plugins, store), checks, ALL_TAB),
+    ALL_TAB,
+    new Set(notInAll.map((s) => s.id)),
+  );
   session.listen(listen);
   commands.length = 0;
   await session.run(request, checks, () => {});
-  return commands;
+  return { commands, allTab };
 }
 
 describe('DashboardSession', () => {
@@ -240,7 +249,7 @@ describe('DashboardSession', () => {
   });
 
   it("runs an elevating update under the session's authorization", async () => {
-    const commands = await updateAll(applist, 'npm: [typescript]\n', {
+    const { commands } = await updateAll(applist, 'npm: [typescript]\n', {
       verb: 'update-all',
       backends: ['npm', 'system'],
     });
@@ -251,25 +260,34 @@ describe('DashboardSession', () => {
     );
   });
 
-  // eslint is outdated but not tracked. The ALL tab's U is `macup all update`,
-  // and a backend listed under skip.all sits it out, so it asks no root.
-  it.each([
-    [
-      'the ALL tab takes everything outdated that skip.all allows',
-      { verb: 'update-all', backends: ['npm', 'system'], composite: true },
-      ['npm/typescript@5.3.3,npm/eslint@9.39.2', 'typescript', 'eslint'],
-    ],
-    [
-      "a backend tab's update stays on the tracked packages",
-      { verb: 'update-all', backends: ['npm'] },
-      ['npm/typescript@5.3.3', 'typescript'],
-    ],
-  ] as const)('%s', async (_case, request, [record, ...updated]) => {
-    const commands = await updateAll(applist, SKIP_ALL_SYSTEM, request as VerbRequest);
+  // eslint is outdated but not tracked, and skip.all names system, whose
+  // Safari update is outdated. Update all on the ALL tab updates the rows its
+  // count counts and its dialog lists, and nothing more (#748).
+  it('updates on the ALL tab only the packages its count and dialog name', async () => {
+    const { commands, allTab } = await updateAll(applist, SKIP_ALL_SYSTEM, {
+      verb: 'update-all',
+      backends: ['npm', 'system'],
+      composite: true,
+    });
+
+    expect(allTab.map((r) => `${r.backend}/${r.name}`)).toEqual(['npm/typescript']);
+    expect(commands).toEqual([
+      'record npm/typescript@5.3.3',
+      'npm update -g typescript',
+      'npm list -g --json',
+      'npm outdated -g --json',
+    ]);
+  });
+
+  it("a backend tab's update stays on the tracked packages", async () => {
+    const { commands } = await updateAll(applist, SKIP_ALL_SYSTEM, {
+      verb: 'update-all',
+      backends: ['npm'],
+    });
 
     expect(commands).toEqual([
-      `record ${record}`,
-      ...updated.map((name) => `npm update -g ${name}`),
+      'record npm/typescript@5.3.3',
+      'npm update -g typescript',
       'npm list -g --json',
       'npm outdated -g --json',
     ]);

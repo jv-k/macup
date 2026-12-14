@@ -44,10 +44,12 @@ What Update all updates depends on the tab:
 - On a plugin's tab, it updates each tracked package that has an update. On
   the Xcode and System tabs, which track nothing, it installs every update
   they list.
-- On the `ALL` tab, it runs `macup all update`. That updates every outdated
-  package of each plugin, tracked or not, so the run can update more
-  packages than the dialog lists. It leaves out each plugin set to Not in all
-  in [Settings](/docs/dashboard/settings), and the run window names each one.
+- On the `ALL` tab, it updates the tracked packages of every plugin that have
+  an update, as on each plugin's tab, so the run updates the packages the
+  dialog lists. It leaves out each plugin set to Not in all in
+  [Settings](/docs/dashboard/settings): the dialog does not list its
+  packages, and the run window names it. `macup all update` on the command
+  line still updates every outdated package, tracked or not.
 
 On every tab, pins and skips hold, as for a single update.
 

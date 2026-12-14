@@ -126,6 +126,23 @@ export const ON_DISK: ReadonlySet<RowState> = new Set([
 export const updateApplies = (row: Pick<Row, 'state'>): boolean =>
   row.state === 'outdated' || HELD_BACK.has(row.state);
 
+/**
+ * The rows Update all takes on `tab`, from the tab's tracked rows: each one
+ * with an update, a held-back one left out (#734). On the ALL tab, a row of a
+ * plugin that `notInAll` names is left out too, since `skip.all` keeps that
+ * plugin out of `macup all` (ADR 0037). Update all's count, its dialog and
+ * its run's queue read these rows, and the run updates these packages (#748).
+ */
+export function updateAllRows(
+  tracked: readonly Row[],
+  tab: string,
+  notInAll: ReadonlySet<string>,
+): Row[] {
+  return tracked.filter(
+    (r) => r.state === 'outdated' && (tab !== ALL_TAB || !notInAll.has(r.backend)),
+  );
+}
+
 /** A row state as the state column says it: its glyph, then its word. */
 export const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
 
@@ -299,7 +316,8 @@ export type TabMark =
  * shows checking while one runs, then how many rows of its Tracked section
  * have an update, then a check when every one is current. That section holds
  * every row of a backend with no applist keys, as Xcode, so the ALL tab
- * counts what Update all and the activity line count (#447). A tab whose
+ * counts what Update all counts (#447), and also the rows of a plugin that
+ * `skip.all` names, which Update all on ALL leaves out (#748). A tab whose
  * check failed, or whose section is empty, shows no marker, and nor do the
  * tabs with no check.
  */

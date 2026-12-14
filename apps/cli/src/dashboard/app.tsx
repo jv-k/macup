@@ -17,9 +17,9 @@
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
  * the marked rows or the row at the cursor, U updates the tab's outdated
- * tracked packages, or on the ALL tab everything outdated, as `macup all
- * update` does, i installs, and t tracks the untracked rows or, once y
- * confirms, untracks the tracked ones. Every verb runs in the run window,
+ * tracked packages, and on the ALL tab leaves out each plugin `skip.all`
+ * names, i installs, and t tracks the untracked rows or, once y confirms,
+ * untracks the tracked ones. Every verb runs in the run window,
  * which follows its output, and Alt with o opens it again once it is closed.
  * While a verb runs with its window closed, its button on the Actions row
  * shows the spinner. The cursor follows the package being changed, onto the
@@ -246,6 +246,7 @@ import {
   tabMark,
   tableRows,
   targetText,
+  updateAllRows,
   updateApplies,
 } from './rows';
 import {
@@ -1403,9 +1404,13 @@ export function Dashboard({
     checkHere();
   };
 
-  // The tracked packages on the tab with an update, which Update all updates.
+  // The tracked packages on the tab with an update, which Update all counts,
+  // lists and updates. On ALL, a plugin set to Not in all sits out (#748).
   const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
-  const outdated = trackedRows.filter((r) => r.state === 'outdated');
+  const notInAll = new Set(
+    settingRows.filter((row) => row.setting === 'not-in-all').map((row) => row.id),
+  );
+  const outdated = updateAllRows(trackedRows, tabId, notInAll);
   const updateAll = () => {
     setDialog(undefined);
     if (dialog?.kind === 'confirm-all' && dialog.rows !== undefined)

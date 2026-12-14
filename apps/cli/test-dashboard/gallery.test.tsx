@@ -15,7 +15,8 @@
 // kitty protocol, and the question a quit asks while a verb runs
 // (layout H). So is each step of the
 // first-run wizard (#673), and its skip question. So are the top bar's
-// Refresh menu and the rescan window it opens (#677). Every scene's top bar
+// Refresh menu and the rescan window it opens (#677). So are the rows `update`
+// holds back, skipped and pinned (#734). Every scene's top bar
 // shows where the Refresh button hides as the terminal narrows.
 //
 // The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
@@ -39,6 +40,7 @@ import {
   themeColors,
 } from '../src/ui/theme';
 import {
+  APPLIST,
   BREW_ONLY,
   BUNDLED,
   FIRST_RUN,
@@ -103,6 +105,14 @@ const SCENES: readonly Scene[] = [
     },
   },
   { name: 'ALL, tracked', steps: (view) => view.answer() },
+  // The two held-back row states (#734): git skipped, typescript pinned under its newest version.
+  {
+    name: 'ALL, held back',
+    options: {
+      applist: `${APPLIST}skip:\n  brew: [git]\npins:\n  npm:\n    typescript: 5.3.3\n`,
+    },
+    steps: (view) => view.answer(),
+  },
   // Alt held over the kitty keyboard protocol: each tab and button shows its key (#535).
   {
     name: 'ALL, Alt held',

@@ -396,6 +396,32 @@ export function selectionOf(
   );
 }
 
+/** Why `update` holds an outdated package back: a skip, or a pin under its newest version. */
+export type HeldBackReason = 'skipped' | 'pinned';
+
+/** One outdated package that `update` holds back. A pinned one carries its ceiling as `pinnedAt`. */
+export interface HeldBackEntry extends PackageStatus {
+  reason: HeldBackReason;
+}
+
+/**
+ * The outdated packages {@link selectionOf} holds back, and why: the skipped
+ * ones, then the ones a pin holds under their newest version. A skipped
+ * package that is current is not held back, since it has nothing to hold.
+ * `outdated`, `check` and the Dashboard read held-back packages from here
+ * (#734).
+ */
+export function heldBackOf(
+  selection: Pick<SelectionResult, 'skipped' | 'pinnedBlocked'>,
+): HeldBackEntry[] {
+  return [
+    ...selection.skipped
+      .filter((s) => s.updateStatus === 'outdated')
+      .map((s): HeldBackEntry => ({ ...s, reason: 'skipped' })),
+    ...selection.pinnedBlocked.map((s): HeldBackEntry => ({ ...s, reason: 'pinned' })),
+  ];
+}
+
 /** The backend ids `skip.all` leaves out of the Composite: its runs, `outdated` and `check` (ADR 0037). */
 export function skippedFromAll(store: PolicyLookup): ReadonlySet<string> {
   return store.selectionFor('all').skipped;

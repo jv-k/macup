@@ -17,7 +17,7 @@
  */
 
 import { GLYPHS } from '../ui/theme';
-import type { Row, RowState } from './rows';
+import { ON_DISK, type Row, updateApplies } from './rows';
 
 /** What an entry does. `info` shows the Info sidebar for the one row, and changes nothing (#497). */
 export type ActionId =
@@ -51,9 +51,6 @@ export interface ActionEntry extends MenuEntry {
   readonly faint?: boolean;
 }
 
-/** The states of a row whose package is on disk, which Uninstall can remove. */
-const INSTALLED: ReadonlySet<RowState> = new Set(['current', 'outdated', 'uncheckable']);
-
 /** Each entry's verb, in the menu's order, with `info` in its place. */
 const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
   ['update', 'Update'],
@@ -66,7 +63,7 @@ const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
 ];
 
 /**
- * The entries for `rows`: update the outdated ones, install the ones not
+ * The entries for `rows`: update the outdated and held-back ones, install the ones not
  * installed, reinstall the current ones, track the untracked ones and untrack
  * the tracked ones, the last two only where `tracks` says the row's plugin
  * can track, and uninstall the installed ones. Reinstall and Uninstall take
@@ -80,12 +77,12 @@ export function actionsFor(
   removes: (backend: string) => boolean,
 ): ActionEntry[] {
   const applies: Readonly<Record<VerbActionId, (row: Row) => boolean>> = {
-    update: (row) => row.state === 'outdated',
+    update: updateApplies,
     install: (row) => row.state === 'not-installed',
     reinstall: (row) => row.state === 'current',
     track: (row) => !row.tracked && tracks(row.backend),
     untrack: (row) => row.tracked && tracks(row.backend),
-    uninstall: (row) => INSTALLED.has(row.state),
+    uninstall: (row) => ON_DISK.has(row.state),
   };
   return ENTRIES.flatMap(([id, verb]): ActionEntry[] => {
     if (id === 'info') return rows.length === 1 ? [{ id, label: verb, rows }] : [];

@@ -50,7 +50,7 @@ import type { Plugin } from '../plugins/types';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
-import { type Row, judgedRow, rowKey } from './rows';
+import { ON_DISK, type Row, judgedRow, rowKey } from './rows';
 import { scrollTo } from './scroll';
 
 /** Where a definition lives, as the source column says it. */
@@ -303,9 +303,6 @@ export interface BundleRow {
   readonly state: BundleState;
 }
 
-/** The row states of a package that is on the machine. */
-const INSTALLED: ReadonlySet<Row['state']> = new Set(['current', 'outdated', 'uncheckable']);
-
 /** The package table of one bundle, each package judged by its backend's check. */
 export function packageRows(
   entry: BundleEntry,
@@ -359,7 +356,7 @@ export function bundleRows(
 ): BundleRow[] {
   return entries.map((entry) => {
     const packages = packageRows(entry, plugins, checks);
-    const installed = packages.filter((p) => INSTALLED.has(p.state)).length;
+    const installed = packages.filter((p) => ON_DISK.has(p.state)).length;
     const outdated = packages.filter((p) => p.state === 'outdated').length;
     return { entry, packages, installed, outdated, state: stateOf(entry, packages, installed) };
   });

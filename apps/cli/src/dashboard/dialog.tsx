@@ -54,7 +54,7 @@ import {
   spaces,
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
-import { type Row, fitCell, fitWords } from './rows';
+import { type Row, fitCell, fitWords, stateText } from './rows';
 import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-update';
 import { type Screen, altCapCells, contentBox, windowInner, windowTitleCells } from './size';
 import { FloatingWindow, QUESTION_Z } from './windows';
@@ -71,7 +71,8 @@ const packageCells = (row: Row): readonly string[] => {
     row.installed !== undefined && row.latest !== undefined
       ? `${row.installed} ${GLYPHS.arrow} ${row.latest}`
       : (row.latest ?? row.installed ?? '');
-  return [row.name, row.backend, versions];
+  // A held-back row says so, since the run holds it back (#734).
+  return [row.name, row.backend, versions, row.state === 'outdated' ? '' : stateText(row.state)];
 };
 
 /** What Uninstall's dialog lists for each package: its name, plugin and installed version. */

@@ -31,7 +31,7 @@ import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { BUTTON_KEYS } from './keymap';
 import { BUTTON_PADDING, CONTROL_GAP, PILL_CAP } from './layout';
-import type { Row, TableView } from './rows';
+import { type Row, type TableView, updateApplies } from './rows';
 import type { VerbRequest } from './session';
 
 /** What a button does, which its fill shows. */
@@ -122,7 +122,7 @@ export function packageButtons(tab: PackageTab): ActionButton[] {
       label: 'Update',
       key: BUTTON_KEYS.update,
       kind: 'add',
-      live: idle && tab.targets.some((r) => r.state === 'outdated'),
+      live: idle && tab.targets.some(updateApplies),
       list: false,
       verbs: ['update', 'install', 'reinstall', 'uninstall'],
     },

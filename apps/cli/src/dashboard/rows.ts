@@ -22,7 +22,7 @@ import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin, SubtypeEntry } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
-import { type BackendCheck, CHECKING } from './checks';
+import { type BackendCheck, CHECKING, heldBackIn } from './checks';
 import { COLUMN_GAP, spaces } from './layout';
 import { ALL_TAB } from './tabs';
 
@@ -82,6 +82,8 @@ export type RowState =
   | 'checking'
   | 'current'
   | 'outdated'
+  | 'skipped'
+  | 'pinned'
   | 'uncheckable'
   | 'not-installed'
   | 'unavailable'
@@ -95,12 +97,34 @@ export const STATES: Readonly<
   checking: [GLYPHS.activity, 'Checking', 'muted'],
   current: [GLYPHS.success, 'Current', 'good'],
   outdated: [GLYPHS.down, 'Outdated', 'accent'],
+  skipped: [GLYPHS.excluded, 'Skipped', 'muted'],
+  pinned: [GLYPHS.ceiling, 'Pinned', 'muted'],
   uncheckable: [GLYPHS.question, 'Uncheckable', 'muted'],
   'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
   unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
   failed: [GLYPHS.error, 'Failed', 'bad'],
   'timed-out': [GLYPHS.timeout, 'Timed out', 'warning'],
 };
+
+/**
+ * The states of an outdated row that `update` holds back (#734): a skip, or a
+ * pin under the newest version. Update all neither counts nor queues one, but
+ * Update takes one marked by hand, and its run says why it held it back.
+ */
+const HELD_BACK: ReadonlySet<RowState> = new Set(['skipped', 'pinned']);
+
+/** The states of a row whose package is on disk, which Uninstall can remove. */
+export const ON_DISK: ReadonlySet<RowState> = new Set([
+  'current',
+  'outdated',
+  'skipped',
+  'pinned',
+  'uncheckable',
+]);
+
+/** Whether Update takes `row`: an outdated row, or a held-back one, which the run holds back and says why. */
+export const updateApplies = (row: Pick<Row, 'state'>): boolean =>
+  row.state === 'outdated' || HELD_BACK.has(row.state);
 
 /** A row state as the state column says it: its glyph, then its word. */
 export const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
@@ -135,7 +159,12 @@ const STATUS_STATE: Readonly<Record<PackageStatus['updateStatus'], RowState>> = 
 
 // An update on offer is outdated even with nothing of it installed yet, as a
 // softwareupdate label is: the backend's update status wins over `installed`.
-function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined): Row {
+// An outdated package the check holds back takes the reason as its state.
+function fromStatus(
+  base: Omit<Row, 'state'>,
+  status: PackageStatus | undefined,
+  check: BackendCheck,
+): Row {
   if (status === undefined) return { ...base, state: 'not-installed' };
   if (!status.installed && status.updateStatus !== 'outdated') {
     return { ...base, state: 'not-installed' };
@@ -144,7 +173,7 @@ function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined)
     ...base,
     ...(status.installedVersion === undefined ? {} : { installed: status.installedVersion }),
     ...(status.latestVersion === undefined ? {} : { latest: status.latestVersion }),
-    state: STATUS_STATE[status.updateStatus],
+    state: heldBackIn(check, status) ?? STATUS_STATE[status.updateStatus],
   };
 }
 
@@ -170,6 +199,7 @@ function rowsFor(
           tracked: false,
         },
         status,
+        check,
       ),
     );
   }
@@ -207,7 +237,7 @@ function rowsFor(
         matches[0];
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
-      return fromStatus(base(kind, name, t, subtype), status);
+      return fromStatus(base(kind, name, t, subtype), status, check);
     });
   }
   // A tracked row finds its listed row as `list` scopes to it (#429): by id
@@ -234,7 +264,7 @@ export function judgedRow(
 ): Row {
   if (check.state === 'checking') return { ...base, state: 'checking' };
   if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
-  return fromStatus(base, check.statuses.find(find));
+  return fromStatus(base, check.statuses.find(find), check);
 }
 
 /**

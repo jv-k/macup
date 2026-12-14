@@ -17,7 +17,13 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import { ConfigStore } from '../config/store';
-import { type PolicyLookup, selectionOf, skippedFromAll } from '../plugins/operations';
+import {
+  type HeldBackEntry,
+  type PolicyLookup,
+  heldBackOf,
+  selectionOf,
+  skippedFromAll,
+} from '../plugins/operations';
 import { probe } from '../plugins/probe';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
@@ -37,14 +43,6 @@ export interface OutdatedEntry extends PackageStatus {
   changesUrl?: string;
   /** The backend's description of the update when it has no page, such as a `softwareupdate` title (ADR 0083). */
   changesTitle?: string;
-}
-
-/** Why `update` holds an outdated package back: a skip, or a pin under its newest version. */
-export type HeldBackReason = 'skipped' | 'pinned';
-
-/** One outdated package that `update` holds back. A pinned one carries its ceiling as `pinnedAt`. */
-export interface HeldBackEntry extends PackageStatus {
-  reason: HeldBackReason;
 }
 
 /** One backend's contribution to the cross-plugin report, including why it could not answer. */
@@ -153,22 +151,14 @@ function splitListing(
   statuses: readonly PackageStatus[],
   policy: PolicyLookup,
 ): Pick<OutdatedPluginSummary, 'heldBack' | 'uncheckable'> & { outdated: PackageStatus[] } {
-  const { upgradable, pinUnenforceable, pinnedBlocked, skipped, uncheckable } = selectionOf(
-    plugin,
-    statuses,
-    policy,
-  );
+  const selection = selectionOf(plugin, statuses, policy);
+  const { upgradable, pinUnenforceable, uncheckable } = selection;
   return {
     // Every row the backend reports outdated, installed or not: a pending
     // system update is listed `installed: false` (#401). An unenforceable pin
     // still upgrades, so it still counts (ADR 0034).
     outdated: [...upgradable, ...pinUnenforceable],
-    heldBack: [
-      ...skipped
-        .filter((s) => s.updateStatus === 'outdated')
-        .map((s): HeldBackEntry => ({ ...s, reason: 'skipped' })),
-      ...pinnedBlocked.map((s): HeldBackEntry => ({ ...s, reason: 'pinned' })),
-    ],
+    heldBack: heldBackOf(selection),
     uncheckable: uncheckable.filter((s) => s.installed),
   };
 }

@@ -246,6 +246,7 @@ import {
   tabMark,
   tableRows,
   targetText,
+  updateApplies,
 } from './rows';
 import {
   type QueueEntry,
@@ -1371,10 +1372,10 @@ export function Dashboard({
     if (entry.id === 'update') return askUpdate(entry.rows);
     start({ verb: entry.id, rows: entry.rows });
   };
-  // Update over two or more outdated rows asks first, in a dialog that lists
+  // Update over two or more rows it takes asks first, in a dialog that lists
   // them, as Update all does. One row updates at once.
   const askUpdate = (rows: readonly Row[]) => {
-    const queue = rows.filter((r) => r.state === 'outdated');
+    const queue = rows.filter(updateApplies);
     if (queue.length < 2) return start({ verb: 'update', rows: [...rows] });
     setDialog({ kind: 'confirm-all', focus: 0, rows: queue });
   };

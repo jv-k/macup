@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { APPLIST, cursorLine, pressAlt, renderDashboard } from './harness';
+import { APPLIST, TAB, cursorLine, pressAlt, renderDashboard, tabTo } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -55,6 +55,32 @@ describe('package table', () => {
       await view.dispose();
     }
   });
+
+  // The rule `update`, `outdated` and `check` hold a package back by (#734).
+  // git is outdated in brew's recording, at 2.40.0 with 2.43.0 out.
+  it.each([
+    ['skipped', 'skip:\n  brew: [git]\n', '- Skipped'],
+    ['pinned', 'pins:\n  brew:\n    git: 2.40.0\n', '≤ Pinned'],
+  ])(
+    'shows a %s outdated package as held back, and leaves it out of Update all',
+    async (_held, policy, state) => {
+      const view = await renderDashboard(120, 40, { applist: `${APPLIST}${policy}` });
+      try {
+        await view.answer();
+        const frame = view.captureCharFrame();
+        const git = frame.split('\n').find((line) => / git /.test(line)) ?? '';
+        expect(git).toContain(state);
+        expect(git).not.toContain('Outdated');
+        expect(frame).toContain('Update all 4');
+        expect(frame).toContain('Checked 5 plugins, 4 outdated');
+        // brew's own tab counts it neither.
+        await tabTo(view, TAB.brew);
+        expect(view.captureCharFrame()).toContain('Update all 0');
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
 
   it('checks every backend again on alt+r, back to checking until they answer', async () => {
     const view = await renderDashboard(120, 24);

@@ -30,6 +30,25 @@ export function boundedFailureMessage(result: Pick<ExecResult, 'stdout' | 'stder
 }
 
 /**
+ * `word` as a shell reads it back: as it is when it holds only safe
+ * characters, else in single quotes. For a command macup prints for a person
+ * to run, as `macup appstore track 'Things 3'` (#730).
+ */
+export function shellWord(word: string): string {
+  return /^[\w.@%+=:,/-]+$/.test(word) ? word : `'${word.replace(/'/g, "'\\''")}'`;
+}
+
+/**
+ * The `track` a person runs to give packages their ids (#730): the
+ * command the doctor's hint, a failed install and a failed track all print.
+ * With no names it ends in `<id>`, for a name that matched no single package.
+ */
+export function trackByIdCommand(pluginId: string, names: readonly string[] = []): string {
+  const words = names.length === 0 ? ['<id>'] : names.map(shellWord);
+  return `macup ${pluginId} track ${words.join(' ')}`;
+}
+
+/**
  * The cap itself, over any failure text. The single-plugin command loop
  * (#162) applies it to the message of a bare Error a plugin threw, so the
  * report carries one truncation rule whether the text came from a subprocess

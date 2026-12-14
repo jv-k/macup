@@ -7,14 +7,29 @@
  * when they do not finish it says why.
  *
  * The report is longer than most terminals, so the Doctor window pages it.
+ * A finding with a fix, App Store apps with no ID (#730), gives the window a
+ * Fix IDs button: it tracks the apps again, which writes their IDs, says what
+ * it wrote and the candidates for an app it could not match, then runs the
+ * checks again.
  *
  * @module
  */
 
 import { TextAttributes } from '@opentui/core';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
-import type { CheckLevel, DoctorReport } from '../commands/doctor/report';
+import type { CheckLevel, DoctorFix, DoctorReport } from '../commands/doctor/report';
+import { ErrPluginUnavailable } from '../errors';
+import { trackByIdCommand } from '../plugins/helpers';
+import {
+  type ApplistStore,
+  type ApplistWriteResult,
+  type TrackChange,
+  trackPackages,
+  unmatchedWhy,
+} from '../plugins/operations';
 import { errorMessage } from '../plugins/probe';
+import type { Plugin, PluginContext } from '../plugins/types';
+import { capital } from '../ui/log';
 import { type FactPart, systemFacts } from '../ui/system-box';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { FACT_GAP } from './layout';
@@ -54,6 +69,72 @@ export function useDoctor(check: () => Promise<DoctorReport>): Doctor {
     );
   }, [check]);
   return { state, run };
+}
+
+/** What the Fix IDs button's track wrote, or why it did not (#730). */
+export type FixResult = ApplistWriteResult<TrackChange>;
+
+/** Where the Fix IDs button's track is: not run, running, done, or stopped short. */
+export type FixState =
+  | { readonly step: 'idle' }
+  | { readonly step: 'running' }
+  | { readonly step: 'done'; readonly fix: DoctorFix; readonly result: FixResult }
+  | { readonly step: 'failed'; readonly reason: string };
+
+/** The fix's state, and the function that runs it. */
+export interface Fix {
+  readonly state: FixState;
+  run(fix: DoctorFix): void;
+}
+
+/**
+ * What the Fix IDs button runs (#730): the track `macup <plugin> track
+ * <names>` runs, through the plugin the fix names, so the button writes what
+ * the doctor's hint would.
+ * @throws ErrPluginUnavailable when no plugin here has the fix's id.
+ */
+export function trackForFix(
+  plugins: readonly Plugin[],
+  store: ApplistStore,
+  ctx: PluginContext,
+): (fix: DoctorFix) => Promise<FixResult> {
+  return async (fix) => {
+    const plugin = plugins.find((p) => p.manifest.id === fix.plugin);
+    if (plugin === undefined)
+      throw new ErrPluginUnavailable(fix.plugin, 'its plugin is not on this Mac');
+    return trackPackages(plugin, store, fix.names, undefined, { ctx });
+  };
+}
+
+/**
+ * The Fix IDs button's track (#730). `track` runs it and resolves with what
+ * it wrote, then `after` runs the checks again, so the window shows the
+ * finding gone, or still there for an app it could not match.
+ */
+export function useFix(track: (fix: DoctorFix) => Promise<FixResult>, after: () => void): Fix {
+  const [state, setState] = useState<FixState>({ step: 'idle' });
+  const run = useCallback(
+    (fix: DoctorFix) => {
+      setState({ step: 'running' });
+      track(fix).then(
+        (result) => {
+          setState({ step: 'done', fix, result });
+          after();
+        },
+        (err: unknown) => setState({ step: 'failed', reason: errorMessage(err) }),
+      );
+    },
+    [track, after],
+  );
+  return { state, run };
+}
+
+/** The first fix the report offers, or undefined when no finding has one. */
+export function doctorFix(state: DoctorState): DoctorFix | undefined {
+  if (state.step !== 'done') return undefined;
+  for (const section of state.report.sections)
+    for (const r of section.results) if (r.fix !== undefined) return r.fix;
+  return undefined;
 }
 
 export type { LineRun, ViewLine } from './window-lines';
@@ -120,20 +201,77 @@ function summary(report: DoctorReport): WindowLine {
 const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
 
 /**
+ * What the Fix IDs button did (#730), above the report: the IDs it wrote, and
+ * each app it could not match with its candidates, ID first. Nothing before
+ * it runs.
+ */
+function fixLines(state: FixState): WindowLine[] {
+  if (state.step === 'idle') return [];
+  if (state.step === 'running')
+    return [{ kind: 'result', tone: 'running', text: 'Looking up the IDs' }, { kind: 'blank' }];
+  if (state.step === 'failed')
+    return [
+      { kind: 'result', tone: 'bad', text: `The IDs were not written. ${sentence(state.reason)}` },
+      { kind: 'blank' },
+    ];
+  const { fix, result } = state;
+  if (!result.saved)
+    return [
+      {
+        kind: 'result',
+        tone: 'bad',
+        text: `The IDs were not saved. ${sentence(errorMessage(result.error))}`,
+      },
+      { kind: 'blank' },
+    ];
+  const { added, identified, ids, unmatched } = result.change;
+  const wrote = [...identified, ...added].map((n) => `${n} (${ids[n]})`);
+  return [
+    ...(wrote.length > 0
+      ? [
+          {
+            kind: 'result' as const,
+            tone: 'good' as const,
+            text: `Wrote the ID of ${wrote.join(', ')}`,
+          },
+        ]
+      : []),
+    ...unmatched.flatMap((u): WindowLine[] => [
+      {
+        kind: 'check',
+        tone: 'warning',
+        name: u.input,
+        text: `${capital(unmatchedWhy(u))}.${u.candidates.length > 0 ? ' Its candidates:' : ''}`,
+      },
+      ...u.candidates.map((c): WindowLine => ({ kind: 'detail', text: `${c.id}  ${c.name}` })),
+      { kind: 'fix', text: `Track it by ID: ${trackByIdCommand(fix.plugin)}` },
+    ]),
+    { kind: 'blank' },
+  ];
+}
+
+/**
  * The Doctor window's lines (#446): the summary, then each section of the
  * report under a heading rule that counts its checks, each check with its
  * glyph, its name and its message, its detail lines under the message, and
- * the fix under one that has a hint.
- * A run that did not finish says why.
+ * the fix under one that has a hint. What the Fix IDs button did comes
+ * first (#730). A run that did not finish says why.
  */
-export function doctorWindowLines(state: DoctorState): WindowLine[] {
+export function doctorWindowLines(
+  state: DoctorState,
+  fix: FixState = { step: 'idle' },
+): WindowLine[] {
+  const above = fixLines(fix);
   if (state.step === 'failed')
     return [
+      ...above,
       { kind: 'result', tone: 'bad', text: `The checks did not finish. ${sentence(state.reason)}` },
     ];
-  if (state.step !== 'done') return [{ kind: 'result', tone: 'running', text: 'Checking' }];
+  if (state.step !== 'done')
+    return [...above, { kind: 'result', tone: 'running', text: 'Checking' }];
   const { report } = state;
   return [
+    ...above,
     summary(report),
     ...report.sections.flatMap((section): WindowLine[] => [
       { kind: 'blank' },

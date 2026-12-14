@@ -4158,7 +4158,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
  │  ── About macup ─────────────────────────────────────────────────────────  ┃ 
  │                                                                            ┃ 
- │   One place to keep every package and app on your Mac up to date, and to   ┃ 
+ │   One place to keep every package and app on your Mac up to date, and to   │ 
  │   install bundles of apps and tools for your workflows. Each source has a  │ 
  │   plugin: brew, npm, pnpm, pip, go, cargo, app store, xcode, system.       │ 
  │                                                                            │ 
@@ -4174,7 +4174,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
  │                                                                            │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 89 ─╯ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 91 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4222,7 +4222,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │  macup 1.0.0                                                                                             │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 30 / 77 ─╯9 ──╯ 
+ ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 30 / 78 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
@@ -4293,7 +4293,7 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  │                                            │  macup 1.0.0                                                                                             │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 50 / 77 ─╯─────────────────────────────────── 1 / 9 ──╯ 
+ ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 50 / 78 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
@@ -4311,8 +4311,6 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
- │   alt+c alt+C      Next or previous theme                                  │ 
- │   alt+I            Show or hide what the plugin says about the package,    │ 
  │                    or the bundle card                                      │ 
  │   esc              Close the window or menu, go back, clear the filter or  │ 
  │                    the marks, or quit                                      │ 
@@ -4323,13 +4321,15 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   alt+D            Check the setup and show how to fix it                  │ 
  │   alt+S            Show the facts about this Mac                           │ 
  │   alt+A            Show the version, the author and the homepage           │ 
- │   s                Star macup on GitHub, in About                          ┃ 
+ │   s                Star macup on GitHub, in About                          │ 
+ │   f                Write the IDs of the App Store apps the doctor names,   │ 
+ │                    in Doctor                                               │ 
  │   alt+,            Settings: the plugins, the theme, pills and notify      ┃ 
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
  │                                                                            │ 
- ╰─────────────────────────────────────────────────────── Lines 75 → 89 / 89 ─╯ 
+ ╰─────────────────────────────────────────────────────── Lines 77 → 91 / 91 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4344,14 +4344,13 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
- │ ╭─ │   alt+U            Update all outdated                                                                   │──╮ │ 
- │ │ │   alt+i            Install                                                                               │. │ │ 
- │ ╰──│   alt+x            Back out a bundle                                                                     │──╯ │ 
- │    │   alt+t            Track or untrack                                                                      │    │ 
- │ ❯  │   alt+s            Search and track                                                                      │    │ 
- │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │    │ 
- │    │   alt+R            Refresh: check for updates, or rescan for new packages                                │led │ 
- │    │   n                Rescan for new packages, in Refresh                                                   │    │ 
+ │ ╭─ │   alt+i            Install                                                                               │──╮ │ 
+ │ │ │   alt+x            Back out a bundle                                                                     │. │ │ 
+ │ ╰──│   alt+t            Track or untrack                                                                      │──╯ │ 
+ │    │   alt+s            Search and track                                                                      │    │ 
+ │ ❯  │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │    │ 
+ │    │   alt+R            Refresh: check for updates, or rescan for new packages                                │    │ 
+ │    │   n                Rescan for new packages, in Refresh                                                   │led │ 
  │    │   alt+M            Update macup itself, when a newer version is out                                      │    │ 
  │    │   y                Confirm a question, or copy a finished update                                         │    │ 
  │    │   d                Uninstall, in the actions                                                             │    │ 
@@ -4362,7 +4361,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+e            Show the next subtype, or all of them                                                 │    │ 
  │    │   alt+o            Open the run window on the last output                                                │    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                │    │ 
- │    │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃    │ 
+ │    │   alt+I            Show or hide what the plugin says about the package, or the bundle card               │    │ 
  │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
  │    │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -4372,19 +4371,20 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+S            Show the facts about this Mac                                                         ┃    │ 
  │    │   alt+A            Show the version, the author and the homepage                                         ┃    │ 
  │    │   s                Star macup on GitHub, in About                                                        ┃    │ 
+ │    │   f                Write the IDs of the App Store apps the doctor names, in Doctor                       ┃    │ 
  │    │   alt+,            Settings: the plugins, the theme, pills and notify                                    ┃    │ 
  │    │   alt+?            Show this help                                                                        ┃    │ 
  │    │                                                                                                          │    │ 
  │    │  macup 1.0.0                                                                                             │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰───────────────────────────────────────────────────────────────────────────────────── Lines 48 → 77 / 77 ─╯9 ──╯ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────────────── Lines 49 → 78 / 78 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯ ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
- 6  │ │  │   alt+i            Install                                                                               │. │ │ 
+ 6  │ │  │   alt+x            Back out a bundle                                                                     │. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close 
 "
@@ -4395,25 +4395,24 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                        ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ────────────────────────────────│   tab              Next tab                                                                              │──────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17           │   shift+tab        Previous tab                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
- │ ╰──────────────────────────────────────────│   alt+1-9          Open a tab by its place                                                               │──────────────────────────────────────────╯ │ 
- │     Name                                   │   alt+b            Open the BUNDLES tab                                                                  │         Latest     Pin     State           │ 
- │ ❯   git                                    │   ↑↓               Move the cursor                                                                       │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   pgup pgdn        Move a page                                                                           │                            ✔ Current       │ 
- │     iterm2                                 │   home             Jump to the top                                                                       │                            • Not installed │ 
- │     typescript                             │   end              Jump to the bottom                                                                    │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │                            ✖ Failed        │ 
- │     Xcode                                  │   enter            Open actions or bundles, track a search result, or run a preview                      │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │                                                                                                          │4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
- │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
+ │ ╭─ Display ────────────────────────────────│   shift+tab        Previous tab                                                                          │──────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17           │   alt+1-9          Open a tab by its place                                                               │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ ╰──────────────────────────────────────────│   alt+b            Open the BUNDLES tab                                                                  │──────────────────────────────────────────╯ │ 
+ │     Name                                   │   ↑↓               Move the cursor                                                                       │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   pgup pgdn        Move a page                                                                           │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   home             Jump to the top                                                                       │                            ✔ Current       │ 
+ │     iterm2                                 │   end              Jump to the bottom                                                                    │                            • Not installed │ 
+ │     typescript                             │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │   enter            Open actions or bundles, track a search result, or run a preview                      │                            ✖ Failed        │ 
+ │     Xcode                                  │                                                                                                          │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │                                                                                                          │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   space            Mark the row, or page down in a window                                                │                            ↓ Outdated      │ 
  │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
  │                                            │   ←→               Change the setting at the cursor, in Settings                                         │                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
+ │                                            │                                                                                                          │                                            │ 
  │                                            │   alt+u            Update                                                                                ┃                                            │ 
  │                                            │   alt+U            Update all outdated                                                                   ┃                                            │ 
  │                                            │   alt+i            Install                                                                               ┃                                            │ 
@@ -4443,19 +4442,20 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   alt+S            Show the facts about this Mac                                                         ┃                                            │ 
  │                                            │   alt+A            Show the version, the author and the homepage                                         ┃                                            │ 
  │                                            │   s                Star macup on GitHub, in About                                                        ┃                                            │ 
+ │                                            │   f                Write the IDs of the App Store apps the doctor names, in Doctor                       ┃                                            │ 
  │                                            │   alt+,            Settings: the plugins, the theme, pills and notify                                    ┃                                            │ 
  │                                            │   alt+?            Show this help                                                                        ┃                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  macup 1.0.0                                                                                             │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────── Lines 28 → 77 / 77 ─╯─────────────────────────────────── 1 / 9 ──╯ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────── Lines 29 → 78 / 78 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- 6  │ │   Tracked 9  All installed 17            │   shift+tab        Previous tab                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 9  All installed 17            │   alt+1-9          Open a tab by its place                                                               │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close 
 "

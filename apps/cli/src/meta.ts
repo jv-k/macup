@@ -98,6 +98,8 @@ export interface PluginDoc {
   commands: PluginCommandDoc[];
   /** Present when some verb runs as root and asks for a password. */
   elevation?: ElevationDoc;
+  /** True when `track` writes each package's ID next to its name (ADR 0090 amendment). */
+  identifies?: boolean;
   /** Present on `all`: the plugin ids it runs a verb on, in order. */
   constituents?: string[];
 }
@@ -272,7 +274,8 @@ const ENV_VARS: EnvVarDoc[] = [
 // (src/config/schema.ts). The other keys follow it, in the order of
 // ApplistSchema.
 const CONFIG_DESCRIPTIONS: Record<string, string> = {
-  appstore: 'Mac App Store app names tracked for updates.',
+  appstore:
+    'Mac App Store apps tracked for updates. Each entry is a name, or the name with its App Store ID: `{ name: Things 3, id: 904280696 }`. A new Mac can install only an entry with an ID. `macup appstore track <name>` writes it.',
   npm: 'Global npm package names tracked for updates.',
   pnpm: 'Global pnpm package names tracked for updates.',
   pip: 'Global pip (pip3) package names tracked for updates.',
@@ -370,6 +373,7 @@ function pluginDoc(plugin: Plugin, facts: PluginFacts): PluginDoc {
       ? { elevation: { verbs: [...rootVerbs], plugins: [...facts.elevatingPlugins] } }
       : {}),
     ...(facts.constituents ? { constituents: [...facts.constituents] } : {}),
+    ...(plugin.identify ? { identifies: true } : {}),
   };
 }
 
@@ -459,7 +463,8 @@ export function docsMetadata(): DocsMetadata {
       },
       ...ApplistKeySchema.options.map((key) => ({
         key,
-        type: 'list of names',
+        // An App Store entry may also carry its app's ID (ADR 0090 amendment).
+        type: key === 'appstore' ? 'list of names, or of `{ name, id }` pairs' : 'list of names',
         description: CONFIG_DESCRIPTIONS[key] ?? '',
       })),
       {

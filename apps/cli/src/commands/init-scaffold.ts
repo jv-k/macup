@@ -53,7 +53,11 @@ const summarise = formatDetectionPlan;
 /** The slice of ConfigStore scaffolding needs, so tests need no real file. */
 export interface ScaffoldStore {
   list(key: ApplistKey): readonly string[];
-  add(key: ApplistKey, names: readonly string[]): { added: string[]; skipped: string[] };
+  add(
+    key: ApplistKey,
+    names: readonly string[],
+    ids?: ReadonlyMap<string, string>,
+  ): { added: string[]; skipped: string[] };
   remove(key: ApplistKey, names: readonly string[]): { removed: string[]; missing: string[] };
   save(operation: string): Promise<{ changed: boolean; backupPath?: string }>;
 }
@@ -226,7 +230,9 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     if (answer === 'refused') return 1;
     if (answer === 'yes') {
       for (const { key, additions } of pending) {
-        addedTotal += input.store.add(key, additions).added.length;
+        // An App Store app is written with the id the scan found (#730).
+        const ids = Object.entries(plan.groups.find((g) => g.key === key)?.ids ?? {});
+        addedTotal += input.store.add(key, additions, new Map(ids)).added.length;
       }
     }
   }

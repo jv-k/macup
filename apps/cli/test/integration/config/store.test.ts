@@ -459,3 +459,42 @@ describe('ConfigStore: the plugins block (ADR 0099)', () => {
     expect(written).toContain('- eslint');
   });
 });
+
+describe('ConfigStore: App Store entries with an id (#730)', () => {
+  it('reads a name and a { name, id } entry side by side, and gives the id of each', async () => {
+    await seed('appstore:\n  - Bear\n  - { name: Things 3, id: 904280696 }\n');
+    const s = await store();
+    expect(s.list('appstore')).toEqual(['Bear', 'Things 3']);
+    expect(s.id('appstore', 'Things 3')).toBe('904280696');
+    expect(s.id('appstore', 'Bear')).toBeUndefined();
+    expect((await s.read()).tracked).toEqual([
+      { key: 'appstore', name: 'Bear' },
+      { key: 'appstore', name: 'Things 3', id: '904280696' },
+    ]);
+  });
+
+  // Catches an id that replaces the name entry but drops its comments, an id
+  // added as a second entry, and a new app written without its id.
+  it('adds the id to a name-only entry in place, keeps its comments, and adds a new app with its id', async () => {
+    await seed('appstore:\n  # the to-do app\n  - Things 3 # since 2019\n  - Bear\n');
+    const s = await store();
+    const r = s.add(
+      'appstore',
+      ['Things 3', 'Xcode'],
+      new Map([
+        ['Things 3', '904280696'],
+        ['Xcode', '497799835'],
+      ]),
+    );
+    expect(r).toEqual({ added: ['Xcode'], skipped: [], identified: ['Things 3'] });
+    await s.save('track');
+    expect(await readFile(applistPath, 'utf8')).toBe(
+      'version: 1\nappstore:\n  # the to-do app\n  - { name: Things 3, id: 904280696 } # since 2019\n  - Bear\n  - { name: Xcode, id: 497799835 }\n',
+    );
+    expect(s.add('appstore', ['Things 3'], new Map([['Things 3', '904280696']]))).toEqual({
+      added: [],
+      skipped: ['Things 3'],
+      identified: [],
+    });
+  });
+});

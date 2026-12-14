@@ -7,7 +7,7 @@
  */
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
-import { boundFailureText, boundedFailureMessage } from '../src/plugins/helpers';
+import { boundFailureText, boundedFailureMessage, trackByIdCommand } from '../src/plugins/helpers';
 import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../src/plugins/types';
 
 /**
@@ -63,6 +63,34 @@ export function parseMasList(stdout: string): MasEntry[] {
     }
   }
   return result;
+}
+
+/**
+ * Parse `mas search` output: one `<id>  <name>  (<version>)` line per app, the
+ * shape `mas list` prints. A line that does not match is skipped.
+ */
+export const parseMasSearch = parseMasList;
+
+// mas 7 prints one field a line, its label padded with ▁ to the value:
+// "App ▁▁▁▁▁▁▁▁ Things 3".
+const INFO_APP_RE = /^App[\s\u2581]+(.*\S)\s*$/;
+
+// mas 6 and earlier head the page with "Keynote 14.2 [Free]": the name, its
+// version, then the price in brackets.
+const INFO_HEAD_RE = /^(.*\S)\s+\S+\s+\[[^\]]*\]\s*$/;
+
+/**
+ * The app's name from `mas info <id>` output: mas 7's `App` line, or the head
+ * line of an earlier mas. Undefined when the output has neither.
+ */
+export function parseMasInfoName(stdout: string): string | undefined {
+  const lines = stdout.split('\n').map((line) => line.trim());
+  for (const line of lines) {
+    const app = INFO_APP_RE.exec(line)?.[1];
+    if (app !== undefined) return app;
+  }
+  const head = lines.find((line) => line !== '');
+  return head === undefined ? undefined : INFO_HEAD_RE.exec(head)?.[1];
 }
 
 /** Parse `mas outdated` output. A line that does not match is skipped. */
@@ -190,7 +218,11 @@ export async function runMasAction(
       kind: 'user-action',
     });
     if (r.exitCode !== 0) {
-      failures.push({ ref, message: boundedFailureMessage(r) });
+      // mas 7 takes only an id, so a name-only entry fails here: say how to
+      // give it one (#730).
+      const fix =
+        ref.id === undefined ? `. Track it by ID: ${trackByIdCommand('appstore', [ref.name])}` : '';
+      failures.push({ ref, message: `${boundedFailureMessage(r)}${fix}` });
     }
   }
   if (failures.length > 0) {

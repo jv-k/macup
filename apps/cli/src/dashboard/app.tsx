@@ -115,7 +115,7 @@ import {
 } from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import type { DoctorReport } from '../commands/doctor/report';
+import type { DoctorFix, DoctorReport } from '../commands/doctor/report';
 import { errorMessage } from '../plugins/probe';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role, type ThemeName, stepTheme } from '../ui/theme';
@@ -158,7 +158,15 @@ import {
   UpdateSelectedDialog,
 } from './dialog';
 import { DisplayCard } from './display-card';
-import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
+import {
+  type FixResult,
+  LinesView,
+  doctorFix,
+  doctorWindowLines,
+  systemLines,
+  useDoctor,
+  useFix,
+} from './doctor';
 import { FolderTabs, InfoTab } from './folder-tabs';
 import { HintLine } from './help';
 import {
@@ -330,6 +338,11 @@ export interface DashboardProps {
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
   /** Run the doctor's checks for the Doctor and System windows, and resolve with its report. */
   readonly doctor: () => Promise<DoctorReport>;
+  /**
+   * The Doctor window's Fix IDs button (#730): track the finding's names
+   * again, which writes their IDs, and resolve with what it wrote.
+   */
+  readonly fixIds: (fix: DoctorFix) => Promise<FixResult>;
   /** Put a finished update's output on the clipboard (`clipboard.ts`). */
   readonly copy: (text: string) => Promise<CopyOutcome>;
   /** Open macup's GitHub page from About's Star on GitHub button (`star.ts`, #564). */
@@ -863,6 +876,9 @@ function useShortcuts(): {
   return { on, press: () => setChosen(!on), holdsAlt: kitty };
 }
 
+/** The Doctor window's button for a finding with a fix (#730). */
+const FIX_LABEL = 'Fix IDs';
+
 /** The whole dashboard surface. */
 export function Dashboard({
   tabs: firstTabs,
@@ -870,6 +886,7 @@ export function Dashboard({
   tracked: firstTracked,
   check,
   doctor: runDoctor,
+  fixIds,
   copy,
   star,
   selfUpdate: askSelfUpdate,
@@ -1010,6 +1027,8 @@ export function Dashboard({
   };
   // The doctor's checks, for the Doctor and System windows.
   const doctor = useDoctor(runDoctor);
+  // The Doctor window's Fix IDs button, which runs the checks again once it has written (#730).
+  const fix = useFix(fixIds, doctor.run);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.
   const bundleLoad = useBundleLoad(readBundles);
   const bundleTab = useBundleTab(bundleLoad, plugins, checks, filter.value);
@@ -1118,6 +1137,8 @@ export function Dashboard({
   // The table scrolls only when the cursor would leave it.
   const [first, moveView] = useMovableWindow(at, fit.rows, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
+  // The fix the doctor's report offers, while no fix runs.
+  const offeredFix = fix.state.step === 'running' ? undefined : doctorFix(doctorState);
   // The loading card closes by itself once every plugin has answered or run
   // out of time. Later checks show on the activity line instead.
   useEffect(() => {
@@ -1210,7 +1231,7 @@ export function Dashboard({
   const runDone = running === undefined;
   const windowLines: readonly WindowLine[] =
     shownWindow === 'doctor'
-      ? doctorWindowLines(doctorState)
+      ? doctorWindowLines(doctorState, fix.state)
       : shownWindow === 'help'
         ? helpWindowLines(helpGroups(), pluginNames)
         : shownWindow === 'run'
@@ -1572,7 +1593,12 @@ export function Dashboard({
           : onTop !== undefined
             ? {
                 kind: 'window',
-                window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
+                window: {
+                  id: onTop,
+                  checking: doctorState.step === 'running',
+                  done: runDone,
+                  fixable: offeredFix !== undefined,
+                },
               }
             : search.overlay !== undefined
               ? { kind: 'overlay', overlay: search.overlay }
@@ -1680,6 +1706,8 @@ export function Dashboard({
         return checkHere();
       case 'run-doctor':
         return runDoctorAgain();
+      case 'fix-ids':
+        return offeredFix === undefined ? undefined : fix.run(offeredFix);
       case 'search':
         return search.open(tabId);
       case 'no-search': {
@@ -2012,6 +2040,19 @@ export function Dashboard({
                 doctorState.step === 'done'
                   ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
                   : '',
+            },
+        offeredFix === undefined
+          ? undefined
+          : {
+              node: (
+                <WindowButton
+                  label={FIX_LABEL}
+                  cap={capFor(BUTTON_KEYS.fixIds)}
+                  colors={theme}
+                  onPress={() => pressButton(BUTTON_KEYS.fixIds)}
+                />
+              ),
+              cells: windowButtonCells(FIX_LABEL, capFor(BUTTON_KEYS.fixIds)),
             },
       )
     ) : shownWindow === 'help' ? (

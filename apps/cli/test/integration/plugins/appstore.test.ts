@@ -2,8 +2,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import appstorePlugin, { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore';
+import { literalStore } from '../../../src/config/store';
+import { ErrMutateFailed } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { FixtureEntry } from '../../../src/exec/fixtures';
+import { planInstall } from '../../../src/plugins/operations';
 import type { PluginContext } from '../../../src/plugins/types';
 import { BOOP, receiptFallback } from '../../fixtures/receipt-fallback';
 
@@ -119,6 +122,53 @@ describe('appstore plugin — install / update', () => {
     ).resolves.toBeUndefined();
     expect(argv(run)).toContainEqual(['mas', 'install', '497799835']);
     expect(argv(run)).toContainEqual(['mas', 'upgrade', '497799835']);
+  });
+});
+
+describe('appstore plugin: install from the applist (#730)', () => {
+  // Catches an applist id that never reaches the plan's ref, so mas 7 gets a
+  // name it cannot install, and a name-only failure that does not say how to
+  // fix the entry.
+  it('installs an entry with an id by its id, and a name-only failure names the track that fixes it', async () => {
+    const store = literalStore({
+      tracked: [
+        { key: 'appstore', name: 'Things 3', id: '904280696' },
+        { key: 'appstore', name: 'Bear' },
+      ],
+    });
+    const plan = await planInstall(appstorePlugin, async () => store, {});
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'mas',
+          args: ['install', '904280696'],
+          result: { stdout: '', stderr: '', exitCode: 0 },
+        },
+        {
+          cmd: 'mas',
+          args: ['install', 'Bear'],
+          result: { stdout: '', stderr: 'Error: Invalid app ID: Bear', exitCode: 1 },
+        },
+      ],
+      onPath: ['mas'],
+    });
+    const run = vi.spyOn(exec, 'run');
+    const ctx: PluginContext = {
+      exec,
+      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+      signal: new AbortController().signal,
+    };
+    const failed = await appstorePlugin.install?.(ctx, plan.refs, {}).catch((e: unknown) => e);
+    expect(argv(run)).toEqual([
+      ['mas', 'install', '904280696'],
+      ['mas', 'install', 'Bear'],
+    ]);
+    expect(failed).toBeInstanceOf(ErrMutateFailed);
+    expect((failed as ErrMutateFailed).exitCode).toBe(1);
+    const [bear] = (failed as ErrMutateFailed).failures;
+    expect(bear?.ref.name).toBe('Bear');
+    expect(bear?.message).toContain('Invalid app ID: Bear');
+    expect(bear?.message).toContain('macup appstore track Bear');
   });
 });
 

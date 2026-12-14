@@ -36,6 +36,18 @@ export interface CheckResult {
   detailLines?: readonly string[];
   /** Actionable next step, rendered dimmed under the line. */
   hint?: string;
+  /** The fix the Dashboard's Doctor window runs for the finding, where it can run one. */
+  fix?: DoctorFix;
+}
+
+/**
+ * A fix for a finding (#730): track the named packages under the plugin
+ * again, which writes the id each is missing. The Doctor window's Fix IDs
+ * button runs it, as `hint` tells a person to.
+ */
+export interface DoctorFix {
+  readonly plugin: string;
+  readonly names: readonly string[];
 }
 
 /** A named group of findings, rendered as one block. */

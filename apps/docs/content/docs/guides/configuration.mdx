@@ -18,7 +18,7 @@ brew:
 npm:
   - typescript
 appstore:
-  - Keynote
+  - { name: Keynote, id: 409183694 }
 
 pins:
   npm:
@@ -29,8 +29,10 @@ skip:
     - legacy-dep
 ```
 
-See the [config schema reference](/docs/reference/config-schema) for every key
-and its type.
+An App Store entry holds the app's ID next to its name, because `mas install`
+takes only an ID. `macup appstore track` and `macup init` write it. See the
+[config schema reference](/docs/reference/config-schema) for every key and its
+type.
 
 ## Starting from what you have
 

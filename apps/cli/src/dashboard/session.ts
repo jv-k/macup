@@ -873,15 +873,21 @@ export class DashboardSession {
     return this.plugins().filter((p) => wanted.has(p.manifest.id));
   }
 
-  // The rows of each backend and subtype, in table order.
-  private groups(rows: readonly Row[]): ApplistGroup[] {
-    const out = new Map<string, ApplistGroup & { names: string[] }>();
+  // The rows of each backend and subtype, in table order. With the checks,
+  // each name the backend listed with an id carries it, so a track writes
+  // an App Store app with its id (#730).
+  private groups(rows: readonly Row[], checks?: ReadonlyMap<string, BackendCheck>): ApplistGroup[] {
+    const out = new Map<string, ApplistGroup & { names: string[]; ids: Record<string, string> }>();
     for (const row of rows) {
       const plugin = this.plugin(row.backend);
       if (plugin === undefined) continue;
       const id = `${row.backend}\0${row.subtype ?? ''}`;
-      const group = out.get(id) ?? { plugin, subtype: row.subtype, names: [] };
+      const group = out.get(id) ?? { plugin, subtype: row.subtype, names: [], ids: {} };
       group.names.push(row.name);
+      const check = checks?.get(row.backend);
+      const listed = check?.state === 'loaded' ? check.statuses : [];
+      const ref = listed.find((s) => s.ref.name === row.name && s.ref.id !== undefined)?.ref;
+      if (ref?.id !== undefined) group.ids[row.name] = ref.id;
       out.set(id, group);
     }
     return [...out.values()];
@@ -943,7 +949,7 @@ export class DashboardSession {
       case 'track': {
         if ('rows' in request) {
           const untracked = request.rows.filter((r) => !r.tracked);
-          const groups = this.groups(untracked).filter((g) => canTrack(g.plugin));
+          const groups = this.groups(untracked, checks).filter((g) => canTrack(g.plugin));
           return this.afterWrite(await this.write('track', groups));
         }
         const plugin = this.plugin(request.backend);
@@ -996,7 +1002,9 @@ export class DashboardSession {
     const plugins = [...this.wizardPlugins(), ...this.plugins()];
     const groups = found.flatMap((g): ApplistGroup[] => {
       const plugin = plugins.find((p) => p.manifest.id === g.pluginId);
-      return plugin === undefined ? [] : [{ plugin, subtype: g.subtype, names: g.names }];
+      return plugin === undefined
+        ? []
+        : [{ plugin, subtype: g.subtype, names: g.names, ids: g.ids }];
     });
     const result = await this.writeSetup(groups);
     if (!result.saved) {

@@ -394,6 +394,28 @@ export interface PackageChanges {
   readonly title?: string;
 }
 
+/** One package a backend can name by id: its name and the id it installs by (#730). */
+export interface IdentifiedPackage {
+  /** The name the backend shows, as `mas list` prints it. */
+  readonly name: string;
+  /** The id the backend installs by: an App Store app's numeric id. */
+  readonly id: string;
+}
+
+/**
+ * What {@link Plugin.identify} found for one input: the one package it names,
+ * or the candidates when several or none match, each with its id. `reason`
+ * says which: several packages have the name, none has it, or no package
+ * has the id typed.
+ */
+export type Identified =
+  | ({ readonly input: string } & IdentifiedPackage)
+  | {
+      readonly input: string;
+      readonly reason: 'several' | 'no-name' | 'no-id';
+      readonly candidates: readonly IdentifiedPackage[];
+    };
+
 /**
  * One backend, behind the host's single contract. Adding a backend is a new
  * file under `plugins/` plus one line in the registry, and nothing else
@@ -512,6 +534,17 @@ export interface Plugin {
    * the capability signal, the rule ADR 0039 sets for `search` and `uninstall`.
    */
   leaves?(ctx: PluginContext, opts?: LeavesOptions): Promise<PackageRef[]>;
+  /**
+   * Optional: the backend's id for each name or id a person typed to `track`,
+   * for a backend whose packages install by an id their name does not give,
+   * as mas 7 installs only by App Store id (#730). Answers one entry per
+   * input, in order: the name and id it found, or the candidates when it
+   * found no single match. A query: it runs in a dry run too, and changes
+   * nothing. The host writes the ids to the applist beside the names.
+   * Presence of this method is the capability signal, the rule ADR 0039 sets
+   * for `search`.
+   */
+  identify?(ctx: PluginContext, inputs: readonly string[]): Promise<Identified[]>;
   /**
    * Optional: run a post-mutation health check for this backend (e.g. `brew
    * doctor`). Called by the host after install and update when present, with

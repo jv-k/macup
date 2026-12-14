@@ -817,6 +817,7 @@ describe('helpGroups', () => {
           ['alt+S', 'Show the facts about this Mac'],
           ['alt+A', 'Show the version, the author and the homepage'],
           ['s', 'Star macup on GitHub, in About'],
+          ['f', 'Write the IDs of the App Store apps the doctor names, in Doctor'],
           ['alt+,', 'Settings: the plugins, the theme, pills and notify'],
           ['alt+?', 'Show this help'],
         ],

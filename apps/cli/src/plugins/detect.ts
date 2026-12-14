@@ -21,7 +21,7 @@ import type { ApplistKey } from '../config/schema';
 import { ErrPluginUnavailable } from '../errors';
 import { trackedKeys } from './operations';
 import { errorMessage, probe, probeOutcomeReason } from './probe';
-import type { Plugin, PluginContext, PluginManifest } from './types';
+import type { PackageRef, Plugin, PluginContext, PluginManifest } from './types';
 
 /** One applist key's worth of detected packages. */
 export interface DetectedGroup {
@@ -30,6 +30,8 @@ export interface DetectedGroup {
   readonly subtype?: string;
   readonly key: ApplistKey;
   readonly names: string[];
+  /** The id the backend gave each name, for a package that installs by id: an App Store app (#730). */
+  readonly ids?: Readonly<Record<string, string>>;
 }
 
 /** A backend that was asked but could not answer, with why. */
@@ -95,11 +97,11 @@ async function askNames(
   plugin: Plugin,
   ctx: PluginContext,
   subtype: string | undefined,
-): Promise<{ names: string[] } | { reason: string }> {
+): Promise<Named | { reason: string }> {
   const scope = subtype ? { subtype } : {};
   if (plugin.leaves) {
     try {
-      return { names: (await plugin.leaves(ctx, scope)).map((r) => r.name) };
+      return named(await plugin.leaves(ctx, scope));
     } catch (err) {
       return { reason: errorMessage(err) };
     }
@@ -112,10 +114,22 @@ async function askInstalled(
   plugin: Plugin,
   ctx: PluginContext,
   subtype: string | undefined,
-): Promise<{ names: string[] } | { reason: string }> {
+): Promise<Named | { reason: string }> {
   const outcome = await probe(plugin, ctx, subtype ? { subtype } : {}, { skipCheck: true });
   if (outcome.kind !== 'ok') return { reason: probeOutcomeReason(outcome) };
-  return { names: outcome.statuses.filter((s) => s.installed).map((s) => s.ref.name) };
+  return named(outcome.statuses.filter((s) => s.installed).map((s) => s.ref));
+}
+
+/** The names a scan files, and the id of each ref that carries one (#730). */
+interface Named {
+  readonly names: string[];
+  readonly ids: Record<string, string>;
+}
+
+function named(refs: readonly PackageRef[]): Named {
+  const ids: Record<string, string> = {};
+  for (const r of refs) if (r.id !== undefined) ids[r.name] = r.id;
+  return { names: refs.map((r) => r.name), ids };
 }
 
 // Sorted and de-duplicated: the same machine should scaffold the same file
@@ -199,6 +213,7 @@ export async function detectInstalled(
           ...(subtype ? { subtype } : {}),
           key,
           names,
+          ...(Object.keys(asked.ids).length > 0 ? { ids: asked.ids } : {}),
         });
       }
 

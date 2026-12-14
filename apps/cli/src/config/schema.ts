@@ -116,6 +116,27 @@ export const PluginsSchema = z.object({
 export const InlineBundleSchema = bundleBodySchema(ApplistKeySchema.options, { named: false });
 
 /**
+ * An App Store app's id as the applist holds it: the number `mas list`
+ * prints, written bare as a Brewfile writes it, or quoted. Read as a string.
+ */
+const AppStoreId = z
+  .union([z.number().int().positive(), z.string().regex(/^\d+$/)])
+  .transform((id) => String(id));
+
+/**
+ * One `appstore` entry (#730): the app's name, or the name with its App Store
+ * id, `{ name: Things 3, id: 904280696 }`. `mas install` takes only an id, so
+ * a name-only entry cannot be installed on a new Mac. Both forms load, so an
+ * applist written before the id form stays valid (ADR 0090 amendment).
+ */
+export const AppStoreEntrySchema = z.union([
+  z.string(),
+  z.object({ name: z.string().min(1), id: AppStoreId }),
+]);
+/** @see {@link AppStoreEntrySchema} */
+export type AppStoreEntry = z.infer<typeof AppStoreEntrySchema>;
+
+/**
  * The whole applist: which packages each machine tracks, plus the pin and skip
  * policy over them. Every list defaults to empty, so a nearly-blank file is
  * valid and macup fills it in as the user tracks things.
@@ -133,6 +154,8 @@ export const ApplistSchema = z.object({
   // literal key set, so `applist.brew.formulas` stays statically typed
   // (ADR 0041).
   ...packageBlockShape(ApplistKeySchema.options),
+  // An App Store app may carry its id beside its name (#730).
+  appstore: z.array(AppStoreEntrySchema).default([]),
   pins: z.record(z.string(), PinEntry).default({}),
   skip: z.record(z.string(), SkipEntry).default({}),
   // The adopted bundles, as reference strings (ADR 0041).

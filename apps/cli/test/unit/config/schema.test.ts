@@ -76,3 +76,27 @@ describe('ApplistSchema', () => {
     ]);
   });
 });
+
+describe('ApplistSchema: appstore entries (#730)', () => {
+  // Catches a name-only applist that stops loading, an id read as a number,
+  // and an entry with no name or a non-numeric id that loads anyway.
+  it.each([
+    ['a name', ['Bear'], ['Bear']],
+    [
+      'a name with a bare id',
+      [{ name: 'Things 3', id: 904280696 }],
+      [{ name: 'Things 3', id: '904280696' }],
+    ],
+    [
+      'a name with a quoted id',
+      [{ name: 'Things 3', id: '904280696' }],
+      [{ name: 'Things 3', id: '904280696' }],
+    ],
+    ['an id that is not a number', [{ name: 'Things 3', id: 'abc' }], undefined],
+    ['a negative id', [{ name: 'Things 3', id: -1 }], undefined],
+    ['an id with no name', [{ id: 904280696 }], undefined],
+  ])('reads %s', (_case, appstore, read) => {
+    const result = ApplistSchema.safeParse({ appstore });
+    expect(result.success ? result.data.appstore : undefined).toEqual(read);
+  });
+});

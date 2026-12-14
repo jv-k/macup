@@ -10,6 +10,7 @@ import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
 import { DEFAULT_THEME, GLYPHS, SPINNER_FRAMES } from '../src/ui/theme';
 import {
+  APPLIST,
   TAB,
   type View,
   openDoctor,
@@ -162,6 +163,53 @@ describe('the floating windows', () => {
       expect(view.captureCharFrame()).toMatch(/◐ Checking/);
       await view.answer();
       expect(view.captureCharFrame()).toBe(report);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a finding with a fix but no Fix IDs button or f key, a click on
+  // the button that runs nothing, IDs written but not said, an app it could
+  // not match shown without its candidates, and checks not run again (#730).
+  it('offers Fix IDs for App Store apps with no ID, writes the IDs on a click, and names the candidates of the rest', async () => {
+    const view = await renderDashboard(120, 40, {
+      applist: `${APPLIST}appstore:\n  - GarageBand\n  - Notez\n`,
+      checkApplist: true,
+      fixtures: [
+        {
+          cmd: 'mas',
+          args: ['search', 'Notez'],
+          result: { stdout: '1474276998  Notezilla  (5.0)\n', stderr: '', exitCode: 0 },
+        },
+      ],
+    });
+    try {
+      // Held, so the checks' read of the applist lands inside the next answer.
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'D');
+      await view.answer();
+      const before = view.captureCharFrame();
+      expect(before).toMatch(
+        /Mac App Store IDs +2 apps have no ID, so a new Mac cannot install them: GarageBand, Notez/,
+      );
+      expect(before).toContain('f Fix IDs');
+      expect(statusRow(view)).toMatch(/╰─+ {2}Fix IDs {2}Lines 1 → \d+ \/ \d+ ─╯/);
+
+      const button = locate(view, ' Fix IDs ');
+      view.hold();
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await view.answer();
+      const after = view.captureCharFrame();
+      expect(after).toContain(`${GLYPHS.success} Wrote the ID of GarageBand (682658836)`);
+      expect(after).toMatch(/Notez +No app has this name\. Its candidates:/);
+      expect(after).toContain('1474276998  Notezilla');
+      expect(after).toMatch(
+        /Mac App Store IDs +1 app has no ID, so a new Mac cannot install it: Notez/,
+      );
+      expect(await view.applist()).toContain(
+        '  - { name: GarageBand, id: 682658836 }\n  - Notez\n',
+      );
     } finally {
       await view.dispose();
     }

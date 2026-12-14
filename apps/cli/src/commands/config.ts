@@ -11,7 +11,7 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import type { PathResolution } from '../config/paths';
-import { ConfigStore } from '../config/store';
+import { ConfigStore, type Tracked } from '../config/store';
 import { print } from '../ui/log';
 import { GLYPHS } from '../ui/theme';
 
@@ -28,6 +28,8 @@ export interface ConfigReport {
   explicit: boolean;
   pinsCount: number;
   skipCount: number;
+  /** Every tracked name with the id it carries, as the store reads them. Empty unless the file validates. */
+  tracked: readonly Tracked[];
   backupDir: string;
   deprecationWarning?: string;
   legacyLocation?: PathResolution['legacyLocation'];
@@ -55,6 +57,7 @@ export async function buildConfigReport(paths: PathResolution): Promise<ConfigRe
     ...(found.version !== undefined ? { schemaVersion: found.version } : {}),
     pinsCount: found.pins.length,
     skipCount: found.skips.length,
+    tracked: found.tracked,
     backupDir: paths.backupDir,
     deprecationWarning: paths.deprecationWarning,
     legacyLocation: paths.legacyLocation,

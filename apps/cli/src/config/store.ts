@@ -92,6 +92,8 @@ export interface Tracked {
   readonly key: ApplistKey;
   /** The package name. */
   readonly name: string;
+  /** The App Store id an `appstore` entry carries beside its name (#730). Absent for a name-only entry. */
+  readonly id?: string;
 }
 
 /** One skip as the file declares it: a name taken out of update consideration under one plugin, and the subtype it binds when per-subtype (ADR 0035). */
@@ -151,7 +153,10 @@ export interface ApplistRead {
  * {@link adoptedSource} builds on it.
  */
 export function literalStore(read: Pick<ApplistRead, 'tracked'>): TrackedStore {
-  return { list: (key) => read.tracked.filter((t) => t.key === key).map((t) => t.name) };
+  return {
+    list: (key) => read.tracked.filter((t) => t.key === key).map((t) => t.name),
+    id: (key, name) => read.tracked.find((t) => t.key === key && t.name === name)?.id,
+  };
 }
 
 /**
@@ -329,16 +334,46 @@ function resolveSeq(doc: Document, key: SeqKey): YAMLSeq | undefined {
   return node instanceof YAMLSeq ? node : undefined;
 }
 
-// The one key lookup: list() and the read's tracked view both come through
-// here, so the two cannot resolve a key differently.
+// The name of one list entry: the scalar itself, or the `name` of an
+// `appstore` entry that carries its id (#730).
+function entryName(node: unknown): string {
+  return node instanceof YAMLMap ? scalarValue(node.get('name', true)) : scalarValue(node);
+}
+
+// The id an entry carries, or undefined for a name-only entry.
+function entryId(node: unknown): string | undefined {
+  if (!(node instanceof YAMLMap) || !node.has('id')) return undefined;
+  return scalarValue(node.get('id', true));
+}
+
+// The entries of one key with the id each carries: the read's tracked view
+// and id() come through here.
+function entriesUnder(doc: Document, key: SeqKey): Tracked[] {
+  if (key === BUNDLES_KEY) return [];
+  return (resolveSeq(doc, key)?.items ?? []).map((node) => {
+    const id = entryId(node);
+    return id === undefined ? { key, name: entryName(node) } : { key, name: entryName(node), id };
+  });
+}
+
+// The one name lookup: list(), add() and remove() come through here, and it
+// names an entry as entriesUnder does, so the two cannot disagree.
 function namesUnder(doc: Document, key: SeqKey): readonly string[] {
-  return resolveSeq(doc, key)?.items.map(scalarValue) ?? [];
+  return resolveSeq(doc, key)?.items.map(entryName) ?? [];
 }
 
 function trackedIn(doc: Document): Tracked[] {
-  return ApplistKeySchema.options.flatMap((key) =>
-    namesUnder(doc, key).map((name) => ({ key, name })),
-  );
+  return ApplistKeySchema.options.flatMap((key) => entriesUnder(doc, key));
+}
+
+/**
+ * An `appstore` entry with its id, as a one-line flow map, so the file reads
+ * as a Brewfile's `mas "Xcode", id: 497799835` does. The id is written bare.
+ */
+function idEntry(doc: Document, name: string, id: string): YAMLMap {
+  const node = doc.createNode({ name, id: Number(id) }) as YAMLMap;
+  node.flow = true;
+  return node;
 }
 
 // The inline bodies under `bundle-definitions:`, each parsed to its bundle
@@ -658,24 +693,54 @@ export class ConfigStore {
   }
 
   /**
-   * Stage names under a key, ignoring ones already present. @returns what was added and what was already there.
+   * The App Store id the entry for `name` carries under `key` (#730), or
+   * undefined for a name-only entry and a name not tracked there.
    */
-  add(key: ApplistKey, names: readonly string[]): { added: string[]; skipped: string[] } {
+  id(key: ApplistKey, name: string): string | undefined {
+    return entriesUnder(this.requireDoc(), key).find((t) => t.name === name)?.id;
+  }
+
+  /**
+   * Stage names under a key, ignoring ones already present. A name `ids`
+   * holds is written with its id, `{ name, id }` (#730), and a name-only entry
+   * already there takes its id in place, its comments kept.
+   * @returns what was added, what was already there, and the entries that took an id.
+   */
+  add(
+    key: ApplistKey,
+    names: readonly string[],
+    ids: ReadonlyMap<string, string> = new Map(),
+  ): { added: string[]; skipped: string[]; identified: string[] } {
     const doc = this.requireDoc();
     const existing = new Set(this.list(key));
     const added: string[] = [];
     const skipped: string[] = [];
+    const identified: string[] = [];
     const seq = ensureSeq(doc, key);
     for (const name of names) {
-      if (existing.has(name)) {
-        skipped.push(name);
-      } else {
-        seq.add(name);
+      const id = ids.get(name);
+      if (!existing.has(name)) {
+        seq.add(id === undefined ? name : idEntry(doc, name, id));
         existing.add(name);
         added.push(name);
+        continue;
       }
+      const at = seq.items.findIndex((node) => entryName(node) === name);
+      const node = seq.items[at];
+      if (id === undefined || entryId(node) !== undefined) {
+        skipped.push(name);
+        continue;
+      }
+      const entry = idEntry(doc, name, id);
+      if (node instanceof Scalar) {
+        entry.commentBefore = node.commentBefore;
+        entry.comment = node.comment;
+        entry.spaceBefore = node.spaceBefore;
+      }
+      seq.items[at] = entry;
+      identified.push(name);
     }
-    return { added, skipped };
+    return { added, skipped, identified };
   }
 
   /**
@@ -694,7 +759,7 @@ export class ConfigStore {
     const seq = resolveSeq(doc, key);
     if (seq && removed.length > 0) {
       const toRemove = new Set(removed);
-      seq.items = seq.items.filter((node) => !toRemove.has(scalarValue(node)));
+      seq.items = seq.items.filter((node) => !toRemove.has(entryName(node)));
     }
     return { removed, missing };
   }

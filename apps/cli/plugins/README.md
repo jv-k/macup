@@ -218,3 +218,17 @@ A plugin with no page to link but its own description of the update answers
 a `title` instead of a `url`: system answers the `softwareupdate` title, and
 the host shows it where a link would go (ADR 0083).
 A plugin with nothing to link (appstore, xcode) declares nothing.
+
+## Identify
+
+A plugin whose packages install by an id their name does not give implements
+the optional `identify(ctx, inputs)` method (#730). It answers one entry per
+input, in order: the name and id it found, or the candidates with a `reason`
+(`several`, `no-name` or `no-id`) when it found no single match. It is a
+query, so it runs under `--dry-run` too. The host's `trackPackages` asks it,
+writes each id beside its name as `{ name, id }`, and writes nothing for an
+unmatched input. The doctor warns about the plugin's tracked names that carry
+no id, and the Dashboard's Doctor window offers Fix IDs for them. Presence is
+the signal, as with `search`. appstore implements it with `mas list`, then
+`mas search` for a name and `mas info` for an id (ADR 0090 amendment). A
+plugin that installs by name declares nothing.

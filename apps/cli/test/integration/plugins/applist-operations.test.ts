@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import appstorePlugin from '../../../plugins/appstore';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import { ConfigStore } from '../../../src/config/store';
@@ -17,6 +18,7 @@ import {
   type ApplistWriteResult,
   pinPackage,
   skipPackages,
+  trackGroups,
   trackPackages,
   unpinPackage,
   unskipPackages,
@@ -64,7 +66,14 @@ describe('trackPackages', () => {
     const store = await storeFrom('brew:\n  formulas:\n    - git\n');
     const result = saved(await trackPackages(brewPlugin, store, ['git', 'jq'], 'formulas'));
 
-    expect(result.change).toEqual({ key: 'brew.formulas', added: ['jq'], skipped: ['git'] });
+    expect(result.change).toEqual({
+      key: 'brew.formulas',
+      added: ['jq'],
+      skipped: ['git'],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(result.changed).toBe(true);
     expect(result.backupPath).toBeDefined();
     expect(await backups()).toHaveLength(1);
@@ -75,7 +84,14 @@ describe('trackPackages', () => {
     const store = await storeFrom('npm:\n  - typescript\n');
     const result = saved(await trackPackages(npmPlugin, store, ['eslint']));
 
-    expect(result.change).toEqual({ key: 'npm', added: ['eslint'], skipped: [] });
+    expect(result.change).toEqual({
+      key: 'npm',
+      added: ['eslint'],
+      skipped: [],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(await onDisk()).toMatchObject({ npm: ['typescript', 'eslint'] });
   });
 
@@ -84,7 +100,14 @@ describe('trackPackages', () => {
     const store = await storeFrom(before);
     const result = saved(await trackPackages(brewPlugin, store, ['git'], 'formulas'));
 
-    expect(result.change).toEqual({ key: 'brew.formulas', added: [], skipped: ['git'] });
+    expect(result.change).toEqual({
+      key: 'brew.formulas',
+      added: [],
+      skipped: ['git'],
+      identified: [],
+      ids: {},
+      unmatched: [],
+    });
     expect(result.changed).toBe(false);
     expect(result.backupPath).toBeUndefined();
     expect(await backups()).toEqual([]);
@@ -296,5 +319,20 @@ describe('skipPackages / unskipPackages', () => {
     expect(result.changed).toBe(false);
     expect(await backups()).toEqual([]);
     expect(await readFile(applistPath, 'utf8')).toBe(before);
+  });
+});
+
+describe('trackGroups', () => {
+  // Catches a Dashboard track or first-run setup that drops the id the
+  // backend listed, which leaves the App Store app name-only (#730).
+  it('writes the id each group carries beside its name', async () => {
+    const store = await storeFrom('notify: true\n');
+    const result = await trackGroups(store, [
+      { plugin: appstorePlugin, names: ['GarageBand'], ids: { GarageBand: '682658836' } },
+    ]);
+    expect(result.saved).toBe(true);
+    expect(await readFile(applistPath, 'utf8')).toContain(
+      'appstore:\n  - { name: GarageBand, id: 682658836 }\n',
+    );
   });
 });

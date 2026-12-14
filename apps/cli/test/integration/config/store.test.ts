@@ -329,7 +329,7 @@ describe('ConfigStore — legacy layout migration', () => {
     expect(written).toContain('casks:');
   });
 
-  it('migrates in memory under a dry run, and writes neither the file nor a backup (#708)', async () => {
+  it('migrates in memory under a dry run, and writes nothing on load or on save (#708)', async () => {
     const legacy = 'brew_formulas:\n  - git\nnpm_apps:\n  - typescript\n';
     await seed(legacy);
 
@@ -339,6 +339,8 @@ describe('ConfigStore — legacy layout migration', () => {
     expect(result).toEqual({ migrated: false, wouldMigrate: true });
     expect(s.list('brew.formulas')).toEqual(['git']);
     expect(s.list('npm')).toEqual(['typescript']);
+    s.add('npm', ['prettier']);
+    expect(await s.save('track')).toEqual({ changed: false });
     expect(await readFile(applistPath, 'utf8')).toBe(legacy);
     await expect(readdir(backupDir)).rejects.toMatchObject({ code: 'ENOENT' });
   });

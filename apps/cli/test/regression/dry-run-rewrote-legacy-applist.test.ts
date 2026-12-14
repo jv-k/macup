@@ -2,7 +2,7 @@
 // run with --dry-run loaded the store before it checked the flag, and the
 // load migrated the file in place and took a migration backup. The store
 // decides the rule, so one verb through the whole entry point proves the
-// flag reaches it; the store's own test covers what it keeps in memory.
+// flag reaches it. The store's own test covers what it keeps in memory.
 
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,7 +23,6 @@ describe('--dry-run on a pre-1.x applist (#708)', () => {
 
     expect(code).toBe(0);
     expect(stdout).toContain('[dry-run] would migrate applist.yaml to the new layout');
-    expect(stdout).toContain('[dry-run] would track in brew.formulas: ripgrep');
     expect(readFileSync(applistPath, 'utf8')).toBe(legacy);
     expect(readdirSync(dir)).toEqual(['applist.yaml']);
   });

@@ -344,7 +344,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR
     // 0058); the diagnostics read through the same store without loading.
-    const store = new ConfigStore(resolvePaths(), { dryRun: input.dryRun === true });
+    const store = new ConfigStore(resolvePaths(), { dryRun: input.dryRun });
     const result = await store.load();
     if (result.wouldMigrate) {
       logui.print(logui.info('[dry-run] would migrate applist.yaml to the new layout'));

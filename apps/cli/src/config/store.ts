@@ -183,7 +183,7 @@ export function adoptedSource(
 
 interface ConfigStoreDeps {
   readonly now?: () => Date;
-  /** The run is a dry run: load() keeps a migration in memory and writes nothing (#708). */
+  /** The run is a dry run: the store writes nothing, so load() keeps a migration in memory and save() is a no-op (#708, ADR 0106). */
   readonly dryRun?: boolean;
 }
 
@@ -1122,7 +1122,7 @@ export class ConfigStore {
   }
 
   /**
-   * Persist staged changes, backing up first and writing atomically. `operation` labels the backup. A no-op writes nothing.
+   * Persist staged changes, backing up first and writing atomically. `operation` labels the backup. A no-op writes nothing, and so does a dry-run store.
    * @throws ErrInvalidConfig rather than writing a document that would not load back.
    */
   async save(operation: string, options: SaveOptions = {}): Promise<SaveResult> {
@@ -1142,7 +1142,9 @@ export class ConfigStore {
     // gets the current SCHEMA_VERSION.
     stampVersion(doc, SCHEMA_VERSION);
     const newText = doc.toString();
-    if (newText === this.originalText) {
+    // A verb that declares no --dry-run of its own still saves when the flag
+    // is typed, so the store is where a dry run's write stops (#708).
+    if (newText === this.originalText || this.dryRun) {
       return { changed: false };
     }
     // Validate on the way OUT, not just on the way in. load() rejects a

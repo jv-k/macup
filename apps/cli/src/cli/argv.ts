@@ -227,8 +227,21 @@ export function salvageRunFlags(argv: readonly string[]): {
  * needs to know stdout belongs to a document (ADR 0056 rule 6).
  */
 export function hasJsonFlag(argv: readonly string[]): boolean {
+  return hasFlag(argv, '--json');
+}
+
+/**
+ * Whether `--dry-run` is on the command line, read as {@link hasJsonFlag}
+ * reads `--json`: each command still parses it, and bootstrap only needs it
+ * so that loading the applist writes nothing (#708).
+ */
+export function hasDryRunFlag(argv: readonly string[]): boolean {
+  return hasFlag(argv, '--dry-run');
+}
+
+function hasFlag(argv: readonly string[], flag: string): boolean {
   const end = argv.indexOf('--');
-  return (end === -1 ? argv : argv.slice(0, end)).includes('--json');
+  return (end === -1 ? argv : argv.slice(0, end)).includes(flag);
 }
 
 /**

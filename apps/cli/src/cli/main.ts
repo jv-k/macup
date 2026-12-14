@@ -43,6 +43,7 @@ import { getVersion } from '../version';
 import {
   type PreparedArgv,
   findUnknownTopLevelFlags,
+  hasDryRunFlag,
   hasJsonFlag,
   prepareArgv,
   salvageRunFlags,
@@ -136,6 +137,7 @@ async function start(
       argv: argvAsTyped,
       theme: prepared.theme,
       json: hasJsonFlag(args),
+      dryRun: hasDryRunFlag(args),
     });
   } catch (err) {
     if (err instanceof MacupError) return reportMacupError(err);

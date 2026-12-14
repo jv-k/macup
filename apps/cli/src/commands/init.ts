@@ -169,10 +169,8 @@ async function runInitScaffoldAction(
     prune: opts.prune,
   };
 
-  // Under --dry-run the store is never loaded, because loading it is itself a
-  // write: ConfigStore.load() migrates a pre-1.x applist in place and takes a
-  // backup while doing it (found in review). The coding standards allow no
-  // exceptions to dry-run executing nothing. A prune still has to name what it
+  // Under --dry-run init needs no store of its own, so it writes nothing
+  // whatever store the deps would build. A prune still has to name what it
   // would untrack (#171), so it reads the tracked names through the store's
   // read, which never migrates or writes (ADR 0058).
   if (opts.dryRun) {

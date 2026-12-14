@@ -74,6 +74,8 @@ export interface LoadResult {
   migrated: boolean;
   /** Backup path written before the migration overwrite, if any. */
   migrationBackupPath?: string;
+  /** True when a dry-run store found the pre-1.x layout: the migration is in memory only, and a real run would write it. */
+  wouldMigrate?: boolean;
 }
 
 /** One pin as the file declares it: a version ceiling on one name under one plugin, and the subtype it binds when per-subtype (ADR 0035). */
@@ -181,6 +183,8 @@ export function adoptedSource(
 
 interface ConfigStoreDeps {
   readonly now?: () => Date;
+  /** The run is a dry run: the store writes nothing, so load() keeps a migration in memory and save() is a no-op (#708, ADR 0106). */
+  readonly dryRun?: boolean;
 }
 
 // The document behind an ApplistRead, for load() to keep: stamped and
@@ -456,6 +460,7 @@ export class ConfigStore {
   private originalText = '';
   private fileExisted = false;
   private readonly now: () => Date;
+  private readonly dryRun: boolean;
   /** Backup-filename namespace for this applist; see backupPrefixFor (#17). */
   private readonly backupPrefix: string;
 
@@ -464,6 +469,7 @@ export class ConfigStore {
     deps: ConfigStoreDeps = {},
   ) {
     this.now = deps.now ?? (() => new Date());
+    this.dryRun = deps.dryRun === true;
     this.backupPrefix = backupPrefixFor(paths.applistPath);
   }
 
@@ -483,7 +489,8 @@ export class ConfigStore {
 
   // The one reader (ADR 0058): the file parsed, stamped and migrated in
   // memory, with the report of what that found. read() returns the report and
-  // drops the document; load() keeps the document and persists the migration.
+  // drops the document; load() keeps the document and, unless the run is a
+  // dry run, persists the migration.
   private async inspect(): Promise<InspectedApplist> {
     const { text, failure } = await this.readText();
     const exists = text !== undefined || failure !== undefined;
@@ -613,7 +620,7 @@ export class ConfigStore {
   }
 
   /**
-   * The applist as this store's working state: {@link ConfigStore.read} followed by the migrate-and-stamp step. Migrating a pre-1.x layout rewrites the file, which is the one side effect a read can have, so a dry-run path must not call this.
+   * The applist as this store's working state: {@link ConfigStore.read} followed by the migrate-and-stamp step. Migrating a pre-1.x layout rewrites the file and takes a backup, which is the one side effect a read can have. A dry-run store keeps the migration in memory and writes nothing.
    * @throws ErrApplistNotFound when the user named the applist and it isn't there (ADR 0044).
    * @throws ErrInvalidConfig when the file does not parse, does not satisfy the schema, or declares a newer version than this build understands.
    */
@@ -637,7 +644,9 @@ export class ConfigStore {
     this.doc = doc;
 
     let result: LoadResult = { migrated: false };
-    if (migrated) {
+    if (migrated && this.dryRun) {
+      result = { migrated: false, wouldMigrate: true };
+    } else if (migrated) {
       const backupPath = await this.persistMigration();
       result = backupPath
         ? { migrated: true, migrationBackupPath: backupPath }
@@ -1113,7 +1122,7 @@ export class ConfigStore {
   }
 
   /**
-   * Persist staged changes, backing up first and writing atomically. `operation` labels the backup. A no-op writes nothing.
+   * Persist staged changes, backing up first and writing atomically. `operation` labels the backup. A no-op writes nothing, and so does a dry-run store.
    * @throws ErrInvalidConfig rather than writing a document that would not load back.
    */
   async save(operation: string, options: SaveOptions = {}): Promise<SaveResult> {
@@ -1133,7 +1142,9 @@ export class ConfigStore {
     // gets the current SCHEMA_VERSION.
     stampVersion(doc, SCHEMA_VERSION);
     const newText = doc.toString();
-    if (newText === this.originalText) {
+    // A verb that declares no --dry-run of its own still saves when the flag
+    // is typed, so the store is where a dry run's write stops (#708).
+    if (newText === this.originalText || this.dryRun) {
       return { changed: false };
     }
     // Validate on the way OUT, not just on the way in. load() rejects a

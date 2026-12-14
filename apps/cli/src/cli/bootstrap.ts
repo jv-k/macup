@@ -80,6 +80,11 @@ export interface BootstrapInput {
    * and no spinner draws (ADR 0086).
    */
   readonly json?: boolean;
+  /**
+   * `--dry-run` is on the command line, read once from the raw argv, so the
+   * store keeps a pre-1.x migration in memory and writes nothing (#708).
+   */
+  readonly dryRun?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
@@ -339,8 +344,11 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR
     // 0058); the diagnostics read through the same store without loading.
-    const store = new ConfigStore(resolvePaths());
+    const store = new ConfigStore(resolvePaths(), { dryRun: input.dryRun });
     const result = await store.load();
+    if (result.wouldMigrate) {
+      logui.print(logui.info('[dry-run] would migrate applist.yaml to the new layout'));
+    }
     if (result.migrated) {
       const suffix = result.migrationBackupPath ? ` (backup: ${result.migrationBackupPath})` : '';
       logui.print(logui.info(`migrated applist.yaml to new layout${suffix}`));

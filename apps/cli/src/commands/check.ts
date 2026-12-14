@@ -33,7 +33,7 @@ export function hasCheckFailure(report: OutdatedReport): boolean {
 }
 
 /** The summary's words for a run the tracked view failed: state.yaml is damaged and a bundle dangles. */
-const DAMAGED_STATE_SUMMARY = 'state.yaml is damaged, run macup doctor';
+const DAMAGED_STATE_SUMMARY = 'state.yaml is damaged (run macup doctor)';
 
 /**
  * One-line summary. Reports a damaged state file the tracked view failed the
@@ -64,8 +64,8 @@ export function buildCheckCommand(deps: CliDeps) {
     ...nounCommandDef('check'),
     async run({ args }) {
       // The shell notice prints this command's stdout, so the migration line goes to stderr.
-      const quietStore = { ...deps, getStore: () => deps.getStore({ notices: 'stderr' }) };
-      const policy = await openTracked(quietStore, 'read')();
+      const stderrNotices = { ...deps, getStore: () => deps.getStore({ notices: 'stderr' }) };
+      const policy = await openTracked(stderrNotices, 'read')();
       // The view sets the exit code itself when it fails the run (ADR 0080).
       const stateDamaged = Number(process.exitCode ?? 0) !== 0;
       const report = await buildOutdatedReport({

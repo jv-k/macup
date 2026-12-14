@@ -22,14 +22,15 @@ describe('macup check summary for the shell notice (#735)', () => {
     const r = await cli.run(['check'], noBackends());
 
     expect(r.code).toBe(1);
-    expect(r.stdout).toBe('state.yaml is damaged, run macup doctor\n');
+    expect(r.stdout).toBe('state.yaml is damaged (run macup doctor)\n');
   });
 
-  it('prints only its summary on stdout when it migrates the applist', async () => {
+  it('prints only its summary on stdout when it migrates the applist, and the migration line on stderr', async () => {
     await cli.put(cli.applistPath, 'brew_formulas:\n  - git\n');
 
     const r = await cli.run(['check'], noBackends());
 
     expect(r.stdout).toBe('everything up to date\n');
+    expect(r.stderr).toContain('migrated applist.yaml to new layout');
   });
 });

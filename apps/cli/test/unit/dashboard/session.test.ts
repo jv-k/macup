@@ -867,3 +867,30 @@ describe('DashboardSession.resolveInfo (#497, ADR 0094)', () => {
     },
   );
 });
+
+// #732: the quit report listed what Settings wrote to plugins, `ui.pills` and
+// `notify`, but not a theme that `alt+c` or the Theme row saved. A run of
+// picks saves the last, so the report names that one.
+describe('DashboardSession: the theme in the exit report', () => {
+  const applist = tempApplist();
+
+  it('lists the theme the last pick saved', async () => {
+    const store = await applist.store('npm: [typescript]\n');
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => ({ state: 'checking' }),
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+
+    await Promise.all([session.saveTheme('nord'), session.saveTheme('dracula')]);
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(store.uiTheme()).toBe('dracula');
+    expect(print.mock.calls).toEqual([['  ✔ Set ui.theme to dracula']]);
+  });
+});

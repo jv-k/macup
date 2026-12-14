@@ -56,7 +56,6 @@ import { newerMacup } from './self-update';
 import { DashboardSession, type SupportedPlugin } from './session';
 import { openGitHub } from './star';
 import { buildTabs } from './tabs';
-import { themeSaver } from './theme-cycle';
 import { opensWizard } from './wizard';
 
 /**
@@ -215,8 +214,9 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
           colorsFor={colorsFor}
           // A pick on c or C is saved as `ui.theme`, unless --theme chose the
           // run's theme, when it lasts for this run only (#535). Settings
-          // saves its pick either way, through the same saver (#698).
-          saveTheme={themeSaver(store)}
+          // saves its pick either way, through the same saver (#698). The
+          // session saves it, so the exit report lists it (#732).
+          saveTheme={(theme) => session.saveTheme(theme)}
           themeFromFlag={deps.themeFromFlag === true}
           plain={!deps.color}
           roundPills={roundPills()}

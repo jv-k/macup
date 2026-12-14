@@ -64,6 +64,7 @@ import { bundleReportText, surplusSection, updateTable } from '../commands/bundl
 import type { SelfUpdateResult } from '../commands/self-update';
 import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
+import type { ConfigStore } from '../config/store';
 import { ErrPluginUnavailable } from '../errors';
 import type { UiSink } from '../exec/streaming';
 import {
@@ -139,7 +140,7 @@ import type {
 import { pillsVariable, useRoundPills } from '../runtime';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import { DEFAULT_PILLS, type PillStyle } from '../ui/theme';
+import { DEFAULT_PILLS, type PillStyle, type ThemeName } from '../ui/theme';
 import { type BackendCheck, isProblem, problemText } from './checks';
 import type { RescanOutcome } from './rescan';
 import {
@@ -152,6 +153,7 @@ import {
 } from './rows';
 import { selfUpdateSaid } from './self-update';
 import { type Tab, buildTabs } from './tabs';
+import { themeSaver } from './theme-cycle';
 import type { Availability, ScanOutcome } from './wizard';
 
 /** How a line of a run reads. */
@@ -308,7 +310,11 @@ export interface VerbResult {
 }
 
 /** The applist a session reads and writes. */
-export type SessionStore = TableStore & PolicyStore & PluginSettingStore & PreferenceStore;
+export type SessionStore = TableStore &
+  PolicyStore &
+  PluginSettingStore &
+  PreferenceStore &
+  Pick<ConfigStore, 'setUiTheme'>;
 
 /** The rounds a session reads the adopted set in (ADR 0093). */
 export interface SessionRounds {
@@ -485,6 +491,12 @@ export class DashboardSession {
   private readonly writes: ApplistChange[] = [];
   /** Each setting Settings wrote, as the exit report says it (ADR 0099). */
   private readonly settingWrites: string[] = [];
+  /** The theme the applist held when the session opened, so a pick back to it reports nothing. */
+  private readonly themeAtStart: ThemeName | undefined;
+  /** The theme the last save wrote, for the exit report (#732). */
+  private themeSaved: ThemeName | undefined;
+  /** The one saver `alt+c` and the Theme row share, so the last pick is what lands (#698). */
+  private readonly saveThemeInOrder: (theme: ThemeName) => Promise<void>;
   /** What each uninstall and reinstall removed, or failed to, for the exit report (#534). */
   private readonly removals: PackageOutcomeEntry<UninstallOutcome>[] = [];
   private readonly removalPlugins: PluginSummary[] = [];
@@ -501,6 +513,8 @@ export class DashboardSession {
 
   constructor(private readonly deps: SessionDeps) {
     this.round = deps.rounds?.first;
+    this.themeAtStart = deps.store.uiTheme();
+    this.saveThemeInOrder = themeSaver(deps.store);
     this.sink = new StreamSink({
       emitStream: (text) => this.say('stream', text),
       // A notice comes styled for the terminal. The run window styles its own.
@@ -750,6 +764,19 @@ export class DashboardSession {
     );
   }
 
+  /**
+   * Save `theme` as the applist's `ui.theme`, the pick `alt+c` or the Theme
+   * row made, and list it in the exit report (#732). A run of picks saves the
+   * last one. Rejects with the save's error. {@link settled} waits for it.
+   */
+  saveTheme(theme: ThemeName): Promise<void> {
+    const saved = this.saveThemeInOrder(theme).then(() => {
+      this.themeSaved = this.deps.store.uiTheme();
+    });
+    void this.read(saved.catch(() => {}));
+    return saved;
+  }
+
   private supported(): readonly SupportedPlugin[] {
     return this.deps.supported ?? this.deps.plugins.map((plugin) => ({ plugin, available: true }));
   }
@@ -825,7 +852,11 @@ export class DashboardSession {
   printReport(color: boolean, print: (text: string) => void = log.print): void {
     const p = log.paint(color);
     const blocks: string[] = [];
-    const written = [...this.writes.map(writeText), ...this.settingWrites];
+    const theme =
+      this.themeSaved !== undefined && this.themeSaved !== this.themeAtStart
+        ? [`Set ui.theme to ${this.themeSaved}`]
+        : [];
+    const written = [...this.writes.map(writeText), ...this.settingWrites, ...theme];
     if (written.length > 0) {
       blocks.push(written.map((text) => `  ${p.good(log.GLYPHS.success)} ${text}`).join('\n'));
     }

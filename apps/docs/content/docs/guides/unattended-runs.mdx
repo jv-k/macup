@@ -112,6 +112,15 @@ and starts `macup` through that PATH. It also records `XDG_CONFIG_HOME`, `XDG_ST
 `MACUP_APPLIST` and `MACUP_CONFIG` when they are set. The job reads the same applist your
 shell does.
 
+To schedule runs over another applist, name it when you install the job:
+
+```bash
+macup schedule install --applist ~/work/applist.yaml
+```
+
+The job gets that applist as `MACUP_APPLIST`, as an absolute path, so it reads the file from
+any folder. `--applist` takes the place of a `MACUP_APPLIST` that your shell sets.
+
 If you change your PATH or point `MACUP_APPLIST` at another file, run
 `macup schedule install` again so the job gets the change.
 

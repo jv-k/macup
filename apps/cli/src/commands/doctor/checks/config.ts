@@ -1,7 +1,8 @@
 /**
  * Doctor section 2: Applist — config dir writable, applist.yaml parses
  * and validates against the zod schema (the Zod error is shown in
- * detail, not swallowed), backup dir with count + size. Reuses
+ * detail, not swallowed), a warning per unknown top-level key (#732),
+ * backup dir with count + size. Reuses
  * buildConfigReport from the --config command so the two surfaces can't
  * drift on what "valid" means.
  *
@@ -13,6 +14,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { backupFileRe, backupPrefixFor } from '../../../config/backup';
 import { selectorLabel } from '../../../config/paths';
+import { unknownKeyMessage } from '../../../config/schema';
 import type { Tracked } from '../../../config/store';
 import { trackByIdCommand } from '../../../plugins/helpers';
 import { errorMessage } from '../../../plugins/probe';
@@ -149,6 +151,10 @@ export async function check(deps: Pick<CheckDeps, 'paths' | 'plugins'>): Promise
       detail: `${report.applistPath} — valid (${report.pinsCount} pins, ${report.skipCount} skips)`,
     });
     results.push(...missingIds(deps, report.tracked));
+    // A key zod drops tracks nothing, so a typo warns. It never fails the run.
+    for (const unknown of report.unknownKeys) {
+      results.push({ level: 'warn', label: 'Unknown key', detail: unknownKeyMessage(unknown) });
+    }
   } else {
     results.push({
       level: 'error',

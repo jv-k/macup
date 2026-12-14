@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ApplistSchema, SCHEMA_VERSION, formatApplistIssueLines } from '../../../src/config/schema';
+import {
+  ApplistSchema,
+  SCHEMA_VERSION,
+  formatApplistIssueLines,
+  unknownApplistKeys,
+} from '../../../src/config/schema';
 
 describe('ApplistSchema', () => {
   it('accepts an empty object, defaulting all arrays and maps', () => {
@@ -98,5 +103,22 @@ describe('ApplistSchema: appstore entries (#730)', () => {
   ])('reads %s', (_case, appstore, read) => {
     const result = ApplistSchema.safeParse({ appstore });
     expect(result.success ? result.data.appstore : undefined).toEqual(read);
+  });
+});
+
+// #732: zod drops a top-level key it does not know, so a misspelt one tracked
+// nothing in silence. Every key the schema declares is known, whichever plugin
+// it belongs to and whether that plugin is disabled or on PATH.
+describe('unknownApplistKeys', () => {
+  it.each([
+    { file: { brw: { formulas: ['jq'] } }, unknown: [{ key: 'brw', closest: 'brew' }] },
+    {
+      file: { npm: [], 'bundle-defintions': {} },
+      unknown: [{ key: 'bundle-defintions', closest: 'bundle-definitions' }],
+    },
+    { file: { pip: ['black'], plugins: { disabled: ['pip'] }, ui: {}, notify: true }, unknown: [] },
+    { file: null, unknown: [] },
+  ])('finds $unknown in $file', ({ file, unknown }) => {
+    expect(unknownApplistKeys(file)).toEqual(unknown);
   });
 });

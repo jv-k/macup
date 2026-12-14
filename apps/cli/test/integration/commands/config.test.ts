@@ -127,6 +127,7 @@ describe('formatConfigReport', () => {
       pinsCount: 3,
       skipCount: 1,
       tracked: [],
+      unknownKeys: [],
       backupDir: '/x/backups',
     });
     expect(out).toContain('applist:');
@@ -146,6 +147,7 @@ describe('formatConfigReport', () => {
       pinsCount: 0,
       skipCount: 0,
       tracked: [],
+      unknownKeys: [],
       backupDir: '/backups',
       legacyLocation: { from: '/old/applist.yaml', to: '/new/applist.yaml' },
     });

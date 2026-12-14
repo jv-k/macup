@@ -9,7 +9,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type BootstrapInput, bootstrap } from '../../../src/cli/bootstrap';
 import { ErrApplistNotFound } from '../../../src/errors';
 
@@ -67,5 +67,26 @@ describe('explicit applist must exist (#17)', () => {
     // The probe says nothing exists; the file on disk is what the store reads.
     const deps = boot({ applist: workPath, exists: never });
     await expect(deps.getStore()).resolves.toBeDefined();
+  });
+});
+
+describe('a misspelt top-level applist key (#732)', () => {
+  // Catches a typo that tracks nothing in silence, a warning per store open
+  // rather than per run, a pre-1.x key the load migrates read as a typo, and
+  // a warning that fails the run.
+  it('warns once, through the logger, and the run goes on', async () => {
+    const applist = join(workDir, 'applist.yaml');
+    await writeFile(applist, 'brw:\n  formulas: [jq]\nnpm_apps: [typescript]\n', 'utf8');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const deps = boot({ applist, exists: never });
+    await deps.getStore();
+    await deps.getStore();
+    const warned = warn.mock.calls.map((c) => String(c[0]));
+    warn.mockRestore();
+    expect(warned).toEqual([
+      expect.stringContaining(
+        'The applist key `brw` is unknown, so macup ignores it. Did you mean `brew`?',
+      ),
+    ]);
   });
 });

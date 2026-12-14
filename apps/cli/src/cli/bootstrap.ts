@@ -21,8 +21,14 @@ import {
 } from '../bundles/tracked-store';
 import { type PathResolution, expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
-import { PLUGIN_IDS, UiSchema, formatApplistIssueLines } from '../config/schema';
-import { ConfigStore } from '../config/store';
+import {
+  PLUGIN_IDS,
+  UiSchema,
+  type UnknownApplistKey,
+  formatApplistIssueLines,
+  unknownKeyMessage,
+} from '../config/schema';
+import { ConfigStore, unknownKeysIn } from '../config/store';
 import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink, guardedSink, runRecordLine } from '../exec/logging';
@@ -155,6 +161,16 @@ export function readDisabledIds(applistPath: string): string[] {
   if (!Array.isArray(disabled)) return [];
   const known = new Set<string>(PLUGIN_IDS);
   return disabled.filter((id): id is string => typeof id === 'string' && known.has(id));
+}
+
+// The applist's unknown top-level keys, read once per run (#732). Lenient as
+// readUiBlock is: a file that is missing or cannot be read has none.
+function readUnknownKeys(applistPath: string): UnknownApplistKey[] {
+  try {
+    return unknownKeysIn(readFileSync(applistPath, 'utf8'));
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -314,6 +330,11 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   setPillStyle(ui.pills);
   setTrueColor(trueColor(env));
   for (const line of ui.ignored) console.warn(logui.warning(`applist setting ignored: ${line}`));
+  // zod drops a key it does not know, so a typo such as `brw:` tracked
+  // nothing in silence. It warns here, once per run, and the run goes on.
+  for (const unknown of readUnknownKeys(applistPath)) {
+    log.warn(logui.warning(unknownKeyMessage(unknown)));
+  }
 
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR

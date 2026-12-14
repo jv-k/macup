@@ -28,8 +28,10 @@ import {
   INITIAL_SCHEMA_VERSION,
   InlineBundleSchema,
   SCHEMA_VERSION,
+  type UnknownApplistKey,
   formatApplistIssueLines,
   formatApplistIssues,
+  unknownApplistKeys,
 } from './schema';
 
 /** Where one applist and its backups live, and whether the user named it. */
@@ -144,6 +146,8 @@ export interface ApplistRead {
   readonly bundles: readonly string[];
   /** The inline bundle bodies under `bundle-definitions:`, by name. Empty unless the file validates. */
   readonly bundleDefinitions: Readonly<Record<string, BundleBody>>;
+  /** The top-level keys the schema does not know, which the file holds but macup ignores (#732). Empty unless the file validates. */
+  readonly unknownKeys: readonly UnknownApplistKey[];
 }
 
 /**
@@ -220,6 +224,18 @@ const LEGACY_KEY_MAP: ReadonlyArray<readonly [string, ApplistKey]> = [
   ['brew_formulas', 'brew.formulas'],
   ['brew_casks', 'brew.casks'],
 ];
+
+/**
+ * The unknown top-level keys of an applist's text, read as the store reads
+ * them: after the pre-1.x keys move to their current names, so a legacy key is
+ * not one. Text that does not parse has none, because the load reports it.
+ */
+export function unknownKeysIn(text: string): UnknownApplistKey[] {
+  const doc = parseDocument(text);
+  if (doc.errors.length > 0) return [];
+  migrateInPlace(doc);
+  return unknownApplistKeys(doc.toJS());
+}
 
 function migrateInPlace(doc: Document): boolean {
   if (!(doc.contents instanceof YAMLMap)) return false;
@@ -475,7 +491,13 @@ export class ConfigStore {
     const untouched = { exists, text: text ?? '', doc, migrated: false };
     const nothing: Pick<
       ApplistRead,
-      'pins' | 'skips' | 'tracked' | 'policyBlocks' | 'bundles' | 'bundleDefinitions'
+      | 'pins'
+      | 'skips'
+      | 'tracked'
+      | 'policyBlocks'
+      | 'bundles'
+      | 'bundleDefinitions'
+      | 'unknownKeys'
     > = {
       pins: [],
       skips: [],
@@ -483,6 +505,7 @@ export class ConfigStore {
       policyBlocks: [],
       bundles: [],
       bundleDefinitions: {},
+      unknownKeys: [],
     };
     if (failure !== undefined) {
       return {
@@ -511,7 +534,8 @@ export class ConfigStore {
 
     // Validated in its migrated shape: zod strips unknown keys, so a legacy
     // list only fails validation once it sits under its modern key.
-    const parsed = ApplistSchema.safeParse(doc.toJS() ?? {});
+    const js = doc.toJS() ?? {};
+    const parsed = ApplistSchema.safeParse(js);
     if (!parsed.success) {
       return {
         ...found,
@@ -555,6 +579,7 @@ export class ConfigStore {
         // so the read and the loaded store cannot disagree.
         bundles: namesUnder(doc, BUNDLES_KEY),
         bundleDefinitions: definitionsIn(doc),
+        unknownKeys: unknownApplistKeys(js),
       },
     };
   }
@@ -1113,7 +1138,8 @@ export class ConfigStore {
     // null, silently replaced the user's list, and only surfaced on the
     // NEXT load, once the good data was already overwritten. Refusing here
     // keeps the file on disk intact and blames the mutation, not the file.
-    const parsed = ApplistSchema.safeParse(doc.toJS() ?? {});
+    const js = doc.toJS() ?? {};
+    const parsed = ApplistSchema.safeParse(js);
     if (!parsed.success) {
       throw new ErrInvalidConfig(
         this.paths.applistPath,

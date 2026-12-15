@@ -49,3 +49,17 @@ export function withHint(
 export function notOnPath(bins: readonly string[]): string {
   return bins.map((bin) => withHint(`${code(bin)} not on PATH`, INSTALL_HINTS[bin])).join(', ');
 }
+
+/**
+ * A short line for a narrow row, as the wizard's Plugins step draws one: each
+ * missing command that has a hint, then how to get it, `needs go: brew install go`.
+ * Undefined when none of `missing` has a hint, so the caller keeps its full reason.
+ */
+export function needsLine(missing: readonly string[]): string | undefined {
+  const parts = missing.flatMap((bin) => {
+    const hint = INSTALL_HINTS[bin];
+    if (hint === undefined) return [];
+    return [`${bin}: ${'from' in hint ? hint.from : hint.run}`];
+  });
+  return parts.length === 0 ? undefined : `needs ${parts.join(', ')}`;
+}

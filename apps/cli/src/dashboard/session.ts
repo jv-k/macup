@@ -76,6 +76,7 @@ import {
 import { driftOf } from '../plugins/drift';
 import { type Elevation, elevating } from '../plugins/elevation';
 import { filterOutdated } from '../plugins/helpers';
+import { needsLine } from '../plugins/install-hints';
 import {
   type MutationMode,
   type PackageOutcome,
@@ -611,8 +612,9 @@ export class DashboardSession {
 
   /**
    * Whether the wizard's plugin `id` can run here (#673): its `check()`, the
-   * probe's first step (ADR 0050). An unavailable plugin's reason says what
-   * is missing and how to install it. Any other failure leaves it available,
+   * probe's first step (ADR 0050). An unavailable plugin's reason names each
+   * missing command and how to get it, short enough for the wizard's row
+   * (`needs go: brew install go`). Any other failure leaves it available,
    * and its scan says why. Never rejects.
    */
   availability(id: string): Promise<Availability> {
@@ -624,8 +626,11 @@ export class DashboardSession {
         try {
           await plugin.check(this.ctx);
         } catch (err) {
-          if (err instanceof ErrPluginUnavailable)
-            return { kind: 'unavailable', reason: err.reason };
+          if (err instanceof ErrPluginUnavailable) {
+            // The wizard's row is narrow, so it leads with the command to run (#739).
+            const missing = plugin.manifest.requires.filter((bin) => !this.deps.exec.onPath(bin));
+            return { kind: 'unavailable', reason: needsLine(missing) ?? err.reason };
+          }
         }
         return { kind: 'available' };
       })(),

@@ -50,7 +50,7 @@ import {
   withMarker,
 } from '../plugins/operations';
 import { probe } from '../plugins/probe';
-import { applyRun, planInstallRun, planUpdateRun } from '../plugins/run';
+import { type UnavailableBackend, applyRun, planInstallRun, planUpdateRun } from '../plugins/run';
 import type {
   ListOptions,
   PackageStatus,
@@ -233,7 +233,7 @@ interface CompositeFlags {
  */
 async function runCompositeMutation(
   constituents: readonly Plugin[],
-  disabled: readonly Plugin[],
+  off: CompositeOff,
   deps: CommandDeps,
   mode: MutationMode,
   flags: CompositeFlags,
@@ -243,9 +243,11 @@ async function runCompositeMutation(
   // `all update` is the "update everything outdated" command, so it is not
   // scoped to the tracked applist, but skip and pin still bind (ADR 0033).
   // `all install` installs each constituent's whole tracked set.
+  const { disabled } = off;
+  const unavailable = await off.unavailable();
   const plan = await (mode === 'update' ? planUpdateRun : planInstallRun)(
     constituents,
-    { composite: true, showAll: mode === 'update', disabled },
+    { composite: true, showAll: mode === 'update', disabled, unavailable },
     { dryRun, defer: flags.defer, healthCheck: false },
     planEnv(deps),
   );
@@ -290,12 +292,26 @@ async function runCompositeMutation(
   );
 }
 
+/** The plugins `all` leaves out of its fan-out, which a run still reports. */
+export interface CompositeOff {
+  /** The disabled plugins (ADR 0099). */
+  readonly disabled: readonly Plugin[];
+  /**
+   * The plugins the PATH filter dropped that the applist tracks packages
+   * under, read when a run plans (#741). None when absent.
+   */
+  readonly unavailable: () => Promise<readonly UnavailableBackend[]>;
+}
+
+const NOTHING_UNAVAILABLE = async (): Promise<readonly UnavailableBackend[]> => [];
+
 /**
  * Build the `all` subcommand tree from the constituent plugin list: `list`
  * fans out through {@link listComposite}, `install`/`update` through the
  * host-owned {@link runCompositeMutation}. A `disabled` plugin is never asked:
  * each verb says one line for it, and a run reports its tracked packages as
- * `disabled` (ADR 0099). The verbs and their args are what
+ * `disabled` (ADR 0099). A plugin in `unavailable` is never asked either: a
+ * run reports its tracked packages as `unavailable` (#741). The verbs and their args are what
  * the surface (`cli/surface.ts`, #148) declares for {@link COMPOSITE_MANIFEST}:
  * list, install, and update, with no subtype args and none of track, untrack,
  * pin, unpin, skip, or unskip, since the manifest declares no `track` and no
@@ -307,8 +323,10 @@ export function buildCompositeCommand(
   constituents: readonly Plugin[],
   deps: CommandDeps,
   disabled: readonly Plugin[] = [],
+  unavailable: CompositeOff['unavailable'] = NOTHING_UNAVAILABLE,
 ): CommandDef {
   const { manifest } = COMPOSITE_DECLARATION;
+  const off: CompositeOff = { disabled, unavailable };
   const surface = compositeSurface();
   const define = (name: VerbName) => {
     const verb = surface.verbs.find((v) => v.name === name);
@@ -381,7 +399,7 @@ export function buildCompositeCommand(
   const install = defineCommand({
     ...define('install'),
     async run({ args }) {
-      await runCompositeMutation(constituents, disabled, deps, 'install', {
+      await runCompositeMutation(constituents, off, deps, 'install', {
         dryRun: Boolean(args['dry-run']),
         defer: true,
         yes: Boolean(args.yes),
@@ -393,7 +411,7 @@ export function buildCompositeCommand(
   const update = defineCommand({
     ...define('update'),
     async run({ args }) {
-      await runCompositeMutation(constituents, disabled, deps, 'update', {
+      await runCompositeMutation(constituents, off, deps, 'update', {
         dryRun: Boolean(args['dry-run']),
         defer: args.defer !== false,
         yes: Boolean(args.yes),

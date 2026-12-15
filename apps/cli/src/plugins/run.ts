@@ -76,6 +76,19 @@ export interface RunScope {
    * packages report as `disabled` and nothing probes it.
    */
   readonly disabled?: readonly Plugin[];
+  /**
+   * The plugins the PATH filter dropped that the applist tracks packages
+   * under, each with why (#741). Each one with the verb, and not in
+   * `skip.all`, is a plan entry that never runs, its tracked refs read from
+   * the applist alone, so its packages report as `unavailable`.
+   */
+  readonly unavailable?: readonly UnavailableBackend[];
+}
+
+/** A plugin that cannot run here, and why: `` `go` not on PATH ``. */
+export interface UnavailableBackend {
+  readonly plugin: Plugin;
+  readonly reason: string;
 }
 
 /** How a run behaves, whatever it acts on. */
@@ -116,6 +129,8 @@ const NOTHING_WITHHELD: Withheld = { pinnedBlocked: [], pinUnenforceable: [], sk
  * One backend's part of a run. `planned`: it will run `refs`, the listing
  * `before` taken at plan time. `unavailable` or `failed`: its planning probe
  * did not answer, so it never runs, with `reason` and the probe's own `error`.
+ * `unavailable` with no `error`: the PATH filter dropped it, so it was never
+ * probed (#741).
  * `disabled`: the applist turns it off, so it was never probed and never runs
  * (ADR 0099).
  */
@@ -233,7 +248,12 @@ async function planRun(
     planned.push(await (env.onPlan ? env.onPlan(plugin, plan) : plan()));
   }
   for (const plugin of scope.disabled ?? []) {
-    if (mutateFor(verb, plugin)) planned.push(await disabledPlan(plugin, scope, openStore));
+    if (!mutateFor(verb, plugin)) continue;
+    planned.push(await unrunPlan(plugin, 'disabled', DISABLED_REASON, scope, openStore));
+  }
+  for (const { plugin, reason } of scope.unavailable ?? []) {
+    if (skipAll.has(plugin.manifest.id) || !mutateFor(verb, plugin)) continue;
+    planned.push(await unrunPlan(plugin, 'unavailable', reason, scope, openStore));
   }
 
   const open = verb === 'update' ? await openAppsOf(planned, env) : [];
@@ -278,10 +298,13 @@ function probeFor(
   return probe(plugin, env.ctx(), listOpts, opts);
 }
 
-// A disabled backend never runs and is never probed: its packages are the
-// ones the applist tracks for it, or the names given (ADR 0099).
-async function disabledPlan(
+// A disabled backend, or one the PATH filter dropped, never runs and is never
+// probed: its packages are the ones the applist tracks for it, or the names
+// given (ADR 0099, #741).
+async function unrunPlan(
   plugin: Plugin,
+  status: 'disabled' | 'unavailable',
+  reason: string,
   scope: RunScope,
   openStore: () => Promise<PolicyStore>,
 ): Promise<BackendPlan> {
@@ -291,12 +314,12 @@ async function disabledPlan(
     : (await planInstall(plugin, openStore, { subtype: scope.subtype, names: scope.names })).refs;
   return {
     plugin,
-    status: 'disabled',
+    status,
     refs,
     before: [],
     withheld: NOTHING_WITHHELD,
     unmatched: [],
-    reason: DISABLED_REASON,
+    reason,
   };
 }
 

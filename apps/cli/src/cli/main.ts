@@ -32,12 +32,11 @@
 
 import type { CommandDef } from 'citty';
 import { defineCommand } from 'citty';
-import { type CompositeOff, buildCompositeCommand } from '../commands/composite';
+import { buildCompositeCommand, unavailableHere } from '../commands/composite';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { nounCommands } from '../commands/nouns';
-import { ConfigStore } from '../config/store';
 import { ErrPluginDisabled, ErrUsage, MacupError } from '../errors';
-import { BUILTIN_PLUGINS, droppedByPath } from '../plugins/registry';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
@@ -202,31 +201,6 @@ async function start(
   return dispatch(withErrorBoundary(root), args.slice(2));
 }
 
-/**
- * The plugins `all install` and `all update` report as unavailable (#741):
- * the ones `diff` and `outdated` name as not on PATH, from the applist as
- * written. Read when a run plans, so a command that is not a run reads
- * nothing.
- */
-function unavailableForAll(deps: CliDeps): CompositeOff['unavailable'] {
-  return async () => {
-    const applist = await new ConfigStore(deps.resolvePaths()).read();
-    const onPath = (bin: string) => deps.exec.onPath(bin);
-    const platform = { platform: deps.platform, onPath };
-    const dropped = droppedByPath(
-      deps.registry,
-      platform,
-      applist.tracked,
-      undefined,
-      deps.disabled,
-    );
-    return dropped.flatMap(({ pluginId, reason }) => {
-      const plugin = BUILTIN_PLUGINS.find((p) => p.manifest.id === pluginId);
-      return plugin === undefined ? [] : [{ plugin, reason }];
-    });
-  };
-}
-
 function buildCommandTree(deps: CliDeps): CommandDef {
   const pluginSubCommands: Record<string, ReturnType<typeof commandsFromManifest>> = {};
   for (const plugin of deps.registry) {
@@ -261,8 +235,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       pluginContext: deps.pluginContext,
       recordRun: deps.recordRun,
     },
-    deps.disabled,
-    unavailableForAll(deps),
+    { disabled: deps.disabled ?? [], unavailable: unavailableHere(deps) },
   );
 
   // Only the tree citty dispatches gets the boundary. The dashboard runs the

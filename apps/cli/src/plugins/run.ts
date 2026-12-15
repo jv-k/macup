@@ -78,8 +78,8 @@ export interface RunScope {
   readonly disabled?: readonly Plugin[];
   /**
    * The plugins the PATH filter dropped that the applist tracks packages
-   * under, each with why (#741). Each one with the verb, and not in
-   * `skip.all`, is a plan entry that never runs, its tracked refs read from
+   * under, each with why (#741). Every one that has the verb and is not in
+   * `skip.all` is a plan entry that never runs, its tracked refs read from
    * the applist alone, so its packages report as `unavailable`.
    */
   readonly unavailable?: readonly UnavailableBackend[];

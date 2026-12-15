@@ -61,6 +61,7 @@ describe('wizardLines', () => {
       spinner: '|',
       names: new Map(),
       glances: new Map(),
+      leaves: new Set(),
     })
       .map((line) => line.map((run) => run.text).join(''))
       .join('\n');

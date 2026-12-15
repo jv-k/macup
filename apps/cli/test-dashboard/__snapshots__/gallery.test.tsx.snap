@@ -5259,17 +5259,18 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
- │ ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮   │ 
+ │ ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮─╯ │ 
  │ │                                                                      │   │ 
  │ │  ❯ ● brew             2 packages in brew.formulas                    │   │ 
  │ │                       2 packages in brew.casks                       │   │ 
  │ │    ● npm              4 packages in npm                              │   │ 
  │ │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │   │ 
  │ │                                                                      │   │ 
+ │ │  Dependencies are left out. Track one with macup brew track <name>.  │   │ 
+ │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  5 more rows the same as the one above
+  4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   space Accept or reject  esc Back  q Skip setup        enter Next
@@ -5277,7 +5278,7 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 8  │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮   │ 
+ 7  │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    space Accept or reject  esc Back  q Skip setup        enter Next 
 "
@@ -5295,7 +5296,7 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  4 more rows the same as the one above
+  3 more rows the same as the one above
  │                     ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                       │ 
  │                     │                                                                      │                       │ 
  │                     │  ❯ ● brew             2 packages in brew.formulas                    │                       │ 
@@ -5303,9 +5304,11 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
  │                     │    ● npm              4 packages in npm                              │                       │ 
  │                     │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │                       │ 
  │                     │                                                                      │                       │ 
+ │                     │  Dependencies are left out. Track one with macup brew track <name>.  │                       │ 
+ │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  13 more rows the same as the one above
+  12 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next
@@ -5313,7 +5316,7 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-16  │                     ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+15  │                     ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next 
 "
@@ -5331,7 +5334,7 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  14 more rows the same as the one above
+  13 more rows the same as the one above
  │                                                             ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ❯ ● brew             2 packages in brew.formulas                    │                                                               │ 
@@ -5339,9 +5342,11 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
  │                                                             │    ● npm              4 packages in npm                              │                                                               │ 
  │                                                             │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Dependencies are left out. Track one with macup brew track <name>.  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  23 more rows the same as the one above
+  22 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next
@@ -5349,7 +5354,7 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-26  │                                                             ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+25  │                                                             ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next 
 "
@@ -5466,11 +5471,9 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
     ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
     │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
- │ ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮─╯ │ 
- │ │                                                                      │   │ 
- │ │  Applist  ~/applist.yaml                                             │   │ 
+ │ ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮─╮ │ 
+ │ │                                                                      │ │ │ 
+ │ │  Applist  ~/applist.yaml                                             │─╯ │ 
  │ │                                                                      │   │ 
  │ │    brew.formulas      2  git, ripgrep                                │   │ 
  │ │    brew.casks         2  firefox, visual-studio-code                 │   │ 
@@ -5478,17 +5481,20 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ │  Bundles  cli-essentials                                             │   │ 
  │ │                                                                      │   │ 
+ │ │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │   │ 
+ │ │        macup schedule install     Checks for updates on a schedule   │   │ 
+ │ │        macup install-completions  Tab completion for your shell      │   │ 
+ │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  3 more rows the same as the one above
+  1 more row the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   esc Back  q Skip setup                   enter Write and install
 
 mono:
  1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
- 6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 7  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
+ 5  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮─╮ │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    esc Back  q Skip setup                   enter Write and install 
 "
@@ -5506,7 +5512,7 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  3 more rows the same as the one above
+  1 more row the same as the one above
  │                     ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                       │ 
  │                     │                                                                      │                       │ 
  │                     │  Applist  ~/applist.yaml                                             │                       │ 
@@ -5517,9 +5523,13 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     │  Bundles  cli-essentials                                             │                       │ 
  │                     │                                                                      │                       │ 
+ │                     │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │                       │ 
+ │                     │        macup schedule install     Checks for updates on a schedule   │                       │ 
+ │                     │        macup install-completions  Tab completion for your shell      │                       │ 
+ │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  11 more rows the same as the one above
+  9 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   esc Back  q Skip setup                                                           enter Write and install
@@ -5527,7 +5537,7 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-15  │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+13  │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    esc Back  q Skip setup                                                           enter Write and install 
 "
@@ -5545,7 +5555,7 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  13 more rows the same as the one above
+  11 more rows the same as the one above
  │                                                             ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  Applist  ~/applist.yaml                                             │                                                               │ 
@@ -5556,9 +5566,13 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  Bundles  cli-essentials                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │                                                               │ 
+ │                                                             │        macup schedule install     Checks for updates on a schedule   │                                                               │ 
+ │                                                             │        macup install-completions  Tab completion for your shell      │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  21 more rows the same as the one above
+  19 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   esc Back  q Skip setup                                                                                                                                           enter Write and install
@@ -5566,7 +5580,7 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-25  │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+23  │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    esc Back  q Skip setup                                                                                                                                           enter Write and install 
 "
@@ -5805,14 +5819,15 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
- │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮   │ 
- │ │                     │  Skip setup?             │                     │   │ 
- │ │  Applist  ~/applist.│                          │                     │   │ 
- │ │                     │   Skip setup    Cancel   │                     │   │ 
- │ ╰─────────────────────╰──────────────────────────╯─────────────────────╯   │ 
+ │ ❯   macOS Sequoi╭─ Skip setup ──────────────────  ✕  ─╮    ↓ Outdated      │ 
+ │ ╭─ Set up macup │  Skip setup?                        │──────────  ✕  ─╮   │ 
+ │ │               │                                     │                │   │ 
+ │ │  Applist  ~/ap│  Run macup setup to open it again.  │                │   │ 
+ │ │               │                                     │                │   │ 
+ │ ╰───────────────│   Skip setup    Cancel              │────────────────╯   │ 
+ │                 ╰─────────────────────────────────────╯                    │ 
  │                                                                            │ 
-  6 more rows the same as the one above
+  5 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS                                             y Skip setup  n Cancel
@@ -5820,7 +5835,8 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
-10  │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮   │ 
+ 9  │ ❯   macOS Sequoi╭─ Skip setup ────────────────── ⟨✕⟩ ─╮    ↓ Outdated      │ 
+10  │ ╭─ Set up macup │  Skip setup?                        │────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS                                              y Skip setup  n Cancel 
 "
@@ -5838,14 +5854,16 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  6 more rows the same as the one above
- │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                       │ 
- │                     │                     │  Skip setup?             │                     │                       │ 
- │                     │  Applist  ~/applist.│                          │                     │                       │ 
- │                     │                     │   Skip setup    Cancel   │                     │                       │ 
- │                     ╰─────────────────────╰──────────────────────────╯─────────────────────╯                       │ 
+  5 more rows the same as the one above
+ │                                     ╭─ Skip setup ──────────────────  ✕  ─╮                                        │ 
+ │                     ╭─ Set up macup │  Skip setup?                        │──────────  ✕  ─╮                       │ 
+ │                     │               │                                     │                │                       │ 
+ │                     │  Applist  ~/ap│  Run macup setup to open it again.  │                │                       │ 
+ │                     │               │                                     │                │                       │ 
+ │                     ╰───────────────│   Skip setup    Cancel              │────────────────╯                       │ 
+ │                                     ╰─────────────────────────────────────╯                                        │ 
  │                                                                                                                    │ 
-  14 more rows the same as the one above
+  13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS                                                                                     y Skip setup  n Cancel
@@ -5853,7 +5871,8 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-18  │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                       │ 
+17  │                                     ╭─ Skip setup ────────────────── ⟨✕⟩ ─╮                                        │ 
+18  │                     ╭─ Set up macup │  Skip setup?                        │────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS                                                                                      y Skip setup  n Cancel 
 "
@@ -5871,14 +5890,16 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  16 more rows the same as the one above
- │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                                                               │ 
- │                                                             │                     │  Skip setup?             │                     │                                                               │ 
- │                                                             │  Applist  ~/applist.│                          │                     │                                                               │ 
- │                                                             │                     │   Skip setup    Cancel   │                     │                                                               │ 
- │                                                             ╰─────────────────────╰──────────────────────────╯─────────────────────╯                                                               │ 
+  15 more rows the same as the one above
+ │                                                                             ╭─ Skip setup ──────────────────  ✕  ─╮                                                                                │ 
+ │                                                             ╭─ Set up macup │  Skip setup?                        │──────────  ✕  ─╮                                                               │ 
+ │                                                             │               │                                     │                │                                                               │ 
+ │                                                             │  Applist  ~/ap│  Run macup setup to open it again.  │                │                                                               │ 
+ │                                                             │               │                                     │                │                                                               │ 
+ │                                                             ╰───────────────│   Skip setup    Cancel              │────────────────╯                                                               │ 
+ │                                                                             ╰─────────────────────────────────────╯                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  24 more rows the same as the one above
+  23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS                                                                                                                                                                     y Skip setup  n Cancel
@@ -5886,9 +5907,95 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-28  │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                                                               │ 
+27  │                                                                             ╭─ Skip setup ────────────────── ⟨✕⟩ ─╮                                                                                │ 
+28  │                                                             ╭─ Set up macup │  Skip setup?                        │────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                                      y Skip setup  n Cancel 
+"
+`;
+
+exports[`the gallery draws wizard, skipped at 80x24 1`] = `
+"  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
+    ╭─────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮        ╭───────────╮╭──────╮    
+    │ ALL ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›     │ + BUNDLES ││ INFO │    
+ ╭──╯     ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 0  All installed 10     ! Checked 3 plugins, 0 outdated, 5… │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │                                                                            │ 
+  4 more rows the same as the one above
+ │       ╭───────────────────── NOTHING TRACKED ──────────────────────╮       │ 
+ │       │  Run macup setup to scan this Mac, or press alt+a to see   │       │ 
+ │       │  everything installed.                                     │       │ 
+ │       ╰────────────────────────────────────────────────────────────╯       │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+       Rescan       Update all 0          Untrack         Update        
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
+ 6  │ │   Tracked 0  All installed 10      ! Checked 3 plugins, 0 outdated, 5… │ │ 
+23         Rescan         Update all 0            Untrack           Update         
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the gallery draws wizard, skipped at 120x40 1`] = `
+"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭─────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭────────╮       ╭───────────╮╭──────╮    
+    │ ALL ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM │       │ + BUNDLES ││ INFO │    
+ ╭──╯     ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴────────┴───────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 0  All installed 10                 ! Checked 3 plugins, 0 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
+ │                 ╭──────────────────────────────── NOTHING TRACKED ────────────────────────────────╮                │ 
+ │                 │  Run macup setup to scan this Mac, or press alt+a to see everything installed.  │                │ 
+ │                 ╰─────────────────────────────────────────────────────────────────────────────────╯                │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 0                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 0  All installed 10                  ! Checked 3 plugins, 0 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+39            Rescan              Update all 0                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the gallery draws wizard, skipped at 200x60 1`] = `
+"  MACUP  9 PLUGINS  ALL                                                                                         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭─────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭────────╮                                                                                       ╭───────────╮╭──────╮    
+    │ ALL ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM │                                                                                       │ + BUNDLES ││ INFO │    
+ ╭──╯     ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴────────┴───────────────────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 0  All installed 10                                                                                                 ! Checked 3 plugins, 0 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
+ │                                                         ╭──────────────────────────────── NOTHING TRACKED ────────────────────────────────╮                                                        │ 
+ │                                                         │  Run macup setup to scan this Mac, or press alt+a to see everything installed.  │                                                        │ 
+ │                                                         ╰─────────────────────────────────────────────────────────────────────────────────╯                                                        │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 0                                                                                                                  Untrack               Update          
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 0  All installed 10                                                                                                  ! Checked 3 plugins, 0 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;
 

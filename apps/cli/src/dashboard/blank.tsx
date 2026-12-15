@@ -11,8 +11,10 @@
  * told apart by colour alone.
  *
  * No state names a key (#479): a key hint shows only in the hint line and the
- * help. The one exception is the ALL tab with every plugin disabled, which
- * names the key that opens Settings, the way to turn one on (ADR 0099).
+ * help. The ALL tab has two exceptions. With every plugin disabled, it names
+ * the key that opens Settings, the way to turn one on (ADR 0099). With nothing
+ * tracked at all, it names `macup setup`, the one way back to the wizard
+ * (ADR 0096), and the key that shows everything installed (#740).
  *
  * @module
  */
@@ -22,7 +24,7 @@ import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, type CheckProblem, isProblem } from './checks';
-import { WINDOW_KEYS, altCap } from './keymap';
+import { BUTTON_KEYS, WINDOW_KEYS, altCap } from './keymap';
 import {
   BLANK_CARD_MARGIN,
   BLANK_CARD_PADDING,
@@ -66,6 +68,8 @@ export interface TableBlankInput {
   readonly subtype?: string | undefined;
   /** Whether the applist disables every plugin this OS supports (ADR 0099). */
   readonly everyDisabled?: boolean;
+  /** Whether the applist tracks no package of an enabled plugin, as after a skipped setup (#740). */
+  readonly tracksNothing?: boolean;
 }
 
 /** Each problem's title and colour. An unavailable check's reason says how to install what is missing. */
@@ -108,7 +112,18 @@ export function tableBlank(input: TableBlankInput): BlankState {
   if (subtype !== undefined) return { title: `No ${subtype}` };
   // Xcode and System track nothing: an empty table there means nothing to update.
   if (!all && !input.tracks) return { title: 'No updates available' };
-  return { title: view === 'installed' ? 'Nothing installed' : 'Nothing tracked' };
+  if (view === 'installed') return { title: 'Nothing installed' };
+  // An empty applist, as a skipped setup leaves, says how to fill it.
+  if (all && input.tracksNothing === true) {
+    return {
+      title: 'Nothing tracked',
+      problem: {
+        role: 'muted',
+        reason: `Run macup setup to scan this Mac, or press ${altCap(BUTTON_KEYS.view)} to see everything installed.`,
+      },
+    };
+  }
+  return { title: 'Nothing tracked' };
 }
 
 /** The search overlay's state when the search found nothing. */

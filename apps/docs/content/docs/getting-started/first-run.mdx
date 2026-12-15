@@ -32,12 +32,22 @@ Press `enter` to go on to the next step and `esc` to go back one.
 3. Scan asks each ticked plugin what is installed, as `macup init` does.
    Each plugin's row shows how many packages it found, or why its scan
    failed. Press `space` to accept or reject a plugin's list as a whole.
-   You can untrack a single package later from the dashboard.
+   You can untrack a single package later from the dashboard. For Homebrew,
+   the scan records what `brew leaves` reports, so a formula that another
+   formula depends on is left out. While the Homebrew list is accepted, a
+   line under the list names `macup brew track <name>`, which tracks one.
 4. Bundles lists the [starter bundles](/docs/guides/bundles#starter-bundles).
    Press `space` to tick one. The line under the list says what the bundle at
    the cursor would install and what is already there.
 5. Review shows what will be written to the applist, by key, and which
-   bundles will install. Press `enter` to finish.
+   bundles will install. Under that, a Next block names three commands to
+   run after the wizard: `eval "$(macup init zsh)"` in `~/.zshrc` for the
+   [shell notice](/docs/guides/configuration#shell-integration),
+   `macup schedule install` for
+   [unattended runs](/docs/guides/unattended-runs), and
+   `macup install-completions` for
+   [shell completions](/docs/guides/shell-completions). Press `enter` to
+   finish.
 
 On finish, macup writes the accepted lists to the applist, then installs the
 ticked bundles in the run window, where each package gets its own line.
@@ -76,9 +86,14 @@ so it is cut, and `macup plugins` prints all of it:
 
 ## Skipping setup
 
-Press `q` at any step. macup asks before it skips. On yes, it writes an empty
-applist, so the wizard does not open again, and you get the empty dashboard.
-On no, the wizard stays open.
+Press `q` at any step. macup asks before it skips, and the question says
+that `macup setup` opens the wizard again. On yes, it writes an empty applist,
+so the wizard does not open again, and you get the empty dashboard. On no, the
+wizard stays open.
+
+With nothing tracked, the `ALL` tab shows a muted `NOTHING TRACKED` card. It
+names `macup setup`, which scans this Mac, and `alt+a`, which shows everything
+installed.
 
 ## Running it again
 

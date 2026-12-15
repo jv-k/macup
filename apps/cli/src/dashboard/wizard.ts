@@ -9,10 +9,12 @@
  * unavailable one greyed with its reason and the rest ticked, and `space`
  * toggles a row. Scan runs the init detection (ADR 0047) for the ticked
  * plugins only, and a plugin whose scan fails says why and stops no other.
- * The person accepts or rejects each plugin's found list whole. Bundles
+ * The person accepts or rejects each plugin's found list whole, and an
+ * accepted list that leaves dependencies out says how to track one. Bundles
  * lists the starter bundles (ADR 0095), and the detail line is the preview
  * of the one at the cursor (ADR 0057). Review says what will be written, by
- * key, and which bundles install, and `enter` finishes. `q` asks whether to
+ * key, and which bundles install, then the commands to run next, and
+ * `enter` finishes. `q` asks whether to
  * skip setup, which writes an empty applist so the wizard does not open
  * again.
  *
@@ -455,6 +457,8 @@ export interface WizardLineInput {
   readonly names: ReadonlyMap<string, string>;
   /** The preview of each starter bundle planned so far, by name. */
   readonly glances: ReadonlyMap<string, BundleGlance>;
+  /** The plugins whose scan leaves dependencies out, as `brew leaves` does (ADR 0051). */
+  readonly leaves: ReadonlySet<string>;
 }
 
 /** `runs` cut to `width` cells, run by run, so a line never wraps. */
@@ -557,6 +561,49 @@ export function scanLines(w: ScanPick, input: Pick<WizardLineInput, 'spinner'>):
   });
 }
 
+/**
+ * The note under the Scan step's rows for each accepted list that leaves
+ * dependencies out (#740): a formula installed on purpose that another needs
+ * is not tracked, and the note names the command that tracks it.
+ */
+function leavesNotes(w: Wizard, leaves: ReadonlySet<string>): ViewLine[] {
+  const notes = [...w.scans]
+    .filter(([id, scan]) => leaves.has(id) && !w.rejected.has(id) && foundAny(scan))
+    .map(
+      ([id]): ViewLine => [
+        {
+          text: `Dependencies are left out. Track one with macup ${id} track <name>.`,
+          role: 'muted',
+        },
+      ],
+    );
+  return notes.length === 0 ? [] : [[], ...notes];
+}
+
+/**
+ * The commands to run once the wizard is done (#740): the shell notice, the
+ * schedule and the completions, each beside what it gives. The command comes
+ * first, so a narrow window cuts the words after it.
+ */
+const NEXT: readonly (readonly [command: string, gives: string])[] = [
+  ['eval "$(macup init zsh)"', 'Shell notice, in ~/.zshrc'],
+  ['macup schedule install', 'Checks for updates on a schedule'],
+  ['macup install-completions', 'Tab completion for your shell'],
+];
+
+/** The Review step's Next block: its label on the first line, a command a line. */
+function nextLines(): ViewLine[] {
+  const label = 'Next';
+  const cells = Math.max(...NEXT.map(([command]) => visualWidth(command)));
+  return NEXT.map(
+    ([command, gives], i): ViewLine => [
+      { text: `${(i === 0 ? label : '').padEnd(label.length)}${spaces(LABEL_GAP)}`, role: 'muted' },
+      { text: `${command.padEnd(cells)}${spaces(LABEL_GAP)}`, role: 'text' },
+      { text: gives, role: 'muted' },
+    ],
+  );
+}
+
 /** The detail line under the bundles: what the one at the cursor would install (ADR 0057). */
 function glanceLine(glance: BundleGlance | undefined, spinner: string): LineRun[] {
   if (glance === undefined || glance.kind === 'planning')
@@ -631,6 +678,8 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
             { text: bundles.join(', '), role: 'text', bold: true },
           ] as ViewLine,
         ]),
+    [],
+    ...nextLines(),
   ];
 }
 
@@ -662,7 +711,7 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
                   { text: 'No plugin was ticked, so nothing was scanned.', role: 'muted' },
                 ] as ViewLine,
               ]
-            : scanLines(w, input)),
+            : [...scanLines(w, input), ...leavesNotes(w, input.leaves)]),
         ];
       case 'bundles':
         return bundleLines(w, input);

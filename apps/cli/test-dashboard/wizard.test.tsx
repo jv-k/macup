@@ -7,11 +7,14 @@ import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
 import {
   FIRST_RUN,
+  type RenderOptions,
   SETUP,
+  SKIPPED,
   type View,
   gesture,
   pressKey,
   renderDashboard,
+  skipSetup,
   wizardSteps,
 } from './harness';
 
@@ -108,6 +111,58 @@ describe('the first-run wizard (#673)', () => {
       expect(view.captureCharFrame()).toContain(shows);
       expect(view.captureCharFrame()).not.toContain('Skip setup?');
       expect(await view.applist().catch(() => undefined)).toBe(written);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // #740. Catches a line that is missing from its place, or one cut before
+  // its command at 80x24, the smallest size the gallery draws.
+  it.each<[string, RenderOptions, (view: View) => Promise<void>, readonly string[]]>([
+    [
+      'the Scan step',
+      FIRST_RUN,
+      (view) => wizardSteps(view, 2),
+      ['Dependencies are left out. Track one with macup brew track <name>.'],
+    ],
+    [
+      'the skip question',
+      FIRST_RUN,
+      async (view) => {
+        await wizardSteps(view, 0);
+        await pressKey(view, 'q');
+      },
+      ['Run macup setup to open it again.'],
+    ],
+    [
+      'the empty ALL tab after a skip',
+      SKIPPED,
+      skipSetup,
+      ['NOTHING TRACKED', 'Run macup setup', 'alt+a'],
+    ],
+    [
+      'the Review step',
+      FIRST_RUN,
+      (view) => wizardSteps(view, 4),
+      ['Next', 'eval "$(macup init zsh)"', 'macup schedule install', 'macup install-completions'],
+    ],
+  ])('names the way on in %s, each command whole at 80x24', async (_, options, steps, lines) => {
+    const view = await renderDashboard(80, 24, options);
+    try {
+      await steps(view);
+      for (const line of lines) expect(rowOf(view, line)).toContain(line);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a dependency note that stays after the person rejects Homebrew's list.
+  it('drops the dependency note when Homebrew’s list is rejected', async () => {
+    const view = await renderDashboard(80, 24, FIRST_RUN);
+    try {
+      await wizardSteps(view, 2);
+      await pressKey(view, ' ');
+      expect(view.captureCharFrame()).not.toContain('Dependencies are left out');
     } finally {
       await view.dispose();
     }

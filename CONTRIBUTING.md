@@ -3,9 +3,12 @@
 macup is a plugin-based CLI that installs bundles of packages for your workflows, and keeps every
 package on your Mac up to date from one place (Homebrew, npm, pnpm, pip, Go, Cargo,
 App Store, Xcode, system updates). It is TypeScript, ESM, pnpm, Node >= 20, and darwin-only.
-Read [CLAUDE.md](CLAUDE.md) first: it is the map to where every fact lives. Read
-[docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) for the code rules.
-This file covers how a change moves from intent to a merged commit.
+Read [CLAUDE.md](CLAUDE.md) first. It is written for coding agents, but it is also the
+shortest map of where each fact lives. Read
+[docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) for the code rules, and
+[docs/README.md](docs/README.md) for the index of the contributor docs. The user docs are at
+[macup-docs.vercel.app](https://macup-docs.vercel.app), with their source in
+`apps/docs/content/docs/`. This file covers how a change moves from intent to a merged commit.
 
 ## Spec-to-code workflow
 
@@ -34,30 +37,48 @@ Pin the interface before building either side against it. macup's contract is tw
   `PluginManifest`, `PluginCapabilities`, `ExecRunner`, and the package and status types
   every plugin returns.
 - [apps/cli/src/config/schema.ts](apps/cli/src/config/schema.ts): the Zod schemas (`ApplistSchema`,
-  `ApplistKeySchema`, `BrewListSchema`) that define the shape of `applist.yaml`.
+  `ApplistKeySchema`) that define the shape of `applist.yaml`.
 
 A new plugin obeys the `Plugin` interface and the manifest schema. A change to the
 config shape changes the Zod schema first, then the code that reads it. Adding a package
 manager is a one-file plus one-line change: a new `apps/cli/plugins/<id>.ts` and its registration
 in [apps/cli/src/plugins/registry.ts](apps/cli/src/plugins/registry.ts). See
-[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract. A plugin
-that tracks packages also adds its key to `ApplistKeySchema` and `ApplistSchema` in
-`schema.ts`, and its description in `apps/cli/src/meta.ts`.
+[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract,
+including the applist key and the description that a plugin which tracks packages adds.
 
-## Dev commands
+## Development
 
-Install with `pnpm install`. Run these before opening a PR:
+Besides Node and pnpm, development needs Bun 1.3.14 or later.
+`pnpm --filter macup dev` runs the CLI under Bun, and `pnpm test` runs the dashboard suite
+with `bun test`. `pnpm test` also needs `fish` and `shellcheck` (`brew install fish shellcheck`).
+
+```bash
+git clone https://github.com/jv-k/macup.git
+cd macup
+pnpm install
+touch /tmp/scratch.yaml                                            # a scratch applist
+pnpm --filter macup dev -- brew list --applist /tmp/scratch.yaml   # run the CLI from source under Bun
+pnpm --filter macup build:binary darwin-arm64                      # bun build --compile to one binary
+```
+
+Give a run from source a scratch applist with `--applist`. Without it, the CLI reads and
+writes your own `~/.config/macup/applist.yaml`, so a `track` or a `pin` changes your real list.
+A named applist must exist already, so the `touch` line creates it first.
+
+Run these before opening a PR:
 
 | Command | What it checks |
 |---|---|
 | `pnpm lint` | biome lint and format check across the repo |
 | `pnpm typecheck` | `tsc --noEmit`, strict mode |
-| `pnpm test` | vitest: unit, integration, regression, conformance |
+| `pnpm test` | vitest, then `bun test`: unit, integration, regression, conformance, dashboard |
 | `pnpm build` | `tsup` workspace bundle to `dist/cli.mjs`, which the regression suite and the docs site read |
 | `pnpm shellcheck` | shellcheck on tracked `*.sh` files (dev and QA scripts) |
+| `pnpm adr:check` | ADR numbering, structure and index sync |
+| `pnpm deslop:lint <files>` | the writing-style gate on the prose you changed |
 
-`pnpm lint:fix` and `pnpm format` apply fixes. `pnpm --filter macup dev -- <args>` runs the
-CLI from source under Bun, so bare `pnpm --filter macup dev` opens the dashboard. The definition of done for a behavior change is a green test, not an opinion: see
+`pnpm lint:fix` and `pnpm format` apply fixes. Bare `pnpm --filter macup dev` opens the
+dashboard. The definition of done for a behavior change is a green test, not an opinion: see
 the contributor checklist in [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
 
 Open issues and PRs through the templates in `.github/ISSUE_TEMPLATE/` and

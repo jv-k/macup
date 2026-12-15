@@ -9,7 +9,7 @@ description: Short answers to common questions about macup's scope, config, and 
 
 <Accordion title="Does macup run on Linux or Windows?">
 
-No. macup is macOS only by design. Every built-in plugin declares `supportedOS: ['darwin']`, and the binaries it calls (`brew`, `mas`, `xcode-select`, `softwareupdate`) are macOS-specific.
+No. macup is macOS only by design. Every built-in plugin declares `supportedOS: ['darwin']`, and the App Store, Xcode and system plugins call commands that exist only on macOS: `mas`, `xcode-select` and `softwareupdate`.
 
 </Accordion>
 

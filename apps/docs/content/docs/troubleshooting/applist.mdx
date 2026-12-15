@@ -37,9 +37,11 @@ after `INVALID`.
 
 Fix the file at the place the message names. macup writes a backup before each
 change it makes to the applist. When a backup exists, the message ends with a
-line that tells you to run `macup restore`. Restore one:
+line that tells you to run `macup restore`. `macup undo` puts back the newest
+backup, and `macup restore` lets you pick one:
 
 ```bash
+macup undo
 macup restore
 ```
 
@@ -110,9 +112,8 @@ Pin not enforceable (upgrading anyway): name@version
 ```
 
 macup compares versions with semver. Many Homebrew and App Store versions are
-not semver, so macup cannot order them, and the pin does not hold. npm and
-pnpm report standard semver, so pins there hold. To keep a package with a
-non-semver version where it is, skip it:
+not semver, so macup cannot order them, and the pin does not hold. To keep a
+package with a non-semver version where it is, skip it:
 
 ```bash
 macup brew skip some-formula

@@ -1,12 +1,11 @@
 ---
 title: Plugins and package managers
-description: Fixes for a plugin whose command is missing or turned off, a password prompt, App Store apps, and apps an update left alone.
+description: Fixes for a plugin that is unavailable or disabled, a password prompt, App Store apps, and apps an update left alone.
 ---
 
 # Plugins and package managers
 
-Each entry starts with what macup prints. The plugin ids are the ones
-`macup plugins` lists: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`,
+The plugin ids on this page are the ones `macup plugins` lists: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`,
 `appstore`, `xcode` and `system`.
 
 ## Plugin unavailable: a command was not found on PATH
@@ -55,7 +54,8 @@ See [Availability filtering](/docs/concepts/how-it-works#availability-filtering)
 ## Tracked packages are reported unavailable
 
 `macup all install` or `macup all update` lists packages as `unavailable`, and
-installs or updates nothing for them:
+installs or updates nothing for them. This output is from
+`macup all install --dry-run`:
 
 ```text
   ? brew      jq          unavailable
@@ -134,7 +134,9 @@ and [Skips exclude a package entirely](/docs/concepts/selective-updates#skips-ex
 An App Store install fails, and `mas` prints the reason under the package.
 There are two common causes.
 
-**You are not signed in.** `mas` installs only while you are signed in to the
+### You are not signed in
+
+`mas` installs only while you are signed in to the
 App Store app, and only apps that your Apple Account already has. Neither
 `mas` nor macup can sign in for you. Open the App Store app, sign in, then run
 the install again:
@@ -143,7 +145,9 @@ the install again:
 macup appstore install
 ```
 
-**The entry has no App Store ID.** `mas install` takes only an ID. An entry
+### The entry has no App Store ID
+
+`mas install` takes only an ID. An entry
 that holds only a name installs on the Mac that has the app, and fails on a
 new Mac. The failure then ends with the command that adds the ID:
 
@@ -198,7 +202,7 @@ macup brew update --no-defer
 On a terminal, `--no-defer` asks whether to quit the open apps. See
 [Open apps wait for the next run](/docs/guides/safe-updates#open-apps-wait-for-the-next-run).
 
-## doctor says a probe timed out
+## `macup doctor` says a probe timed out
 
 `macup doctor` marks a plugin with a warning and this line under it:
 
@@ -207,8 +211,8 @@ On a terminal, `--no-defer` asks whether to quit the open apps. See
 ```
 
 doctor gives each plugin 15 seconds to list its packages. Homebrew and
-`softwareupdate` can take longer than that. The plugin is not broken. A timeout is a warning, so doctor
-still exits `0` when nothing else fails. To see the plugin answer, run its
+`softwareupdate` can take longer than that. The plugin is not broken. A
+timeout is a warning, so doctor still exits `0` when nothing else fails. To see the plugin answer, run its
 list, which has no time limit:
 
 ```bash
@@ -218,7 +222,7 @@ macup system list
 ## See also
 
 <Cards>
-  <Card title="How macup works" href="/docs/concepts/how-it-works">Plugins, availability and the all commands.</Card>
+  <Card title="How macup works" href="/docs/concepts/how-it-works">Plugins, availability and the <code>all</code> commands.</Card>
   <Card title="Package states" href="/docs/concepts/package-states">Unavailable, disabled, deferred and the other words a report uses.</Card>
   <Card title="Safe updates" href="/docs/guides/safe-updates">Dry runs, open apps and what an update can undo.</Card>
   <Card title="Plugins reference" href="/docs/reference/plugins">Each plugin's commands and the command it needs.</Card>

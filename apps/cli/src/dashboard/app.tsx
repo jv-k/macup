@@ -2233,7 +2233,7 @@ export function Dashboard({
         marks={tabs.map((t) =>
           t.id === BUNDLES_TAB
             ? loadMark(bundleState.step === 'loading')
-            : tabMark(t.id, plugins, tracked, checks),
+            : tabMark(t.id, plugins, tracked, checks, notInAll),
         )}
         selected={selected}
         width={inner - sideRoom}

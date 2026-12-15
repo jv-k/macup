@@ -315,17 +315,17 @@ export type TabMark =
  * A backend tab reads its own check, and the ALL tab every backend's. The tab
  * shows checking while one runs, then how many rows of its Tracked section
  * have an update, then a check when every one is current. That section holds
- * every row of a backend with no applist keys, as Xcode, so the ALL tab
- * counts what Update all counts (#447), and also the rows of a plugin that
- * `skip.all` names, which Update all on ALL leaves out (#748). A tab whose
- * check failed, or whose section is empty, shows no marker, and nor do the
- * tabs with no check.
+ * every row of a backend with no applist keys, as Xcode. The count is the
+ * one Update all shows (#447), so on the ALL tab it leaves out a plugin set
+ * to Not in all, as Update all does (#748). A tab whose check failed, or
+ * whose section is empty, shows no marker, and nor do the tabs with no check.
  */
 export function tabMark(
   tab: string,
   plugins: readonly Plugin[],
   tracked: readonly TrackedPackage[],
   checks: ReadonlyMap<string, BackendCheck>,
+  notInAll: ReadonlySet<string> = new Set(),
 ): TabMark | undefined {
   const own =
     tab === ALL_TAB
@@ -335,7 +335,7 @@ export function tabMark(
   if (own.some((c) => c.state === 'checking')) return { kind: 'checking' };
   const rows = tableRows(plugins, tracked, checks, tab);
   if (rows.length === 0) return undefined;
-  const count = rows.filter((r) => r.state === 'outdated').length;
+  const count = updateAllRows(rows, tab, notInAll).length;
   if (count > 0) return { kind: 'outdated', count };
   return rows.every((r) => r.state === 'current') ? { kind: 'current' } : undefined;
 }

@@ -1,7 +1,8 @@
-// Elevation in the dashboard (ADR 0040, #265): the renderer steps off the
-// screen, sudo asks for the password on the normal screen, and the renderer
-// comes back. OpenTUI's test renderer cannot suspend, so a fake screen stands
-// in for it and records the order.
+// Elevation in the dashboard (ADR 0040, #265, ADR 0107): a dialog asks for
+// the password and the screen stays, or the renderer steps off the screen,
+// sudo asks on the normal screen, and the renderer comes back. OpenTUI's test
+// renderer cannot suspend, so a fake screen stands in for it and records the
+// order.
 
 import { describe, expect, it } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
@@ -10,11 +11,14 @@ import { authorizeOnNormalScreen } from '../../../src/dashboard/elevate';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ExecRunner } from '../../../src/plugins/types';
 
+const DIALOG_ARGS = ['-A', '-v', '-p', 'To update the system, please enter your password.'];
+
 /**
  * A screen and a runner that write every step they take to one list. `cached`
  * says whether sudo already holds credentials, so `sudo -n -v` succeeds.
+ * `dialog` is what the askpass helper hands sudo: a password, or a cancel.
  */
-function recorder(cached: boolean) {
+function recorder(cached: boolean, dialog: 'password' | 'cancel' = 'password') {
   const steps: string[] = [];
   const fixtures = new FixtureExecRunner({
     fixtures: [
@@ -26,11 +30,20 @@ function recorder(cached: boolean) {
           : { stdout: '', stderr: 'sudo: a password is required\n', exitCode: 1 },
       },
       { cmd: 'sudo', args: ['-v'], result: { stdout: '', stderr: '', exitCode: 0 } },
+      {
+        cmd: 'sudo',
+        args: DIALOG_ARGS,
+        result:
+          dialog === 'password'
+            ? { stdout: '', stderr: '', exitCode: 0 }
+            : { stdout: '', stderr: 'sudo: no password was provided\n', exitCode: 1 },
+      },
     ],
   });
   const exec: ExecRunner = {
-    run: (cmd, args) => {
-      steps.push(`${cmd} ${args.join(' ')}`);
+    run: (cmd, args, opts) => {
+      const env = opts?.env ? ` [${Object.entries(opts.env).map(([k, v]) => `${k}=${v}`)}]` : '';
+      steps.push(`${cmd} ${args.join(' ')}${env}`);
       return fixtures.run(cmd, args);
     },
     onPath: () => true,
@@ -40,7 +53,12 @@ function recorder(cached: boolean) {
     resume: async () => void steps.push('resume'),
   };
   const print = (text: string) => void steps.push(`print ${text}`);
-  return { steps, deps: { exec, print, signal: new AbortController().signal }, screen };
+  const askpass = async () => {
+    steps.push('write helper');
+    return { path: '/tmp/x/askpass', dispose: async () => void steps.push('remove helper') };
+  };
+  const deps = { exec, print, signal: new AbortController().signal };
+  return { steps, deps, dialogDeps: { ...deps, askpass }, screen };
 }
 
 describe('authorizeOnNormalScreen', () => {
@@ -85,5 +103,39 @@ describe('authorizeOnNormalScreen', () => {
       elevation,
     );
     expect(rec.steps).toEqual(steps);
+  });
+
+  describe('with a dialog prompt', () => {
+    it('asks in a dialog through sudo -A and leaves the screen alone', async () => {
+      const { steps, dialogDeps, screen } = recorder(false);
+
+      const elevation = await authorizeOnNormalScreen(screen, [systemPlugin], 'update', dialogDeps);
+
+      expect(elevation).toEqual({ granted: true });
+      expect(steps).toEqual([
+        'sudo -n -v',
+        'write helper',
+        `sudo ${DIALOG_ARGS.join(' ')} [SUDO_ASKPASS=/tmp/x/askpass]`,
+        'remove helper',
+      ]);
+    });
+
+    it('reports a cancelled dialog as sudo refused it, and removes the helper', async () => {
+      const { steps, dialogDeps, screen } = recorder(false, 'cancel');
+
+      const elevation = await authorizeOnNormalScreen(screen, [systemPlugin], 'update', dialogDeps);
+
+      expect(elevation).toEqual({ granted: false, reason: 'sudo: no password was provided' });
+      expect(steps).not.toContain('suspend');
+      expect(steps.at(-1)).toBe('remove helper');
+    });
+
+    it('writes no helper when sudo already holds credentials', async () => {
+      const { steps, dialogDeps, screen } = recorder(true);
+
+      await authorizeOnNormalScreen(screen, [systemPlugin], 'update', dialogDeps);
+
+      expect(steps).toEqual(['sudo -n -v']);
+    });
   });
 });

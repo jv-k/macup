@@ -200,10 +200,11 @@ export MACUP_APPLIST="$HOME/dotfiles/macup/applist.yaml"
 ```
 
 `$MACUP_APPLIST` must name a file that exists. When the file is not there,
-each macup command stops with an error that names the path. Clone your
-dotfiles before you set it.
+a command that reads the applist stops with an error that names the path.
+Clone your dotfiles before you set it.
 
-`macup config` shows the applist macup reads, and whether it is valid.
+`macup config` shows the applist macup reads, whether it exists, and whether
+it is valid.
 
 With a team bundle, there is nothing to put in place. Step 4 installs the
 bundle and writes your applist. To also track what the Mac came with, run

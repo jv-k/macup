@@ -32,7 +32,7 @@
 
 import type { CommandDef } from 'citty';
 import { defineCommand } from 'citty';
-import { buildCompositeCommand } from '../commands/composite';
+import { buildCompositeCommand, unavailableHere } from '../commands/composite';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { nounCommands } from '../commands/nouns';
 import { ErrPluginDisabled, ErrUsage, MacupError } from '../errors';
@@ -235,7 +235,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       pluginContext: deps.pluginContext,
       recordRun: deps.recordRun,
     },
-    deps.disabled,
+    { disabled: deps.disabled ?? [], unavailable: unavailableHere(deps) },
   );
 
   // Only the tree citty dispatches gets the boundary. The dashboard runs the

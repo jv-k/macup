@@ -43,15 +43,12 @@ A new plugin obeys the `Plugin` interface and the manifest schema. A change to t
 config shape changes the Zod schema first, then the code that reads it. Adding a package
 manager is a one-file plus one-line change: a new `apps/cli/plugins/<id>.ts` and its registration
 in [apps/cli/src/plugins/registry.ts](apps/cli/src/plugins/registry.ts). See
-[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract. A plugin
-that tracks packages also adds its key to `ApplistKeySchema` in `schema.ts`, and its
-description in `apps/cli/src/meta.ts`. `ApplistSchema` builds its package blocks from
-`ApplistKeySchema`, so it needs no edit of its own. Help, completions and the `all` plugin
-pick up a new plugin with no other edit.
+[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract,
+including the applist key and the description that a plugin which tracks packages adds.
 
 ## Development
 
-Development needs Node 20 or later, pnpm 10, and Bun 1.3.14 or later.
+Besides Node and pnpm, development needs Bun 1.3.14 or later.
 `pnpm --filter macup dev` runs the CLI under Bun, and `pnpm test` runs the dashboard suite
 with `bun test`. `pnpm test` also needs `fish` and `shellcheck` (`brew install fish shellcheck`).
 
@@ -66,7 +63,7 @@ pnpm --filter macup build:binary darwin-arm64                      # bun build -
 
 Give a run from source a scratch applist with `--applist`. Without it, the CLI reads and
 writes your own `~/.config/macup/applist.yaml`, so a `track` or a `pin` changes your real list.
-A named applist must exist already, so the block creates it first.
+A named applist must exist already, so the `touch` line creates it first.
 
 Run these before opening a PR:
 

@@ -23,7 +23,7 @@ After the first-run wizard, `macup` with no arguments opens the dashboard: every
 
 ## What macup changes on your Mac
 
-macup changes nothing on your Mac until you run a command that installs or updates packages, or start one in the dashboard or the first-run wizard. `macup all update` updates every outdated package, tracked or not, and installs macOS updates. It shows the plan and asks before it starts. The App Store, Xcode and macOS plugins run their commands as root, so macup asks for your password once before they start. Backups restore the applist, not package versions, and `macup undo --run` puts back the packages of the last update run for npm, pnpm and pip only. The [Safety model](https://macup-docs.vercel.app/docs/concepts/safety-model) says what each guard protects.
+macup changes packages only when you run an `install`, `update` or `bundle uninstall` command, or `undo --run`, or start one of them in the dashboard or the first-run wizard. Other commands that write, such as `track`, `init`, `schedule install` and `install-completions`, change only the applist or add the launchd job or the completion file they name. `macup all update` updates every outdated package, tracked or not, and installs macOS updates. It shows the plan and asks before it starts. The `appstore`, `xcode` and `system` plugins install and update as root, so macup asks for your password once before they start. Backups restore the applist, not package versions. `macup undo --run` puts back the packages of the last update run, for npm, pnpm and pip only. The [Safety model](https://macup-docs.vercel.app/docs/concepts/safety-model) says what each guard protects.
 
 ## Install
 
@@ -39,14 +39,14 @@ On a Mac that has Node, you can install it with npm. npm installs the same binar
 npm i -g macup
 ```
 
-[Installation](https://macup-docs.vercel.app/docs/getting-started/installation) gives the other ways: pnpm, bun, npx and the release binary. Each plugin needs its own command on your PATH, such as `brew` or `mas`. With npm or the release binary, `macup install-completions` adds tab completion, and [Shell completions](https://macup-docs.vercel.app/docs/guides/shell-completions) gives the `$fpath` step for zsh. `macup self-update` updates macup through the package manager that installed it.
+[Installation](https://macup-docs.vercel.app/docs/getting-started/installation) gives the other ways: pnpm, bun, npx and the release binary. Each plugin needs its own command on your PATH, such as `brew` or `mas`. With any install other than Homebrew, `macup install-completions` adds tab completion, and [Shell completions](https://macup-docs.vercel.app/docs/guides/shell-completions) gives the `$fpath` step for zsh. `macup self-update` updates macup through the package manager that installed it.
 
 To set up a whole Mac, from a Mac in use, a clean Mac or your dotfiles, follow [Set up macup](https://macup-docs.vercel.app/docs/getting-started/set-up).
 
 ## Quick start
 
 ```bash
-macup                         # the first time, a setup wizard tracks what is installed; after that, the dashboard
+macup                         # the setup wizard on the first run, which tracks what is installed, then the dashboard
 macup init --dry-run          # the same scan on the command line, as a preview that writes nothing
 macup outdated                # what is outdated, across every plugin
 macup brew update --dry-run   # the commands that update your tracked formulas (add --cask for casks)
@@ -62,7 +62,7 @@ macup brew track ripgrep      # track a package in the applist, without installi
 
 ## Plugins
 
-macup has nine plugins: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`, `xcode` and `system`. The `all` plugin runs `list`, `install` and `update` across every one of them. `macup plugins` shows which plugins can run on your Mac, and says how to install a missing command. The [Plugins reference](https://macup-docs.vercel.app/docs/reference/plugins) gives each plugin's commands and flags.
+macup has nine plugins: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`, `xcode` and `system`. `macup all` runs `list`, `install` and `update` across them at once. It leaves out a plugin you turn off, or set to Not in all in the dashboard's Settings. `macup plugins` shows which plugins can run on your Mac, and says how to install a missing command. The [Plugins reference](https://macup-docs.vercel.app/docs/reference/plugins) gives each plugin's commands and flags.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/jv-k/macup/main/img/screenshot.png" alt="macup --help" width="640">

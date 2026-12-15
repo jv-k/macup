@@ -2057,7 +2057,7 @@ export function Dashboard({
             },
       )
     ) : shownWindow === 'help' ? (
-      pager('Help', { text: `macup ${ABOUT.version}` })
+      pager('Help', { text: `macup ${ABOUT.versionLabel}` })
     ) : shownWindow === 'run' && runVerb !== undefined ? (
       pager(
         // `Backing out` while the verb runs, then `Back out finished` (layout H).

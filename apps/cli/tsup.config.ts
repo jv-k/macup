@@ -3,6 +3,7 @@
 // dist/cli.mjs and the docs site imports `macup/meta` (dist/meta.mjs) through
 // the pnpm workspace.
 import { defineConfig } from 'tsup';
+import { buildCommit, commitDefine } from './scripts/build-commit';
 
 export default defineConfig({
   entry: ['src/cli.ts', 'src/meta.ts'],
@@ -13,6 +14,8 @@ export default defineConfig({
   outExtension: () => ({ js: '.mjs' }),
   dts: { entry: 'src/meta.ts' },
   clean: true,
+  // The build tag beside the version (src/version.ts).
+  define: { __MACUP_COMMIT__: commitDefine(buildCommit()) },
   sourcemap: true,
   shims: false,
   // The dashboard is a dynamic import() (ADR 0064). Without splitting, esbuild

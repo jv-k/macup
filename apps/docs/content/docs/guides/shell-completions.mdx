@@ -14,6 +14,13 @@ macup install-completions
 For zsh this also clears cached `.zcompdump` files so the new completions load
 on the next shell start.
 
+`install-completions` prints the path it wrote. For zsh that is
+`~/.local/share/zsh/site-functions/_macup`, or the same path under
+`$XDG_DATA_HOME` when you set it. That folder must be
+on your `$fpath` before `compinit` runs, for example
+`fpath=(~/.local/share/zsh/site-functions $fpath)` in `~/.zshrc`. For bash,
+install the `bash-completion` package first.
+
 ## Manual install
 
 `macup completions` prints to stdout, for dotfiles or scripted setups:
@@ -49,11 +56,13 @@ directory on demand. Open a new shell to pick it up.
 macup completions fish > ~/.config/fish/completions/macup.fish
 ```
 
-fish loads completions from that directory automatically; no restart needed.
+fish loads completions from that directory automatically. No restart is
+needed.
 
 </Tab>
 
 </Tabs>
 
-The generated files derive from the plugin manifests, so adding a plugin
-extends all three shells automatically.
+macup builds the completions from its plugins and commands, so they match the
+version that wrote them. After you update macup, write them again to pick up
+new commands.

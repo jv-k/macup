@@ -1,0 +1,122 @@
+---
+title: Package states
+description: The words macup uses for where a package stands, from tracked and installed to pinned, deferred and disabled.
+---
+
+# Package states
+
+macup describes each package with a small set of words. Some words say what you
+asked for in the applist. Others say what macup found on the Mac, or what one
+run did. The guides use each word with the meaning on this page.
+
+## The applist and the Mac
+
+**Tracked**: a package is tracked when your applist names it, or when a bundle
+you adopted lists it. A plugin's `list`, `install` and `update` act on tracked
+packages, unless you name other packages or pass `--all`. Tracking records what
+you want and changes nothing on the Mac.
+
+**Installed**: a package is installed when its plugin reports it on the Mac.
+Tracked and installed are separate facts. A package can be tracked and not
+installed, or installed and not tracked.
+
+**Adopted**: a bundle is adopted when your applist lists it under `bundles:`.
+`macup bundle install` adopts the bundle unless you pass `--no-track`, and the
+bundle's packages then count as tracked. See [Bundles](/docs/guides/bundles).
+
+**Drift**: drift is the difference between the applist and the Mac. It has two
+sides: packages that are installed and not tracked, and packages that are
+tracked and not installed. `macup diff` reports both sides and changes nothing.
+Drift is not always a fault. A tracked package that is not installed can be one
+you want on another Mac.
+
+## Versions
+
+**Outdated**: a package is outdated when its plugin reports a newer version
+than the one installed. This is a fact about versions. Whether `update`
+upgrades the package is a separate question, which pins and skips answer.
+`macup outdated` lists a package that `update` holds back apart from the
+outdated ones, and `macup check` does not count it. See
+[Checking what is outdated](/docs/guides/checking-outdated).
+
+**Uncheckable**: macup could not tell whether the package is current, because
+its plugin reported no version to compare. macup reports the package as
+uncheckable, never as up to date, and `update` never upgrades it.
+`macup check` exits `1` while a package is uncheckable.
+
+**Pinned**: a pin is the highest version a package may move to. `update` can
+bring the package up to the pin, and never past it. A pin is a ceiling, not an
+exact version. See [Selective updates](/docs/concepts/selective-updates#pins-cap-a-maximum-version).
+
+**Skipped**: `update` never upgrades a skipped package, whatever its version
+and whatever its pin. A skip names one package. To keep a whole plugin out of
+the `all` commands, list its id under `skip.all` instead. See
+[Selective updates](/docs/concepts/selective-updates#skips-exclude-a-package-entirely).
+
+## One run
+
+**Deferred**: an update holds back a Homebrew cask or an App Store app while
+that app is open. The report lists the package as `deferred`, with the reason
+`app is open`. The package stays outdated, so the next run picks it up. A
+deferred package is not a failure. See
+[Safe updates](/docs/guides/safe-updates#open-apps-wait-for-the-next-run).
+
+## Plugins
+
+**Unavailable**: a plugin is unavailable when a command it needs is not on your
+PATH, for example `mas` for the App Store. It is a fact about the Mac, not a
+choice. `macup plugins` says how to install the missing command. A run reports
+the plugin's tracked packages as `unavailable` and carries on with the other
+plugins.
+
+**Disabled**: a plugin is disabled when you turn it off with
+`macup plugins disable <id>` or in the dashboard's Settings window. It is your
+choice, and the applist records it under `plugins.disabled`. A disabled plugin
+is off everywhere. The dashboard shows no tab for it, the `all` commands and
+bundles leave its packages alone, and `macup <id> …` stops with an error. Its
+tracked packages stay in the applist, and a run reports them as `disabled`
+without failing. `macup plugins enable <id>` turns the plugin back on.
+
+### Disabled, unavailable or skip.all
+
+Three things keep a plugin out of a run. They differ in who decides and in
+where the plugin still runs.
+
+| State | Who decides | `macup <id> …` | `all` commands, `outdated` and `check` |
+| --- | --- | --- | --- |
+| Disabled | You, in `plugins.disabled` | Stops with an error | Left out, and its tracked packages are reported `disabled` |
+| Unavailable | The Mac: a command is missing | Not a command | Left out, and its tracked packages are reported `unavailable` |
+| `skip.all` | You, in `skip.all` | Runs as usual | Left out, and reported `excluded (skip.all)` |
+
+## Bundles
+
+These words describe how a bundle install and a back-out decide what to
+remove. [Back out a bundle](/docs/recipes/back-out-a-bundle) shows them in a
+run.
+
+**Claim**: a claim is what holds a package in your tracked set: the applist
+itself, or a bundle you adopted. A package can have more than one claim. A
+back-out keeps a package that another claim still holds.
+
+**Provenance**: provenance is macup's record of what it installed for a
+bundle. macup keeps it on each Mac, apart from the applist. A package you had
+before the bundle, or one that failed to install, has no provenance. A back-out
+removes only what provenance records.
+
+**Surplus**: a surplus package is one that macup installed for a bundle, that
+the bundle no longer lists, and that no other claim holds. It stays installed
+until `macup bundle update --prune` or a back-out removes it.
+
+**Residue**: residue is a package that a back-out should have removed but
+could not. The reason can be an unavailable or disabled plugin, a password you
+declined, or a refusal from the package manager. macup records each one with
+its reason, and `macup doctor` reports it. Residue clears itself when the
+package is gone, or when something claims it again.
+
+## See also
+
+- [How macup works](/docs/concepts/how-it-works) explains plugins, tracked
+  packages and the `all` commands.
+- [Selective updates](/docs/concepts/selective-updates) gives the rules for
+  pins and skips.
+- [Bundles](/docs/guides/bundles) covers how to write and adopt a bundle.

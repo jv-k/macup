@@ -24,7 +24,8 @@ The preview lists the packages that would be removed and the ones macup keeps,
 each with its reason:
 
 - `tracked in the applist`: your applist lists the package itself.
-- `claimed by <bundle>`: another bundle you adopted lists it.
+- `claimed by <bundle>`: another bundle you adopted lists it. See
+  [claim](/docs/concepts/package-states#bundles).
 - `not installed by macup`: it was on the Mac before the bundle came.
 
 Packages the bundle no longer lists, but that macup installed for it, are in
@@ -73,7 +74,8 @@ Without `--zap`, a reinstall finds the old settings where they were.
 macup removes what it can and reports the rest. Homebrew refuses to remove a
 formula that another installed formula needs, and macup respects that. A
 package whose package manager is missing stays too. macup records each one as
-residue, `macup doctor` reports it, and the run exits non-zero.
+[residue](/docs/concepts/package-states#bundles), `macup doctor` reports it,
+and the run exits non-zero.
 
 The bundle leaves `bundles:` either way, because the applist says what you
 want, and you asked for the bundle to go. The bundle file itself stays in the

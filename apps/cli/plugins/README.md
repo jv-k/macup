@@ -127,7 +127,15 @@ schemes (e.g. brew's calendar-style pseudo-versions, or mas's
 App-Store-reported versions), the plugin should set `compareVersions`
 on its manifest. `src/plugins/selection.ts` routes an incomparable pair to
 `pinUnenforceable`: the upgrade proceeds and the host reports the pin
-as unenforceable (ADR 0034).
+as unenforceable (ADR 0034). No built-in plugin sets `compareVersions`
+today, so every built-in uses the semver default.
+
+The classification is one pure function, `resolveSelection`, in
+`src/plugins/selection.ts`. It sorts each status into one of five buckets:
+`skipped`, `uncheckable`, `pinnedBlocked`, `pinUnenforceable` and
+`upgradable`. It runs before the tracked and explicit-name filters in
+`update`. `update`, `outdated` and `check` all reach it through
+`selectionOf` in `src/plugins/operations.ts`, so the three cannot disagree.
 
 `track` / `untrack` / `pin` / `unpin` / `skip` / `unskip` are
 config-file operations. Plugins do not implement them; they are

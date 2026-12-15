@@ -1,13 +1,12 @@
 {
   "title": "Guides",
   "pages": [
-    "checking-outdated",
     "configuration",
-    "bundles",
+    "checking-outdated",
     "safe-updates",
+    "bundles",
     "scripting",
     "unattended-runs",
-    "verbosity",
     "shell-completions"
   ]
 }

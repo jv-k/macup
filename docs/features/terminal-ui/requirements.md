@@ -32,7 +32,7 @@ The PRD's macOS-first UX shows curated output by default, streams live subproces
 - apps/cli/src/commands/spinner.ts (the activity-feedback seam)
 - apps/cli/src/exec/streaming.ts, apps/cli/src/exec/tracing.ts, apps/cli/src/exec/build.ts (runner selection), apps/cli/src/cli/bootstrap.ts (wiring), apps/cli/src/runtime.ts
 - apps/cli/test/unit/ui/, apps/cli/test/unit/exec/streaming.test.ts, apps/cli/test/unit/exec/tracing.test.ts
-- apps/docs/content/docs/guides/verbosity.mdx
+- apps/docs/content/docs/guides/scripting.mdx (Output modes)
 
 ## Out of scope
 

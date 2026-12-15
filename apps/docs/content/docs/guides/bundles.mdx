@@ -97,7 +97,9 @@ or macup refuses the file. It documents the name and cannot contradict it.
 
 ### Target keys
 
-A bundle lists packages under the same keys `applist.yaml` uses. A key is valid
+A bundle uses the same keys as `applist.yaml`, with one difference: under
+`appstore`, a bundle maps an App Store id to a name, where the applist lists
+names or `{ name, id }` entries. A key is valid
 when its plugin can track packages: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`
 and `appstore`. `xcode` and `system` only update what is already there, so they
 are not bundle targets, and macup refuses a bundle that names them.
@@ -135,10 +137,12 @@ and a `backend-dev` that both want `git` both name `git`, and it installs once.
 To start a new bundle from one you have, copy it and edit the copy:
 
 ```bash
-macup bundle export base > ~/.config/macup/bundles/frontend-dev.yaml
+macup bundle export web-dev > ~/.config/macup/bundles/frontend-dev.yaml
 ```
 
-To install two bundles' packages on one machine, adopt both under `bundles:`.
+To install two bundles' packages on one machine,
+[adopt](/docs/concepts/package-states#the-applist-and-the-mac) both under
+`bundles:`.
 
 ## Pins are ceilings
 
@@ -204,7 +208,8 @@ macup bundle diff frontend-dev  # each package installed, outdated or missing
 When a bundle you adopted changes, `bundle diff` marks the packages it gained
 as `added` and the ones it dropped as `removed`. It ends with a "No longer
 listed" section: the dropped packages that macup installed for the bundle and
-that nothing else in your applist claims. Each plugin's `list`, such as
+that nothing else in your applist claims. [Package states](/docs/concepts/package-states#bundles)
+calls these packages surplus. Each plugin's `list`, such as
 `macup brew list`, marks the added packages as `added` and the packages in that
 section as `removed`. `macup bundle update <name>` installs
 the additions, and `--prune` removes what is no longer listed.

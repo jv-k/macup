@@ -1,7 +1,8 @@
 # macup docs
 
-This index lists the contributor docs. One fact has one home; everything else links to it.
-The user-facing docs site lives in `apps/docs/content/docs/`.
+This index lists the contributor docs in this folder. One fact has one home, and everything
+else links to it. The user docs are at [macup-docs.vercel.app](https://macup-docs.vercel.app),
+with their source in `apps/docs/content/docs/`.
 
 ## Spec and PRD
 
@@ -24,8 +25,8 @@ Lookup material: contracts, manifests, and the command surface.
 
 Task-oriented steps for getting something done.
 
-- [Quick start](../README.md#quick-start): the common flows (dashboard, list outdated,
-  update everything, track and pin packages, config status, restore a backup).
+- [Set up macup](https://macup-docs.vercel.app/docs/getting-started/set-up) on the docs site:
+  the user flows from install to a first update, to try a change against.
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): the code, test, and pull-request rules.
 - [agents/](agents/): how coding agents use the issue tracker, triage labels, and domain docs.
 

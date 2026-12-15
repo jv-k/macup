@@ -6,37 +6,44 @@ description: Install bundles of apps and tools for your workflows, and keep ever
 # macup
 
 macup installs bundles of apps and tools for your workflows, and keeps every
-package and app on your Mac up to date from one place. One command shows
-everything that is outdated, and one command updates it. Homebrew, npm, pnpm,
-pip, Go, Cargo, the Mac App Store, Xcode, and macOS system updates sit behind a
-single interface, and your whole setup lives in one YAML file you can commit to
-dotfiles.
+package and app on your Mac up to date from one place. It is for developers
+who install with several package managers on one Mac: Homebrew, npm, pnpm,
+pip, Go, Cargo, the Mac App Store, Xcode and macOS updates sit behind one set
+of commands.
 
 ## What macup does
 
 - **One view of the whole machine.** [`macup outdated`](/docs/guides/checking-outdated)
-  asks every plugin at once and shows the answer in one pane.
+  asks every plugin at once and shows the answer in one pane. A plugin that
+  cannot answer is reported, so a broken check never looks like a clean
+  result.
 - **Nine plugins, one vocabulary.** Every plugin takes the same `list`,
-  `install`, and `update`, and `macup all update` runs them together. A failure
+  `install` and `update`, and `macup all update` runs them together. A failure
   in one plugin does not stop the others.
-- **Your setup in one file.** The [applist](/docs/guides/configuration) records
-  what you track. `macup init` writes it from what is already installed, and a
-  new Mac is `macup all install` away.
+- **Your setup in one file.** The [applist](/docs/guides/configuration)
+  records what you track. `macup init` writes it from what is already
+  installed. Commit it, and a new Mac is `macup all install` away.
+- **Bundles.** A [bundle](/docs/guides/bundles) is a named set of packages
+  across plugins. `macup bundle install <name>` installs one, and the
+  first-run wizard offers starter bundles.
 - **Updates you control.** [Pins and skips](/docs/concepts/selective-updates)
-  hold one package back without blocking the rest of the run.
-- **Nothing runs unseen.** `--dry-run` prints every command and runs none of
-  them. See [safe updates](/docs/guides/safe-updates).
-- **Every config change can be undone.** macup writes a backup before each
-  change. `macup undo` shows a diff and reverts the latest one.
-- **Built for scripts.** Clean `--json`, stable exit codes, and `macup check`
-  for cron jobs and CI. See [scripting](/docs/guides/scripting).
-- **A shell that tells you.** `eval "$(macup init zsh)"` prints one line when
-  something is outdated and nothing when the machine is current.
-- **Self-diagnosis.** `macup doctor` checks the environment, the config, the
-  plugins, the backup data, and the shell integration, then reports what to
-  fix.
+  hold one package back without blocking the rest of the run. `--dry-run`
+  prints every command and runs none of them.
+- **Every applist change can be undone.** macup backs up the applist before
+  each change. `macup undo` shows a diff and reverts the latest change, and
+  `macup restore` puts back an earlier backup.
+- **Built for scripts.** `outdated`, `diff`, `doctor` and each plugin's
+  `list`, `install` and `update` take `--json` and write only JSON to stdout.
+  `macup check` exits 1 when anything is outdated, so it can gate a cron job
+  or a CI step. See [Scripting](/docs/guides/scripting).
+- **It tells you when to act.** `eval "$(macup init zsh)"` prints one line in
+  a new shell when something is outdated, and nothing when the Mac is current.
+  `macup schedule install` checks every day through launchd and sends a
+  notification. `macup doctor` checks the environment, the applist and its
+  backups, the plugins, the tracked packages, the bundles, the shell
+  integration and the cache, then says what to fix.
 
-Start with [Installation](/docs/getting-started/installation) and the
-[Quick start](/docs/getting-started/quick-start). The
-[Plugins reference](/docs/reference/plugins) is generated from the CLI itself,
-so it always matches the version you have installed.
+Start with [Set up macup](/docs/getting-started/set-up). It takes you from the
+Mac you have, a Mac in use, a clean Mac or a new one, to a setup that stays
+current. The [Plugins reference](/docs/reference/plugins) is generated from
+the CLI source each time the site builds, so it matches the latest code.

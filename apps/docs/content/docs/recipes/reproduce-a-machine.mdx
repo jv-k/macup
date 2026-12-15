@@ -106,17 +106,25 @@ order.
 
 <Step>
 
-### Install macup on the new Mac
+### Install macup on the new Mac, then put the applist in place
 
-Set up macup, then point it at your tracked applist:
+[Set up macup](/docs/getting-started/set-up) gives the order for a new Mac:
+the Command Line Tools, Homebrew and `mas` first, then macup.
+
+Put the applist in place before you run `macup` with no arguments for the
+first time. With no applist at the default path, bare `macup` opens the
+first-run wizard, and the wizard scans the new Mac and writes its own applist
+there. A later copy then overwrites that file, and a symlink fails because
+the file exists.
 
 ```bash
 mkdir -p ~/.config/macup
 cp ~/dotfiles/macup/applist.yaml ~/.config/macup/applist.yaml
 ```
 
-See [installation](/docs/getting-started/installation) for getting the `macup`
-binary onto the machine.
+To read the dotfiles copy in place, set `MACUP_APPLIST` to it instead, as
+[Track what you have](/docs/getting-started/set-up#track-what-you-have)
+shows.
 
 </Step>
 
@@ -141,9 +149,11 @@ plugin and installs its own tracked-but-not-installed set:
 macup all install
 ```
 
-`all install` ignores any package names you pass: each constituent installs its
-own tracked set. A plugin that is unavailable or not signed in is skipped, not
-fatal. See [how it works](/docs/concepts/how-it-works) for the composite model.
+`all install` ignores any package names you pass: each plugin installs its
+own tracked set. A plugin that fails does not stop the others. A plugin whose
+command is missing does not run, and the report lists its tracked packages as
+`unavailable`, with how to install the command. See
+[how it works](/docs/concepts/how-it-works) for the composite model.
 
 </Step>
 

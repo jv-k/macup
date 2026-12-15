@@ -5,8 +5,14 @@ description: Install macup and update your machine safely in five minutes.
 
 # Quick start
 
-This is the five-minute path from install to your first safe update. The
-examples use Homebrew. Preview any change first with `--dry-run`.
+This is the five-minute path from install to your first safe update, on a Mac
+that already has Homebrew. Preview any change first with `--dry-run`.
+
+<Callout type="info">
+  On a clean Mac, or on a new Mac with an applist in your dotfiles or a team
+  bundle, follow [Set up macup](/docs/getting-started/set-up) instead. The
+  order of its steps matters there.
+</Callout>
 
 <Steps>
 
@@ -14,11 +20,8 @@ examples use Homebrew. Preview any change first with `--dry-run`.
 
 ### Install macup
 
-macup is macOS only. npm installs a compiled binary for your Mac, and Node only
-starts it.
-
 ```bash
-npm i -g macup
+brew install jv-k/tap/macup
 ```
 
 Verify it runs:
@@ -27,56 +30,31 @@ Verify it runs:
 macup --version
 ```
 
-See [Installation](/docs/getting-started/installation) for the pnpm, npx, and
-standalone-binary options.
+For npm, pnpm, bun, npx or the release binary, see
+[Installation](/docs/getting-started/installation).
 
 </Step>
 
 <Step>
 
-### Scaffold your applist
+### Run macup
 
-Your machine already has the packages you care about, so macup can write the
-starting list for you instead of you typing it out. Run `macup` at a terminal
-and the [first-run wizard](/docs/getting-started/first-run) does it in a window
-over the dashboard, with starter bundles to pick from. On the command line,
-`macup init` does the same scan:
-
-```bash
-macup init --dry-run   # see what it found
-macup init             # write it
-```
-
-It asks each available plugin what is installed and records the names under
-the matching applist key. A plugin you do not have is skipped, not an error.
-
-Running it again adds only what is new: it merges into the file rather than
-replacing it, so pins, skip lists, and your own comments survive. If the applist
-already tracks packages it asks first, and in a script it refuses unless you
-pass `--force`. Uninstalled something since? `macup init --prune`
-untracks what is no longer there, after showing you the list.
-
-<Callout type="info">
-  For Homebrew formulas it records what `brew leaves` reports: the ones nothing
-  else installed depends on. A formula you installed on purpose that another
-  formula also needs is left out. Add it with `macup brew track <name>`.
-</Callout>
-
-</Step>
-
-<Step>
-
-### Open the dashboard
-
-Run `macup` with no arguments. It opens the dashboard: every package you track,
-across every plugin, with the verbs one key away.
+Run `macup` with no arguments:
 
 ```bash
 macup
 ```
 
-The dashboard is the front door for exploring.
+The first time, it opens the [first-run wizard](/docs/getting-started/first-run).
+The wizard asks each plugin what is installed, tracks it in your applist, and
+offers starter bundles. After that, `macup` opens the dashboard: every package
+you track, across every plugin, with the verbs one key away.
 [The dashboard](/docs/dashboard) covers every key.
+
+On the command line, `macup init` runs the same scan.
+[Track what you have](/docs/getting-started/set-up#track-what-you-have)
+covers what the scan tracks and leaves out, and how to untrack what you do
+not want.
 
 </Step>
 
@@ -116,8 +94,9 @@ macup brew update
 ```
 
 <Callout type="info">
-  `update` upgrades only your tracked, outdated packages. Pass `--all` to
-  upgrade everything Homebrew reports. See
+  `macup brew update` covers only your tracked formulas. To see what each
+  update command covers, read
+  [Your first update](/docs/getting-started/set-up#your-first-update), and
   [Safe updates](/docs/guides/safe-updates).
 </Callout>
 
@@ -133,8 +112,9 @@ Tracking a package records it in `applist.yaml`. It installs nothing.
 macup brew track ripgrep
 ```
 
-Commit `applist.yaml` to your dotfiles, and a new Mac is one `macup` run away
-from the same setup.
+Commit `applist.yaml` to your dotfiles. On a new Mac, put it back before you
+run `macup`, then run `macup all install`.
+[Reproduce a machine](/docs/recipes/reproduce-a-machine) gives the steps.
 
 </Step>
 
@@ -142,7 +122,8 @@ from the same setup.
 
 ## Where to next
 
+- [Set up macup](/docs/getting-started/set-up): the shell notice, a schedule and completions, so macup keeps the Mac current.
 - [Checking what is outdated](/docs/guides/checking-outdated): the summary and per-plugin listings.
 - [Selective updates](/docs/concepts/selective-updates): pins, skips, and the update scope.
-- [Configuration](/docs/guides/configuration): the `applist.yaml` manifest and the dotfiles workflow.
+- [Configuration](/docs/guides/configuration): the applist and the dotfiles workflow.
 - [Scripting macup](/docs/guides/scripting): `--json`, exit codes, and CI.

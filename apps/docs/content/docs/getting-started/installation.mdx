@@ -10,19 +10,32 @@ macup is macOS only by design. Its plugins drive Homebrew, the Mac App Store,
 Xcode, and `softwareupdate`, so there is no Linux or Windows build.
 </Callout>
 
-macup needs macOS. It ships as one compiled binary for each CPU. Homebrew
-installs that binary from the `jv-k/tap` tap, with no Node, and adds the zsh,
-bash and fish completions. A global install from npm, pnpm or bun gets the
-binary for your Mac as an optional dependency and runs it through a small
-launcher, so Node only starts it. You can also run it once with `npx`.
+This page lists every way to install macup. To set up a whole Mac, from a
+clean one or from your dotfiles, follow [Set up macup](/docs/getting-started/set-up).
 
-<Callout type="info">
-An install that skips optional dependencies (`--omit=optional`) leaves the
-launcher with no binary to run, and `macup` says so. Install it again with
-`npm install -g macup --include=optional`.
-</Callout>
+## Requirements
 
-<Tabs items={['Homebrew', 'npm', 'pnpm', 'npx', 'binary']}>
+macup runs on macOS, on Apple silicon or Intel. Each plugin needs its own
+command on your PATH: `brew`, `npm`, `pnpm`, `pip3`, `go`, `cargo`, and `mas`
+for the App Store and Xcode. A plugin whose command is missing is
+unavailable, and macup leaves it out. `macup plugins` lists each plugin, and
+says how to install a missing command.
+
+## Install
+
+Install macup with Homebrew. Homebrew installs one compiled binary from the
+`jv-k/tap` tap, with no Node, and adds the zsh, bash and fish completions:
+
+```bash
+brew install jv-k/tap/macup
+```
+
+A global install from npm, pnpm or bun gets the same binary for your Mac as
+an optional dependency, and runs it through a small launcher. The launcher
+needs Node on your PATH to start the binary. You can also run macup once with
+`npx`.
+
+<Tabs items={['Homebrew', 'npm', 'pnpm', 'bun', 'npx']}>
 
 <Tab value="Homebrew">
 
@@ -48,6 +61,14 @@ pnpm add -g macup
 
 </Tab>
 
+<Tab value="bun">
+
+```bash
+bun add -g macup
+```
+
+</Tab>
+
 <Tab value="npx">
 
 ```bash
@@ -57,27 +78,58 @@ npx macup
 
 </Tab>
 
-<Tab value="binary">
-
-Releases attach standalone binaries that run without Node. Download the one for
-your CPU (`macup-darwin-arm64` or `macup-darwin-x64`) from the
-[releases page](https://github.com/jv-k/macup/releases), verify it against the
-attached `checksums.txt`, then:
-
-```bash
-chmod +x macup-darwin-arm64
-mv macup-darwin-arm64 /usr/local/bin/macup
-```
-
-</Tab>
-
 </Tabs>
+
+<Callout type="info">
+An install that skips optional dependencies (`--omit=optional`) leaves the
+launcher with no binary to run, and `macup` says so. Install it again with
+`npm install -g macup --include=optional`.
+</Callout>
 
 After installing, verify it runs:
 
 ```bash
 macup --version
 ```
+
+## The release binary
+
+Each release attaches a standalone binary for each CPU, `macup-darwin-arm64`
+for Apple silicon and `macup-darwin-x64` for Intel, and a `checksums.txt`.
+The binary needs no Homebrew and no Node, so it works on a Mac that has
+neither. `uname -m` prints `arm64` on Apple silicon and `x86_64` on Intel.
+
+Download the binary and the checksums with `curl`, and check the binary
+against them. This example is for Apple silicon:
+
+```bash
+curl -fLO https://github.com/jv-k/macup/releases/latest/download/macup-darwin-arm64
+curl -fLO https://github.com/jv-k/macup/releases/latest/download/checksums.txt
+shasum -a 256 -c checksums.txt --ignore-missing
+```
+
+The check prints `macup-darwin-arm64: OK`. The release binary is not signed
+or notarized. A browser download gets the quarantine attribute, and macOS then
+refuses to open the binary. `curl` does not add that attribute. If you
+downloaded the binary with a browser, remove the attribute:
+
+```bash
+xattr -d com.apple.quarantine macup-darwin-arm64
+```
+
+Then make the binary executable and move it onto your PATH.
+`/usr/local/bin` is on the PATH of every Mac, but on a clean Mac the folder
+may not exist, and only root can write to it, so these commands use `sudo`:
+
+```bash
+chmod +x macup-darwin-arm64
+sudo mkdir -p /usr/local/bin
+sudo mv macup-darwin-arm64 /usr/local/bin/macup
+```
+
+`macup self-update` replaces a downloaded binary in its folder, so it needs
+a folder you can write to. To update without `sudo`, put the binary in a
+folder you own, such as `~/.local/bin`, and add that folder to your PATH.
 
 ## Updating macup
 

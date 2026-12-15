@@ -37,8 +37,10 @@ Rows read as:
 - `? <id>  unavailable: <reason>`: the plugin failed while being queried.
 - `` ? <id>  unavailable: `<binary>` not on PATH (install …) ``: the applist
   tracks packages for this plugin, but its binary is not on PATH. The text in
-  parentheses says how to install the binary, where macup knows how.
-  `macup diff` reports it the same way.
+  parentheses says how to install the binary, where macup knows how. The
+  plugin is [unavailable](/docs/concepts/package-states#plugins).
+  [`macup diff`](/docs/concepts/package-states#the-applist-and-the-mac), which
+  reports drift, shows it the same way.
 - `- <id>  excluded (skip.all)`: your applist lists this plugin under
   `skip.all`, so macup does not query it.
 
@@ -49,8 +51,9 @@ or in Settings. macup does not check it, and it has no row.
 ## Held-back packages
 
 A package that `macup all update` would not upgrade does not count as
-outdated. That is a skipped package, or a pinned package whose newest version
-is over its pin. `outdated` lists these packages under `Held back`, apart from
+outdated. That is a [skipped](/docs/concepts/package-states#versions) package,
+or a [pinned](/docs/concepts/package-states#versions) package whose newest
+version is over its pin. `outdated` lists these packages under `Held back`, apart from
 the outdated ones, with the reason for each:
 
 ```text

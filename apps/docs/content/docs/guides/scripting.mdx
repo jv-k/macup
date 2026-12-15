@@ -13,8 +13,9 @@ much macup prints.
 ## JSON output
 
 These commands take `--json`: `outdated`, `diff`, `doctor`, `undo --run`,
-`plugins disable` and `enable`, every `bundle` verb that reads or acts, and the
-per-plugin `list`, `info`, `install` and `update`. The
+`plugins disable` and `enable`, `bundle list`, `install`, `uninstall`,
+`update` and `diff`, and the per-plugin `list`, `info`, `install` and
+`update`. The
 [commands reference](/docs/reference/commands) lists each one.
 
 ```bash
@@ -63,7 +64,7 @@ that fails while being queried yields `available: false` with a `reason`, and
 `checkFailed: true` when the failure was unexpected. A plugin you disabled is
 left out of the document.
 `uncheckable` lists installed packages whose currency the plugin could not
-determine.
+determine: the [uncheckable](/docs/concepts/package-states#versions) ones.
 
 `heldBack` lists the outdated packages that `update` holds back. They are not
 in `outdated`, and `totalOutdated` does not count them. Each entry has a
@@ -236,8 +237,8 @@ plugin could not be planned. `planned` alone never forces it. The
 }
 ```
 
-Every report carries `dryRun`, `summary.planned` and `summary.disabled`. A
-real run has `false` and `0` planned. Every update report also carries
+Every install and update document carries `dryRun`, `summary.planned` and
+`summary.disabled`. A real run has `false` and `0` planned. Every update report also carries
 `summary.deferred`, `0` when no package was held back.
 
 Flag spellings are exact: `--json`, `--all`, `--only-outdated` (hyphenated, not

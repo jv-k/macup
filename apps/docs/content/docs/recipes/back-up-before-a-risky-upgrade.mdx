@@ -9,7 +9,7 @@ Upgrade cautiously: look before you run, run the upgrade, put packages back if t
 
 <Callout type="info">
 
-macup writes an automatic backup before every command that edits your `applist.yaml`: `track`, `untrack`, `pin`, `unpin`, `skip`, `unskip`, `init`, `undo`, `plugins disable` and `enable`, `bundle install` and `bundle uninstall`, `setup`, and every applist edit the dashboard makes. It writes none before a package upgrade. A backup protects your tracked-package list, not the installed binaries. To put npm, pnpm and pip packages back after an update, run `macup undo --run`. For other managers, pin the package before you update.
+macup writes an automatic backup before every command that edits your `applist.yaml`, and none before a package update. [Safe updates](/docs/guides/safe-updates#automatic-backups) lists those commands. A backup protects your tracked-package list, not the installed binaries. To put npm, pnpm and pip packages back after an update, run `macup undo --run`. For other managers, pin the package before you update.
 
 </Callout>
 
@@ -45,7 +45,7 @@ This upgrades the tracked, outdated formulas. Add `--cask` for casks, and `--all
 
 <Step>
 
-### Put packages back if the upgrade breaks something
+### Put packages back if the update breaks something
 
 `macup undo --run` puts the packages of the last update run back to the versions they had before it. Preview it first:
 

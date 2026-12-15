@@ -53,15 +53,16 @@ commands run as root in a real run, so their dry run adds one line saying it
 would run them as `sudo -n <command>`. See
 [the safety model](/docs/concepts/safety-model#root-only-for-a-declared-operation).
 
-`--all` on a plugin's `update` extends the preview to every outdated package,
-not only tracked ones:
+`--all` on a plugin's `update` extends the preview to every
+[outdated](/docs/concepts/package-states#versions) package, not only
+[tracked](/docs/concepts/package-states#the-applist-and-the-mac) ones:
 
 ```bash
 macup brew update --all --dry-run
 ```
 
 `macup all update` is never scoped to the applist, so it takes no `--all`. Its
-dry run previews every manager:
+dry run covers every manager:
 
 ```bash
 # Preview a system-wide update across every manager
@@ -195,7 +196,9 @@ macup undo --run
 
 Before an update run changes anything, macup records each package it will
 update and the version it had. `undo --run` reads the newest record, lists
-each package as `back to <version>` or `not reverted (was <version>)`, and asks
+each package as `back to <version>`, or as `not reverted`, `disabled` or
+`unavailable` with the version it had, such as `not reverted (was 1.2.0)`. Then
+it asks
 `Put <n> package(s) back to the versions they had before the run?`. The answer
 defaults to **no**. With no terminal, or with `--yes`, it goes ahead without
 asking.
@@ -210,7 +213,7 @@ The run exits `1` when any package stays where it is: `not-reverted`, `failed`
 or `unavailable`. A package that failed keeps the record, so the next
 `undo --run` tries it again. With no update run recorded, it prints
 `No update runs recorded, so there is nothing to undo.` and exits `0`.
-`--json` prints the report as JSON on stdout and the preview on stderr.
+`--json` prints the JSON document on stdout and the preview on stderr.
 
 To hold a package that `undo --run` cannot put back, pin it before you update.
 See [Pin a package](/docs/recipes/pin-a-package).

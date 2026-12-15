@@ -16,7 +16,8 @@ shape.
 
 ```bash
 macup <plugin> <command> [args]
-# <plugin>  one of: brew, npm, pnpm, pip, go, cargo, appstore, xcode, system, all
+# <plugin>  one of: brew, npm, pnpm, pip, go, cargo, appstore, xcode, system
+#           or all, which runs list, install and update across them
 # <command> the commands the plugin declares (list, install, update, ...)
 ```
 
@@ -92,10 +93,8 @@ surface:
 Its tracked packages stay in the applist, and an install or update run reports
 them as `disabled`, which never makes the run fail.
 
-Disabling differs from the other two ways a plugin can sit out. A plugin
-listed under `skip.all` stays out of the `all` commands, `outdated` and
-`check`, but still runs when you name it. An unavailable plugin is a fact
-about the Mac, not a choice: its command is missing. [Package states](/docs/concepts/package-states#disabled-unavailable-or-skipall)
+A plugin listed under `skip.all`, and an unavailable plugin, also sit out.
+[Package states](/docs/concepts/package-states#disabled-unavailable-or-skipall)
 compares the three.
 
 ## Running every plugin with `all`
@@ -117,7 +116,7 @@ and lists the rest.
 
 `all` offers only `list`, `install` and `update`, with no `track`, `untrack`,
 `pin` or `skip`. `all install` installs each plugin's whole tracked set. A
-package that is already there is reported `already-present`, and a dry run
+package that is already there is reported `already installed`, and a dry run
 lists an install command for every tracked package, installed or not.
 
 `all install` and `all update` take no package names. A name stops the command

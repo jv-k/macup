@@ -9,7 +9,7 @@ macup is built to be reversible where it can be and explicit where it cannot.
 Before it changes your Mac, it does each of these:
 
 - It [backs up the applist](#backups-guard-applist-edits) before every edit.
-- It [previews a run](#--dry-run-guards-execution) with `--dry-run`, which
+- It [runs a dry run](#--dry-run-guards-execution) with `--dry-run`, which
   changes nothing.
 - It [asks once](#confirmation-guards-bulk-runs-and-removals) before a run of
   every plugin, and before it removes packages.
@@ -76,11 +76,10 @@ output.
 ## Confirmation guards bulk runs and removals
 
 `macup all install` and `macup all update` ask once, with the package count,
-before they start. The answer defaults to yes. macup asks only when a person
-can answer: stdin is a terminal, and so is stdout, or stderr under `--json`.
-Otherwise the run goes ahead without the question, so pass `--yes` in a script
-to make that clear. See [Safe updates](/docs/guides/safe-updates#confirm-bulk-operations)
-for the prompt.
+before they start. The answer defaults to yes. With no person to answer, the
+run goes ahead without the question.
+[Safe updates](/docs/guides/safe-updates#confirm-bulk-operations) gives the
+prompt and the rule for when macup asks.
 
 A single-plugin run such as `macup brew update` is not gated: its scope is
 narrow and named. Reach for `--dry-run` first when you want a look at one
@@ -169,8 +168,8 @@ and [Back out a bundle](/docs/recipes/back-out-a-bundle) walks through a run.
 
 ## Pins hold a version
 
-A pin is a ceiling. `update` can bring a pinned package up to the pin, and
-never past it. A skip keeps `update` away from a package altogether. See
+A [pin](/docs/concepts/package-states#versions) caps a package's version, and
+a skip keeps `update` away from a package. See
 [Selective updates](/docs/concepts/selective-updates).
 
 ## Why this split

@@ -36,7 +36,7 @@ you want on another Mac.
 than the one installed. This is a fact about versions. Whether `update`
 upgrades the package is a separate question, which pins and skips answer.
 `macup outdated` lists a package that `update` holds back apart from the
-outdated ones, and `macup check` does not count it. See
+outdated ones. `macup check` does not count it. See
 [Checking what is outdated](/docs/guides/checking-outdated).
 
 **Uncheckable**: macup could not tell whether the package is current, because
@@ -82,11 +82,11 @@ without failing. `macup plugins enable <id>` turns the plugin back on.
 Three things keep a plugin out of a run. They differ in who decides and in
 where the plugin still runs.
 
-| State | Who decides | `macup <id> …` | `all` commands, `outdated` and `check` |
-| --- | --- | --- | --- |
-| Disabled | You, in `plugins.disabled` | Stops with an error | Left out, and its tracked packages are reported `disabled` |
-| Unavailable | The Mac: a command is missing | Not a command | Left out, and its tracked packages are reported `unavailable` |
-| `skip.all` | You, in `skip.all` | Runs as usual | Left out, and reported `excluded (skip.all)` |
+| State | Who decides | `macup <id> …` | `macup all install` and `update` | `outdated` and `check` |
+| --- | --- | --- | --- | --- |
+| Disabled | You, in `plugins.disabled` | Stops with an error | Its tracked packages are reported `disabled` | Left out, with the line `Left out <id>: the plugin is disabled` |
+| Unavailable | The Mac: a command is missing | Not a command | Its tracked packages are reported `unavailable` | Shown as `unavailable` when the applist tracks packages for it |
+| `skip.all` | You, in `skip.all` | Runs as usual | Left out, and reported `excluded (skip.all)` | Shown as `excluded (skip.all)`, and not checked |
 
 ## Bundles
 

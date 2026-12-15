@@ -40,6 +40,17 @@ const config = {
         destination: '/docs/recipes/upgrade-one-plugin-only',
         permanent: true,
       },
+      // Verbosity folded into Scripting, and the jq recipe into the CI recipe.
+      {
+        source: '/docs/guides/verbosity',
+        destination: '/docs/guides/scripting#output-modes',
+        permanent: true,
+      },
+      {
+        source: '/docs/recipes/json-into-jq',
+        destination: '/docs/recipes/use-macup-in-ci#pipe-json-into-jq',
+        permanent: true,
+      },
     ];
   },
 };

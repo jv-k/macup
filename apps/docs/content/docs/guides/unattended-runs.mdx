@@ -23,7 +23,7 @@ macup schedule install --update
 ```
 
 By default the job runs `macup outdated`. It changes nothing on the machine: it finds what is
-outdated and tells you. With `--update` the job runs `macup all update --yes`, which upgrades
+[outdated](/docs/concepts/package-states#versions) and tells you. With `--update` the job runs `macup all update --yes`, which upgrades
 every outdated package that your pins and skip lists allow.
 
 `macup schedule install` writes the agent to

@@ -77,11 +77,11 @@ fi
 ## Exit codes and non-TTY behavior
 
 Exit codes are stable at the coarse level: `0` success, `1` any failure, `130`
-interrupted. Without a terminal a bare `macup` prints a one-line hint, and
-spinners stay off. `macup all` asks its `Continue?` question only when stdin is
-a terminal, and so is stdout, or stderr under `--json`. With no terminal it runs
-without the question, so pass `--yes` to make that plain in the job.
-[Scripting macup](/docs/guides/scripting#exit-codes) covers both in full.
+interrupted. Without a terminal a bare `macup` prints a one-line hint,
+spinners stay off, and `macup all` runs without its `Continue?` question. Pass
+`--yes` to make that plain in the job.
+[Scripting macup](/docs/guides/scripting#non-tty-behavior) gives the rule for
+each stream.
 
 <Callout type="warn">
 

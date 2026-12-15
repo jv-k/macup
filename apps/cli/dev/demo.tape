@@ -11,7 +11,7 @@ Output img/demo.gif
 Set Shell "zsh"
 Set FontFamily "JetBrains Mono"
 Set FontSize 13
-Set Width 820
+Set Width 980
 Set Height 620
 Set Framerate 24
 # Monokai Pro palette with a Carbon (#191816) background for the terminal itself.
@@ -30,6 +30,12 @@ Hide
 Type "./apps/cli/dev/sandbox.sh -q"
 Enter
 Sleep 2s
+# Turn off each plugin whose command this machine lacks, so the demo shows
+# results and not a startup warning per missing plugin. The ids come from the
+# CLI's own warnings, so the list follows the host (a CI runner has no go).
+Type `ids=$(macup config 2>&1 >/dev/null | sed -n 's/.*Plugin "\([a-z]*\)" unavailable.*/\1/p'); [ -n "$ids" ] && echo $ids | xargs macup plugins disable >/dev/null 2>&1`
+Enter
+Sleep 3s
 Type "clear"
 Enter
 Sleep 500ms

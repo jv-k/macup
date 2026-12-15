@@ -55,6 +55,8 @@ key Down 0.4       # Mark git and jq: Space marks the row and moves down.
 key Space 0.4
 key Space 0.8
 key M-u 0          # Update the marked rows.
+wait_for 10 "y Update" || exit 1
+key y 0            # Confirm the update.
 
 # The tape takes its still once the Update window says it finished. Then
 # Escape closes the window, where q would only close it too, and alt+q

@@ -57,7 +57,9 @@ say() {
   printf '%s\n' "$*" >&2
 }
 
-SANDBOX_DIR="$(mktemp -d -t macup-sandbox.XXXXXX)"
+# Under /tmp, not $TMPDIR: the path shows in recordings (`macup config`),
+# and /var/folders/... is three times as long.
+SANDBOX_DIR="$(mktemp -d /tmp/macup-sandbox.XXXXXX)"
 
 cleanup() {
   local rc=$?

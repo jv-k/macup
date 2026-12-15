@@ -8,7 +8,9 @@
 
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { ErrInfoFailed, ErrPluginUnavailable } from '../src/errors';
+import { ErrInfoFailed } from '../src/errors';
+import { defaultCheck } from '../src/plugins/defaults';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   Identified,
   IdentifiedPackage,
@@ -156,15 +158,7 @@ const appstore: Plugin = {
     elevates: ['install', 'update', 'uninstall'],
   },
 
-  /** @throws {@link ErrPluginUnavailable} when `mas` is not on PATH. */
-  async check(ctx: PluginContext): Promise<void> {
-    if (!ctx.exec.onPath('mas')) {
-      throw new ErrPluginUnavailable(
-        'appstore',
-        '`mas` was not found on PATH (install via: brew install mas)',
-      );
-    }
-  },
+  check: defaultCheck('appstore', ['mas'], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);

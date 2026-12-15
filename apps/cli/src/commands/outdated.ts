@@ -325,7 +325,7 @@ function changesRows(
  *     ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv +4
  *     ! npm       (3 outdated)  bun, eslint, prettier
  *     ✔ pnpm      up to date
- *     ? appstore  unavailable: mas not on PATH
+ *     ? appstore  unavailable: `mas` not on PATH (install with `brew install mas`)
  *     - system    excluded (skip.all)
  *
  *     Held back

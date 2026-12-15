@@ -36,7 +36,7 @@ describe('checkBackend', () => {
       recorded: true,
       onPath: [],
       reason:
-        /^The npm command is not installed\. Install it, or disable npm in Settings \(alt\+,\)\.$/,
+        /^The npm command is not installed\. Install it with brew install node, or disable npm in Settings \(alt\+,\)\.$/,
     },
     {
       outcome: 'failed',

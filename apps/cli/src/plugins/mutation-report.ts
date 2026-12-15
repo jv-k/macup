@@ -659,7 +659,7 @@ export function outcomeWord(outcome: PackageOutcome): string {
  *     ✖ brew  fd       failed
  *       → Error: fd: no bottle available
  *     ? pnpm  turbo    unavailable
- *     ? pnpm  unavailable: pnpm not on PATH
+ *     ? pnpm  unavailable: `pnpm` not on PATH (install with `brew install pnpm`)
  *     ✖ npm   failed: npm registry down
  *
  *     1 installed, 1 already installed, 1 failed, 1 unavailable, 1 plugin failed

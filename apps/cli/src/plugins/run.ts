@@ -85,7 +85,7 @@ export interface RunScope {
   readonly unavailable?: readonly UnavailableBackend[];
 }
 
-/** A plugin that cannot run here, and why: `` `go` not on PATH ``. */
+/** A plugin that cannot run here, and why: `` `go` not on PATH (install with `brew install go`) ``. */
 export interface UnavailableBackend {
   readonly plugin: Plugin;
   readonly reason: string;

@@ -16,7 +16,9 @@
 
 import type { ApplistRead } from '../config/store';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
+import { notFoundOnPath } from '../plugins/defaults';
 import { type DetectionPlan, type SkippedBackend, detectInstalled } from '../plugins/detect';
+import { INSTALL_HINTS } from '../plugins/install-hints';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginContext } from '../plugins/types';
@@ -107,7 +109,9 @@ async function appStoreIds(
 ): Promise<{ ids: Map<string, string> } | { unavailable: SkippedBackend }> {
   const plugin = plugins.find((p) => p.manifest.id === 'appstore');
   if (plugin === undefined) {
-    return { unavailable: { pluginId: 'appstore', reason: '`mas` was not found on PATH' } };
+    return {
+      unavailable: { pluginId: 'appstore', reason: notFoundOnPath('mas', INSTALL_HINTS.mas) },
+    };
   }
   const outcome = await probe(plugin, ctx, {});
   if (outcome.kind !== 'ok') {

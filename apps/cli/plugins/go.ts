@@ -9,6 +9,7 @@
 import { ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
 import { boundFailureText, filterOutdated, mutateRefs } from '../src/plugins/helpers';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
   ListOptions,
@@ -151,7 +152,7 @@ const go: Plugin = {
     },
   },
 
-  check: defaultCheck('go', [GO]),
+  check: defaultCheck('go', [GO], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);

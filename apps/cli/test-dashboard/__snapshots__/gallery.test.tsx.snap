@@ -1,5 +1,116 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
+exports[`the gallery draws wizard, plugins at 80x24 1`] = `
+"  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ │ ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮─╯ │ 
+ │ │                                                                      │   │ 
+ │ │  ❯ ● brew             Homebrew                                       │   │ 
+ │ │    ● npm              npm (global)                                   │   │ 
+ │ │    ● pnpm             pnpm (global)                                  │   │ 
+ │ │      pip              needs pip3: brew install python                │   │ 
+ │ │      go               needs go: brew install go                      │   │ 
+ │ │      cargo            needs cargo: https://rustup.rs                 │   │ 
+ │ │      appstore         needs mas: brew install mas                    │   │ 
+ │ │                                                                      │   │ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
+       Rescan       Update all 2          Untrack         Update        
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
+ 6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ 7  │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
+23         Rescan         Update all 2            Untrack           Update         
+24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan 
+"
+`;
+
+exports[`the gallery draws wizard, plugins at 120x40 1`] = `
+"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭───────────╮ ╭───────────╮╭──────╮    
+    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM ↓2 │ │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴───────────┴─┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 2  All installed 12                 ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  3 more rows the same as the one above
+ │                     ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  ❯ ● brew             Homebrew                                       │                       │ 
+ │                     │    ● npm              npm (global)                                   │                       │ 
+ │                     │    ● pnpm             pnpm (global)                                  │                       │ 
+ │                     │      pip              needs pip3: brew install python                │                       │ 
+ │                     │      go               needs go: brew install go                      │                       │ 
+ │                     │      cargo            needs cargo: https://rustup.rs                 │                       │ 
+ │                     │      appstore         needs mas: brew install mas                    │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  11 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
+          Rescan            Update all 2                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+15  │                     ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+39            Rescan              Update all 2                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan 
+"
+`;
+
+exports[`the gallery draws wizard, plugins at 200x60 1`] = `
+"  MACUP  9 PLUGINS  ALL                                                                                         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭───────────╮                                                                                 ╭───────────╮╭──────╮    
+    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM ↓2 │                                                                                 │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴───────────┴─────────────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 2  All installed 12                                                                                                 ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  13 more rows the same as the one above
+ │                                                             ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  ❯ ● brew             Homebrew                                       │                                                               │ 
+ │                                                             │    ● npm              npm (global)                                   │                                                               │ 
+ │                                                             │    ● pnpm             pnpm (global)                                  │                                                               │ 
+ │                                                             │      pip              needs pip3: brew install python                │                                                               │ 
+ │                                                             │      go               needs go: brew install go                      │                                                               │ 
+ │                                                             │      cargo            needs cargo: https://rustup.rs                 │                                                               │ 
+ │                                                             │      appstore         needs mas: brew install mas                    │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  21 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
+          Rescan            Update all 2                                                                                                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
+25  │                                                             ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
+60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan 
+"
+`;
+
 exports[`the gallery draws loading card, checking at 80x24 1`] = `
 "  MACUP  9 PLUGINS  ALL              R    D   S   ,   ?   A   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮    ╭───────────╮╭──────╮    
@@ -360,6 +471,102 @@ mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the gallery draws ALL, held back at 80x24 1`] = `
+"  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17     ! Checked 5 plugins, 3 outdated. 4… │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git            brew      2.40.0     2.43.0             - Skipped       │ 
+ │     ripgrep        brew      14.0.0                        ✔ Current       │ 
+ │     iterm2         brew                                    • Not installed │ 
+ │     typescript     npm       5.3.3      5.4.0      5.3.3   ≤ Pinned        │ 
+ │     turbo          pnpm                                    ✖ Failed        │ 
+ │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      │ 
+ │     Command Line…  xcode     15.0.0.0…                     ✔ Current       │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │     Safari17.5-2…  system                                  ↓ Outdated      │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
+       Rescan       Update all 3          Untrack         Update        
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
+ 6  │ │   Tracked 9  All installed 17      ! Checked 5 plugins, 3 outdated. 4… │ │ 
+23         Rescan         Update all 3            Untrack           Update         
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the gallery draws ALL, held back at 120x40 1`] = `
+"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮           ╭───────────╮╭──────╮    
+    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›        │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴───────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17                ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                        brew      2.40.0                 2.43.0             - Skipped       │ 
+ │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                     brew                                                • Not installed │ 
+ │     typescript                                 npm       5.3.3                  5.4.0      5.3.3   ≤ Pinned        │ 
+ │     turbo                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
+ │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  19 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
+          Rescan            Update all 3                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17                 ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+39            Rescan              Update all 3                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the gallery draws ALL, held back at 200x60 1`] = `
+"  MACUP  9 PLUGINS  ALL                                                                                         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                              ╭───────────╮╭──────╮    
+    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                              │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17                                                                                                ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                                                                                                        brew      2.40.0                 2.43.0             - Skipped       │ 
+ │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                                                                                                     brew                                                • Not installed │ 
+ │     typescript                                                                                                                 npm       5.3.3                  5.4.0      5.3.3   ≤ Pinned        │ 
+ │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
+ │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  39 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
+          Rescan            Update all 3                                                                                                                  Untrack               Update          
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17                                                                                                 ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+59            Rescan              Update all 3                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;
@@ -3380,10 +3587,10 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │     Name                     Installed  Latest     Pin     State           │ 
  │                                                                            │ 
   4 more rows the same as the one above
- │   ╭────────────────────────── NOT AVAILABLE ───────────────────────────╮   │ 
- │   │  The npm command is not installed. Install it, or disable npm in   │   │ 
- │   │  Settings (alt+,).                                                 │   │ 
- │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │    ╭────────────────────────── NOT AVAILABLE ──────────────────────────╮   │ 
+ │    │  The npm command is not installed. Install it with brew install   │   │ 
+ │    │  node, or disable npm in Settings (alt+,).                        │   │ 
+ │    ╰───────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -3409,9 +3616,9 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
- │               ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮              │ 
- │               │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │              │ 
- │               ╰─────────────────────────────────────────────────────────────────────────────────────╯              │ 
+ │   ╭────────────────────────────────────────────── NOT AVAILABLE ───────────────────────────────────────────────╮   │ 
+ │   │  The npm command is not installed. Install it with brew install node, or disable npm in Settings (alt+,).  │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3437,9 +3644,9 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
- │                                                       ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮                                                      │ 
- │                                                       │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │                                                      │ 
- │                                                       ╰─────────────────────────────────────────────────────────────────────────────────────╯                                                      │ 
+ │                                           ╭────────────────────────────────────────────── NOT AVAILABLE ───────────────────────────────────────────────╮                                           │ 
+ │                                           │  The npm command is not installed. Install it with brew install node, or disable npm in Settings (alt+,).  │                                           │ 
+ │                                           ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                           │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -5045,117 +5252,6 @@ mono:
 "
 `;
 
-exports[`the gallery draws wizard, plugins at 80x24 1`] = `
-"  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
-    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
- │ ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮─╯ │ 
- │ │                                                                      │   │ 
- │ │  ❯ ● brew             Homebrew                                       │   │ 
- │ │    ● npm              npm (global)                                   │   │ 
- │ │    ● pnpm             pnpm (global)                                  │   │ 
- │ │      pip              \`pip3\` was not found on PATH                   │   │ 
- │ │      go               \`go\` was not found on PATH                     │   │ 
- │ │      cargo            \`cargo\` was not found on PATH                  │   │ 
- │ │      appstore         \`mas\` was not found on PATH (install via: br…  │   │ 
- │ │                                                                      │   │ 
- │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
- │                                                                            │ 
-  3 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-       Rescan       Update all 2          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
-
-mono:
- 1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
- 6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 7  │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
-23         Rescan         Update all 2            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan 
-"
-`;
-
-exports[`the gallery draws wizard, plugins at 120x40 1`] = `
-"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭───────────╮ ╭───────────╮╭──────╮    
-    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM ↓2 │ │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴───────────┴─┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 2  All installed 12                 ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
- │                                                                                                                    │ 
-  3 more rows the same as the one above
- │                     ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                       │ 
- │                     │                                                                      │                       │ 
- │                     │  ❯ ● brew             Homebrew                                       │                       │ 
- │                     │    ● npm              npm (global)                                   │                       │ 
- │                     │    ● pnpm             pnpm (global)                                  │                       │ 
- │                     │      pip              \`pip3\` was not found on PATH                   │                       │ 
- │                     │      go               \`go\` was not found on PATH                     │                       │ 
- │                     │      cargo            \`cargo\` was not found on PATH                  │                       │ 
- │                     │      appstore         \`mas\` was not found on PATH (install via: br…  │                       │ 
- │                     │                                                                      │                       │ 
- │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
- │                                                                                                                    │ 
-  11 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-          Rescan            Update all 2                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan
-
-mono:
- 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-15  │                     ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
-39            Rescan              Update all 2                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan 
-"
-`;
-
-exports[`the gallery draws wizard, plugins at 200x60 1`] = `
-"  MACUP  9 PLUGINS  ALL                                                                                         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭───────╮╭───────────╮                                                                                 ╭───────────╮╭──────╮    
-    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ││ SYSTEM ↓2 │                                                                                 │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴───────┴┴───────────┴─────────────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 2  All installed 12                                                                                                 ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
- │                                                                                                                                                                                                    │ 
-  13 more rows the same as the one above
- │                                                             ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  ❯ ● brew             Homebrew                                       │                                                               │ 
- │                                                             │    ● npm              npm (global)                                   │                                                               │ 
- │                                                             │    ● pnpm             pnpm (global)                                  │                                                               │ 
- │                                                             │      pip              \`pip3\` was not found on PATH                   │                                                               │ 
- │                                                             │      go               \`go\` was not found on PATH                     │                                                               │ 
- │                                                             │      cargo            \`cargo\` was not found on PATH                  │                                                               │ 
- │                                                             │      appstore         \`mas\` was not found on PATH (install via: br…  │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
- │                                                                                                                                                                                                    │ 
-  21 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-          Rescan            Update all 2                                                                                                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan
-
-mono:
- 1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-25  │                                                             ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
-59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan 
-"
-`;
-
 exports[`the gallery draws wizard, scan at 80x24 1`] = `
 "  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
     ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
@@ -5855,102 +5951,6 @@ mono: tab #ffffff, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                      ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ │                                                        │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
-"
-`;
-
-exports[`the gallery draws ALL, held back at 80x24 1`] = `
-"  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮    
-    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17     ! Checked 5 plugins, 3 outdated. 4… │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   git            brew      2.40.0     2.43.0             - Skipped       │ 
- │     ripgrep        brew      14.0.0                        ✔ Current       │ 
- │     iterm2         brew                                    • Not installed │ 
- │     typescript     npm       5.3.3      5.4.0      5.3.3   ≤ Pinned        │ 
- │     turbo          pnpm                                    ✖ Failed        │ 
- │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      │ 
- │     Command Line…  xcode     15.0.0.0…                     ✔ Current       │ 
- │     macOS Sequoi…  system                                  ↓ Outdated      │ 
- │     Safari17.5-2…  system                                  ↓ Outdated      │ 
- │                                                                            │ 
-  3 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-       Rescan       Update all 3          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
-
-mono:
- 1   MACUP   9 PLUGINS   ALL               R     D     S     ,     ?     A     ✕   
- 6  │ │   Tracked 9  All installed 17      ! Checked 5 plugins, 3 outdated. 4… │ │ 
-23         Rescan         Update all 3            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
-"
-`;
-
-exports[`the gallery draws ALL, held back at 120x40 1`] = `
-"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮           ╭───────────╮╭──────╮    
-    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›        │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴───────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17                ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
- │ ❯   git                                        brew      2.40.0                 2.43.0             - Skipped       │ 
- │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
- │     iterm2                                     brew                                                • Not installed │ 
- │     typescript                                 npm       5.3.3                  5.4.0      5.3.3   ≤ Pinned        │ 
- │     turbo                                      pnpm                                                ✖ Failed        │ 
- │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
- │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
- │                                                                                                                    │ 
-  19 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-          Rescan            Update all 3                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
-
-mono:
- 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 9  All installed 17                 ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 3                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
-"
-`;
-
-exports[`the gallery draws ALL, held back at 200x60 1`] = `
-"  MACUP  9 PLUGINS  ALL                                                                                         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
-    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                              ╭───────────╮╭──────╮    
-    │ ALL ↓3 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                              │ + BUNDLES ││ INFO │    
- ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17                                                                                                ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
- │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
- │ ❯   git                                                                                                                        brew      2.40.0                 2.43.0             - Skipped       │ 
- │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
- │     iterm2                                                                                                                     brew                                                • Not installed │ 
- │     typescript                                                                                                                 npm       5.3.3                  5.4.0      5.3.3   ≤ Pinned        │ 
- │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
- │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
- │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
- │                                                                                                                                                                                                    │ 
-  39 more rows the same as the one above
- ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-          Rescan            Update all 3                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
-
-mono:
- 1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 9  All installed 17                                                                                                 ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 3                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;

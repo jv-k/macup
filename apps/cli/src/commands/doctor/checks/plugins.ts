@@ -11,6 +11,7 @@
  * @module
  */
 
+import { notOnPath } from '../../../plugins/install-hints';
 import { probe } from '../../../plugins/probe';
 import { pathTo } from '../../../plugins/registry';
 import type { Plugin } from '../../../plugins/types';
@@ -38,7 +39,7 @@ async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult
     return {
       level: 'warn',
       label: m.id,
-      detail: `\`${missing.join('`, `')}\` not on PATH — plugin unavailable`,
+      detail: `${notOnPath(missing)} — plugin unavailable`,
     };
   }
 

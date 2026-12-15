@@ -7,6 +7,7 @@
  */
 
 import { defaultCheck } from '../src/plugins/defaults';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   ListOptions,
   MutateOptions,
@@ -144,7 +145,7 @@ const xcode: Plugin = {
     elevates: ['install', 'update'],
   },
 
-  check: defaultCheck('xcode', ['mas', 'xcode-select', 'pkgutil']),
+  check: defaultCheck('xcode', ['mas', 'xcode-select', 'pkgutil'], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     const [app, clt] = await Promise.all([fetchXcodeApp(ctx), fetchCommandLineTools(ctx)]);

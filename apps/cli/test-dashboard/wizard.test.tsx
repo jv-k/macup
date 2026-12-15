@@ -32,9 +32,11 @@ describe('the first-run wizard (#673)', () => {
       // Plugins: the available ones ticked, an unavailable one greyed with its reason.
       await wizardSteps(view, 1);
       expect(rowOf(view, 'Homebrew')).toContain('● brew');
-      expect(rowOf(view, 'appstore')).toContain('`mas` was not found on PATH');
+      expect(rowOf(view, 'appstore')).toContain('needs mas: brew install mas');
       expect(rowOf(view, 'appstore')).not.toContain('●');
-      expect(view.styleOf('`mas` was not found')[0]?.fg).toBe(view.styleOf('Homebrew')[0]?.fg);
+      expect(view.styleOf('needs mas: brew install mas')[0]?.fg).toBe(
+        view.styleOf('Homebrew')[0]?.fg,
+      );
 
       // Scan: brew and npm found, and pnpm's failure says why without stopping them.
       view.hold();

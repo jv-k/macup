@@ -193,7 +193,7 @@ function noDriftLine(report: DriftReport): string {
  *           macup brew untrack --formula wget
  *           macup bundle update dev
  *     ✔ npm       no drift
- *     ? appstore  unavailable: `mas` was not found on PATH
+ *     ? appstore  unavailable: `mas` was not found on PATH (install with `brew install mas`)
  *     ? bundle "work"  unresolved: not cached, and only the bundle verbs fetch. …
  *
  *     3 packages drifted

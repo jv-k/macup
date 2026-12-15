@@ -106,10 +106,10 @@ export default function HomePage() {
           own surface in both light and dark mode instead of glaring. */}
       <div className="w-full max-w-3xl rounded-xl border border-fd-border bg-fd-card p-3 shadow-lg sm:p-4">
         <Image
-          src="/screenshot.png"
-          alt="macup --help"
-          width={760}
-          height={460}
+          src="/dashboard/overview.png"
+          alt="The macup Dashboard on the Homebrew tab: four tracked formulas, two of them outdated, with the plugin tabs above and the actions below"
+          width={1200}
+          height={720}
           priority
           className="w-full rounded-lg"
         />

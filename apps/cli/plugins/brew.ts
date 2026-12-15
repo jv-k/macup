@@ -10,6 +10,7 @@ import { runJson } from '../src/exec/json';
 import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
   LeavesOptions,
@@ -325,7 +326,7 @@ const brew: Plugin = {
     packageIdentity,
   },
 
-  check: defaultCheck('brew', ['brew']),
+  check: defaultCheck('brew', ['brew'], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     const onlyOutdated = opts.onlyOutdated ?? false;

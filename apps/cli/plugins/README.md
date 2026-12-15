@@ -28,7 +28,8 @@ A plugin is a TypeScript module that exports a `Plugin` conforming to
 [`src/plugins/types.ts`](../src/plugins/types.ts):
 
 ```ts
-import { ErrPluginUnavailable } from '../src/errors';
+import { defaultCheck } from '../src/plugins/defaults';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type { Plugin } from '../src/plugins/types';
 
 // Each entry declares one partition of this plugin's packages: its id (what
@@ -58,12 +59,8 @@ const brew: Plugin = {
       outdated: true,
     },
   },
-  /** @throws {@link ErrPluginUnavailable} when `brew` is not on PATH. */
-  async check(ctx) {
-    if (!ctx.exec.onPath('brew')) {
-      throw new ErrPluginUnavailable('brew', '`brew` not found on PATH');
-    }
-  },
+  // Throws ErrPluginUnavailable when `brew` is not on PATH, with its install hint.
+  check: defaultCheck('brew', ['brew'], INSTALL_HINTS),
   async list(ctx, opts) {
     /* call brew, parse JSON, return PackageStatus[] */
   },
@@ -112,6 +109,18 @@ catches this and continues with the remaining plugins, so one unavailable
 plugin doesn't abort a bulk operation.
 
 Any other errors propagate and abort the current command with exit 1.
+
+A plugin whose only requirement is its commands on PATH uses
+`defaultCheck(id, requires, hints)` from `src/plugins/defaults.ts`. Its third
+argument is optional: the install hint for each command, by command name. A
+command with a hint gets it in the reason, as in "`brew` was not found on PATH
+(install from https://brew.sh)". A command without one gets the bare message.
+The built-ins pass `INSTALL_HINTS` from `src/plugins/install-hints.ts`. That
+table is the one source of the hint text, and `macup plugins`, the wizard, the
+Dashboard, `macup doctor` and the not-on-PATH line of `diff`, `outdated` and
+`all` read it too. A new plugin whose command does not ship with macOS adds
+its line there. A hint is a page to install from (`{ from: 'https://brew.sh' }`)
+or a command that installs it (`{ run: 'brew install go' }`).
 
 ## Pins and skip
 

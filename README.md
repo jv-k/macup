@@ -140,8 +140,8 @@ plugins: 8 / 10 available  (platform: darwin)
   ✔ brew      Homebrew                          list, install, update, track, untrack  [formulas|casks]
   ✔ npm       npm (global)                      list, install, update, track, untrack
   ...
-  ✖ appstore  Mac App Store                     missing: mas
-  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
+  ✖ appstore  Mac App Store                     missing: mas (install with brew install mas)
+  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas (install with brew install mas)
   ...
 ```
 

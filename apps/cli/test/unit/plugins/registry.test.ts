@@ -94,7 +94,12 @@ describe('droppedByPath (#401)', () => {
   const tracked = [{ key: 'appstore' as const }, { key: 'npm' as const }];
 
   it.each([
-    ['named, off PATH and not in the registry', {}, [], ['`mas` not on PATH']],
+    [
+      'named, off PATH and not in the registry',
+      {},
+      [],
+      ['`mas` not on PATH (install with `brew install mas`)'],
+    ],
     ['not named by the applist', { configKeys: ['pnpm' as const] }, [], []],
     ['on another OS', { supportedOS: ['linux' as const] }, [], []],
     ['with every binary on PATH', { requires: ['npm'] }, [], []],

@@ -31,6 +31,7 @@
  */
 
 import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
+import { INSTALL_HINTS, type InstallHint, installWay } from '../plugins/install-hints';
 import {
   type HeldBackReason,
   type PolicyStore,
@@ -97,13 +98,18 @@ const seconds = (ms: number): string => {
   return `${s} ${s === 1 ? 'second' : 'seconds'}`;
 };
 
+/** "Install it", then the way to install the command when there is a hint. The dashboard quotes nothing. */
+const installIt = (hint: InstallHint | undefined): string =>
+  hint === undefined ? 'Install it' : `Install it ${installWay(hint, (cmd) => cmd)}`;
+
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
 /**
  * What a backend's failed check, search or info command says: what happened,
  * then the backend's own message as it gave it, and no key to press. An
  * unavailable backend names the command it misses, read again from `onPath`,
- * and that disabling the plugin in Settings stops its checks (ADR 0099).
+ * how to install it where the hint table says (#739), and that disabling the
+ * plugin in Settings stops its checks (ADR 0099).
  */
 export function problemText(
   plugin: Plugin,
@@ -117,7 +123,7 @@ export function problemText(
     const [what, fix] =
       missing === undefined
         ? [`The ${id} plugin is not available (${err.reason}).`, 'Fix that']
-        : [`The ${missing} command is not installed.`, 'Install it'];
+        : [`The ${missing} command is not installed.`, installIt(INSTALL_HINTS[missing])];
     return `${what} ${fix}, or disable ${id} in Settings (alt+${WINDOW_KEYS.settings}).`;
   }
   return `The ${id} ${doing} failed. ${errorMessage(err)}`;

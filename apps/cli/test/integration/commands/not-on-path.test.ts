@@ -50,7 +50,7 @@ describe('a backend the applist names and PATH dropped (#401)', () => {
     const found = rows(JSON.parse(run.stdout)).map((r) => [r.pluginId, r.reason]);
     expect(found).toEqual([
       ['brew', undefined],
-      ['npm', '`npm` not on PATH'],
+      ['npm', '`npm` not on PATH (install with `brew install node`)'],
     ]);
   });
 });
@@ -86,7 +86,11 @@ describe('the Composite with a tracked plugin off PATH (#741)', () => {
     const report = JSON.parse(result.stdout) as Report;
     const missing = report.plugins.filter((p) => p.status !== 'ran');
     expect(missing).toEqual([
-      { pluginId: 'go', status: 'unavailable', reason: '`go` not on PATH' },
+      {
+        pluginId: 'go',
+        status: 'unavailable',
+        reason: '`go` not on PATH (install with `brew install go`)',
+      },
     ]);
     // npm is off PATH too, but tracks nothing, so it adds no entry.
     const unrun = report.packages.filter((p) => p.pluginId !== 'brew');
@@ -104,7 +108,11 @@ describe('the Composite with a tracked plugin off PATH (#741)', () => {
     expect(lines).toContainEqual(
       expect.stringMatching(/^\? go\s+golang\.org\S+stringer\s+unavailable$/),
     );
-    expect(lines).toContainEqual(expect.stringMatching(/^\? go\s+unavailable: `go` not on PATH$/));
+    expect(lines).toContainEqual(
+      expect.stringMatching(
+        /^\? go\s+unavailable: `go` not on PATH \(install with `brew install go`\)$/,
+      ),
+    );
     expect(lines).toContain('Dry run: 1 planned, 1 unavailable');
   });
 

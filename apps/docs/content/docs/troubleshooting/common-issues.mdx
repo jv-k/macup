@@ -63,21 +63,21 @@ List every built-in plugin and the reason each unavailable one is skipped:
 macup plugins
 ```
 
-The report marks each plugin and names the missing binary:
+The report marks each plugin, names the missing binary and says how to install it:
 
 ```text
 plugins: 8 / 10 available  (platform: darwin)
 
   ✔ brew      Homebrew                          list, install, update, track, untrack  [formulas|casks]
   ...
-  ✖ appstore  Mac App Store                     missing: mas
-  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
+  ✖ appstore  Mac App Store                     missing: mas (install with brew install mas)
+  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas (install with brew install mas)
   ...
   ✔ all       All plugins                       list, install, update
 ```
 
-`missing: mas` means `mas` is not on `PATH`. Install it (`brew install mas`),
-open a new shell so `PATH` refreshes, then re-run `macup plugins` to confirm
+`missing: mas` means `mas` is not on `PATH`. Install it with the command in
+brackets (`brew install mas`), open a new shell so `PATH` refreshes, then re-run `macup plugins` to confirm
 the plugin flips to `✔`. The [plugins reference](/docs/reference/plugins) lists
 each plugin's required binary.
 

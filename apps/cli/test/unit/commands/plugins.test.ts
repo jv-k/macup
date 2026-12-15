@@ -228,4 +228,19 @@ describe('runPlugins (wiring)', () => {
     expect(out).toContain(`plugins: ${available + 1} / ${BUILTIN_PLUGINS.length + 1} available`);
     expect(out).toMatch(/✖\s+appstore\s+.*missing: mas/);
   });
+
+  it('says how to install each missing command, on a clean Mac (#739)', async () => {
+    // Only the commands macOS ships are on PATH.
+    const shipped = ['xcode-select', 'pkgutil', 'softwareupdate'];
+    const deps = {
+      registry: [],
+      platform: 'darwin',
+      exec: { onPath: (b: string) => shipped.includes(b) },
+      color: false,
+    } as unknown as CliDeps;
+    const out = await render(deps);
+    expect(out).toMatch(/✖\s+brew\s+.*missing: brew \(install from https:\/\/brew\.sh\)$/m);
+    expect(out).toMatch(/✖\s+npm\s+.*missing: npm \(install with brew install node\)$/m);
+    expect(out).toMatch(/✖\s+xcode\s+.*missing: mas \(install with brew install mas\)$/m);
+  });
 });

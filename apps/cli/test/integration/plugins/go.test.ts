@@ -61,6 +61,14 @@ describe('go plugin — check()', () => {
   it('resolves when go is on PATH', async () => {
     await expect(goPlugin.check(ctx([]))).resolves.toBeUndefined();
   });
+
+  it('says how to install go when it is missing (#739)', async () => {
+    const err = await goPlugin.check(ctx([], [])).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ErrPluginUnavailable);
+    expect((err as ErrPluginUnavailable).reason).toBe(
+      '`go` was not found on PATH (install with `brew install go`)',
+    );
+  });
 });
 
 describe('go plugin — list()', () => {

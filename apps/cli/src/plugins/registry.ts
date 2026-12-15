@@ -19,6 +19,7 @@ import systemPlugin from '../../plugins/system';
 import xcodePlugin from '../../plugins/xcode';
 import type { ApplistKey } from '../config/schema';
 import { isOnPath, pathTo } from '../exec/on-path';
+import { notOnPath } from './install-hints';
 import type { Plugin } from './types';
 
 /** The two machine facts registry filtering depends on, injected so it is testable. */
@@ -82,7 +83,7 @@ export function splitDisabled(
 export interface DroppedBackend {
   readonly pluginId: string;
   readonly displayName: string;
-  /** Which binaries are missing: `` `mas` not on PATH ``. */
+  /** Which binaries are missing, and how to install each: `` `mas` not on PATH (install with `brew install mas`) ``. */
   readonly reason: string;
 }
 
@@ -109,8 +110,7 @@ export function droppedByPath(
     if (!m.configKeys.some((key) => named.has(key))) return [];
     const missing = m.requires.filter((bin) => !deps.onPath(bin));
     if (missing.length === 0) return [];
-    const bins = missing.map((bin) => `\`${bin}\``).join(', ');
-    return [{ pluginId: m.id, displayName: m.displayName, reason: `${bins} not on PATH` }];
+    return [{ pluginId: m.id, displayName: m.displayName, reason: notOnPath(missing) }];
   });
 }
 

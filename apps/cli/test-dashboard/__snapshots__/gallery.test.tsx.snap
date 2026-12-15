@@ -3380,10 +3380,10 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │     Name                     Installed  Latest     Pin     State           │ 
  │                                                                            │ 
   4 more rows the same as the one above
- │   ╭────────────────────────── NOT AVAILABLE ───────────────────────────╮   │ 
- │   │  The npm command is not installed. Install it, or disable npm in   │   │ 
- │   │  Settings (alt+,).                                                 │   │ 
- │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │    ╭────────────────────────── NOT AVAILABLE ──────────────────────────╮   │ 
+ │    │  The npm command is not installed. Install it with brew install   │   │ 
+ │    │  node, or disable npm in Settings (alt+,).                        │   │ 
+ │    ╰───────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -3409,9 +3409,9 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
- │               ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮              │ 
- │               │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │              │ 
- │               ╰─────────────────────────────────────────────────────────────────────────────────────╯              │ 
+ │   ╭────────────────────────────────────────────── NOT AVAILABLE ───────────────────────────────────────────────╮   │ 
+ │   │  The npm command is not installed. Install it with brew install node, or disable npm in Settings (alt+,).  │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3437,9 +3437,9 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
- │                                                       ╭─────────────────────────────────── NOT AVAILABLE ───────────────────────────────────╮                                                      │ 
- │                                                       │  The npm command is not installed. Install it, or disable npm in Settings (alt+,).  │                                                      │ 
- │                                                       ╰─────────────────────────────────────────────────────────────────────────────────────╯                                                      │ 
+ │                                           ╭────────────────────────────────────────────── NOT AVAILABLE ───────────────────────────────────────────────╮                                           │ 
+ │                                           │  The npm command is not installed. Install it with brew install node, or disable npm in Settings (alt+,).  │                                           │ 
+ │                                           ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                           │ 
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -5057,10 +5057,10 @@ exports[`the gallery draws wizard, plugins at 80x24 1`] = `
  │ │  ❯ ● brew             Homebrew                                       │   │ 
  │ │    ● npm              npm (global)                                   │   │ 
  │ │    ● pnpm             pnpm (global)                                  │   │ 
- │ │      pip              \`pip3\` was not found on PATH                   │   │ 
- │ │      go               \`go\` was not found on PATH                     │   │ 
- │ │      cargo            \`cargo\` was not found on PATH                  │   │ 
- │ │      appstore         \`mas\` was not found on PATH (install via: br…  │   │ 
+ │ │      pip              \`pip3\` was not found on PATH (install with \`…  │   │ 
+ │ │      go               \`go\` was not found on PATH (install with \`br…  │   │ 
+ │ │      cargo            \`cargo\` was not found on PATH (install from …  │   │ 
+ │ │      appstore         \`mas\` was not found on PATH (install with \`b…  │   │ 
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
@@ -5096,10 +5096,10 @@ exports[`the gallery draws wizard, plugins at 120x40 1`] = `
  │                     │  ❯ ● brew             Homebrew                                       │                       │ 
  │                     │    ● npm              npm (global)                                   │                       │ 
  │                     │    ● pnpm             pnpm (global)                                  │                       │ 
- │                     │      pip              \`pip3\` was not found on PATH                   │                       │ 
- │                     │      go               \`go\` was not found on PATH                     │                       │ 
- │                     │      cargo            \`cargo\` was not found on PATH                  │                       │ 
- │                     │      appstore         \`mas\` was not found on PATH (install via: br…  │                       │ 
+ │                     │      pip              \`pip3\` was not found on PATH (install with \`…  │                       │ 
+ │                     │      go               \`go\` was not found on PATH (install with \`br…  │                       │ 
+ │                     │      cargo            \`cargo\` was not found on PATH (install from …  │                       │ 
+ │                     │      appstore         \`mas\` was not found on PATH (install with \`b…  │                       │ 
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
@@ -5135,10 +5135,10 @@ exports[`the gallery draws wizard, plugins at 200x60 1`] = `
  │                                                             │  ❯ ● brew             Homebrew                                       │                                                               │ 
  │                                                             │    ● npm              npm (global)                                   │                                                               │ 
  │                                                             │    ● pnpm             pnpm (global)                                  │                                                               │ 
- │                                                             │      pip              \`pip3\` was not found on PATH                   │                                                               │ 
- │                                                             │      go               \`go\` was not found on PATH                     │                                                               │ 
- │                                                             │      cargo            \`cargo\` was not found on PATH                  │                                                               │ 
- │                                                             │      appstore         \`mas\` was not found on PATH (install via: br…  │                                                               │ 
+ │                                                             │      pip              \`pip3\` was not found on PATH (install with \`…  │                                                               │ 
+ │                                                             │      go               \`go\` was not found on PATH (install with \`br…  │                                                               │ 
+ │                                                             │      cargo            \`cargo\` was not found on PATH (install from …  │                                                               │ 
+ │                                                             │      appstore         \`mas\` was not found on PATH (install with \`b…  │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 

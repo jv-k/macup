@@ -8,6 +8,7 @@
 import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
   ListOptions,
@@ -163,7 +164,7 @@ const pip: Plugin = {
     },
   },
 
-  check: defaultCheck('pip', [PIP]),
+  check: defaultCheck('pip', [PIP], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);

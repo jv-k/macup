@@ -8,6 +8,7 @@
 import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
+import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
   ListOptions,
@@ -89,7 +90,7 @@ const pnpm: Plugin = {
     },
   },
 
-  check: defaultCheck('pnpm', ['pnpm']),
+  check: defaultCheck('pnpm', ['pnpm'], INSTALL_HINTS),
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);

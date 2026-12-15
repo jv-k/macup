@@ -36,6 +36,7 @@ import { buildCompositeCommand, unavailableHere } from '../commands/composite';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { nounCommands } from '../commands/nouns';
 import { ErrPluginDisabled, ErrUsage, MacupError } from '../errors';
+import { INSTALL_HINTS, withHint } from '../plugins/install-hints';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
@@ -187,7 +188,8 @@ async function start(
     if (disabled.has(id)) continue;
     for (const bin of requires) {
       if (!deps.exec.onPath(bin)) {
-        console.warn(logui.warning(`Plugin "${id}" unavailable: \`${bin}\` not found on PATH.`));
+        const missing = withHint(`\`${bin}\` not found on PATH`, INSTALL_HINTS[bin]);
+        console.warn(logui.warning(`Plugin "${id}" unavailable: ${missing}.`));
       }
     }
   }

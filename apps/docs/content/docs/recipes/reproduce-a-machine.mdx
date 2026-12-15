@@ -114,17 +114,17 @@ the Command Line Tools, Homebrew and `mas` first, then macup.
 Put the applist in place before you run `macup` with no arguments for the
 first time. With no applist at the default path, bare `macup` opens the
 first-run wizard, and the wizard scans the new Mac and writes its own applist
-there. A later `cp` then overwrites that file, and `ln -s` fails because the
-file exists.
+there. A later copy then overwrites that file, and a symlink fails because
+the file exists.
 
 ```bash
 mkdir -p ~/.config/macup
 cp ~/dotfiles/macup/applist.yaml ~/.config/macup/applist.yaml
 ```
 
-To read the dotfiles copy in place, set `MACUP_APPLIST` to it instead. The
-file must exist: when it does not, each macup command stops with an error
-that names the path.
+To read the dotfiles copy in place, set `MACUP_APPLIST` to it instead, as
+[Track what you have](/docs/getting-started/set-up#track-what-you-have)
+shows.
 
 </Step>
 

@@ -30,9 +30,8 @@ Verify it runs:
 macup --version
 ```
 
-No Homebrew? `npm i -g macup` installs the same binary, and Node starts it.
-See [Installation](/docs/getting-started/installation) for pnpm, bun, npx and
-the release binary.
+For npm, pnpm, bun, npx or the release binary, see
+[Installation](/docs/getting-started/installation).
 
 </Step>
 
@@ -52,15 +51,10 @@ offers starter bundles. After that, `macup` opens the dashboard: every package
 you track, across every plugin, with the verbs one key away.
 [The dashboard](/docs/dashboard) covers every key.
 
-<Callout type="info">
-  For Homebrew formulas the scan tracks what `brew leaves` reports: the ones
-  that no other formula needs. A formula you installed on purpose that another
-  formula also needs is left out. Add it with `macup brew track <name>`.
-</Callout>
-
 On the command line, `macup init` runs the same scan.
-[Set up macup](/docs/getting-started/set-up) covers what the scan tracks, and
-how to untrack what you do not want.
+[Track what you have](/docs/getting-started/set-up#track-what-you-have)
+covers what the scan tracks and leaves out, and how to untrack what you do
+not want.
 
 </Step>
 
@@ -100,11 +94,10 @@ macup brew update
 ```
 
 <Callout type="info">
-  `macup brew update` upgrades only your tracked, outdated formulas. Add
-  `--cask` for casks, and `--all` for every outdated formula, tracked or not.
-  `macup all update` upgrades every outdated package of every plugin. See
-  [Your first update](/docs/getting-started/set-up#5-your-first-update) for
-  the whole table, and [Safe updates](/docs/guides/safe-updates).
+  `macup brew update` covers only your tracked formulas. To see what each
+  update command covers, read
+  [Your first update](/docs/getting-started/set-up#your-first-update), and
+  [Safe updates](/docs/guides/safe-updates).
 </Callout>
 
 </Step>

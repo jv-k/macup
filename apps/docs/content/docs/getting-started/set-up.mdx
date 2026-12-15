@@ -7,24 +7,26 @@ description: Go from the Mac you have to a setup that stays current, on a Mac in
 
 This guide starts from the Mac in front of you and ends with a setup that
 keeps itself current. Find your Mac in the table, then read the steps from the
-top. Each step says which Macs it is for. Skip a step that does not name yours.
+top. Steps 3 and 4 are different on each Mac, so they have a tab for each.
+Pick your Mac in step 3, and step 4 shows the same Mac.
 
 ## Which Mac do you have?
 
-| Your Mac | What it has | Your steps |
-| --- | --- | --- |
-| A Mac in use | Homebrew or npm, and the packages you installed over time | 2, 3, 5, 6 |
-| A clean Mac | Nothing yet: no Command Line Tools, no Homebrew, no Node | 1, 2, 3, 5, 6 |
-| A new Mac with an applist or a team bundle | An `applist.yaml` in your dotfiles, or the name or URL of a bundle | 1 to 6 |
+| Your Mac | What it has |
+| --- | --- |
+| A Mac in use | Homebrew or npm, and the packages you installed over time |
+| A clean Mac | Nothing yet: no Command Line Tools, no Homebrew, no Node |
+| A new Mac | An `applist.yaml` in your dotfiles, or the name or URL of a team bundle |
 
 <Steps>
 
 <Step>
 
-### 1. Install the tools macup needs
+### Install the tools macup needs
 
-This step is for a clean Mac and a new Mac. If the Mac already has Homebrew
-and `mas`, go to step 2.
+This step is for a clean Mac and a new Mac. On a Mac in use, check that `mas`
+is installed: `command -v mas` prints its path. If it prints nothing, install
+`mas` and sign in to the App Store app, as this step shows. Then go to step 2.
 
 macup runs the package managers on your Mac. It does not install them, so
 install them first, in this order.
@@ -69,7 +71,7 @@ it says how to install that command:
 
 <Step>
 
-### 2. Install macup
+### Install macup
 
 This step is for every Mac.
 
@@ -101,11 +103,13 @@ gives the commands, including the `sudo` step.
 
 <Step>
 
-### 3. Track what you have
+### Track what you have
 
-This step is for every Mac. What you do depends on the Mac.
+This step is for every Mac, and it is different on each. Pick your Mac.
 
-#### A Mac in use or a clean Mac
+<Tabs groupId="mac" persist items={['A Mac in use', 'A clean Mac', 'A new Mac']}>
+
+<Tab value="A Mac in use">
 
 Run `macup` with no arguments:
 
@@ -123,9 +127,8 @@ macup finds no applist at `~/.config/macup/applist.yaml`, so it opens the
 - Scan asks each ticked plugin what is installed, and shows how many packages
   it found. Press `space` to accept or reject a plugin's whole list.
 - Bundles offers three [starter bundles](/docs/guides/bundles#starter-bundles).
-  On a clean Mac, tick one to get a first set of tools.
-- Review shows what the wizard will write. Press `enter` to write the applist
-  and install the bundles you ticked.
+  Tick none to track only what the Mac has.
+- Review shows what the wizard will write. Press `enter` to write the applist.
 
 For Homebrew, the scan tracks every cask, and the formulas that `brew leaves`
 lists: the ones that no other formula needs. A formula you installed on
@@ -143,17 +146,47 @@ line, or in the dashboard: press `space` to mark its row, then press `alt+t`.
 macup brew untrack <name>
 ```
 
-To skip the wizard, press `q`. macup then writes an empty applist, and
+To skip the wizard, press `q`, then `y`. macup writes an empty applist, and
 `macup setup` opens the wizard again when you are ready.
 
-#### A new Mac with an applist in your dotfiles
+</Tab>
 
-Put the applist in place before you run `macup` with no arguments. If
-`macup` runs first, the wizard scans the new Mac and writes its own applist
-at the default path. A later copy then overwrites that file, or a symlink
-fails because the file exists.
+<Tab value="A clean Mac">
 
-Copy the applist to the default path:
+Run `macup` with no arguments:
+
+```bash
+macup
+```
+
+macup finds no applist at `~/.config/macup/applist.yaml`, so it opens the
+[first-run wizard](/docs/getting-started/first-run) over the dashboard. Press
+`enter` to go to the next step of the wizard.
+
+- Plugins ticks each plugin whose command is on your PATH. A plugin whose
+  command you did not install in step 1 is greyed out, and its row says how
+  to install the command.
+- Scan asks each ticked plugin what is installed. On a clean Mac it finds
+  little more than what step 1 installed.
+- Bundles offers three [starter bundles](/docs/guides/bundles#starter-bundles):
+  `cli-essentials` for command-line tools, `web-dev` for web work and
+  `design` for design apps. Press `space` to tick the ones you want.
+- Review shows what the wizard will write. Press `enter` to write the applist
+  and install the bundles you ticked.
+
+To skip the wizard, press `q`, then `y`. macup writes an empty applist, and
+`macup setup` opens the wizard again when you are ready.
+
+</Tab>
+
+<Tab value="A new Mac">
+
+Do not run `macup` with no arguments yet. With no applist at the default
+path, `macup` opens the first-run wizard, and the wizard scans the new Mac and
+writes its own applist there. A later copy then overwrites that file, and a
+symlink fails because the file exists.
+
+With an applist in your dotfiles, copy it to the default path:
 
 ```bash
 mkdir -p ~/.config/macup
@@ -172,25 +205,47 @@ dotfiles before you set it.
 
 `macup config` shows the applist macup reads, and whether it is valid.
 
-#### A new Mac with a team bundle
+With a team bundle, there is nothing to put in place. Step 4 installs the
+bundle and writes your applist. To also track what the Mac came with, run
+`macup setup` after step 4. It adds what it finds to the applist.
 
-Do not run `macup` with no arguments yet. Step 4 installs the bundle and
-writes your applist. After that, `macup` opens the dashboard and not the
-wizard. If you also want to track what the Mac came with, run `macup setup`
-later. It adds what it finds to the applist.
+</Tab>
+
+</Tabs>
 
 </Step>
 
 <Step>
 
-### 4. Install what you track
+### Install what you track
 
-This step is for a new Mac. On a Mac in use or a clean Mac, the wizard
-already installed the bundles you ticked, so go to step 5.
+This step is for every Mac, and it is different on each.
 
-#### From an applist
+<Tabs groupId="mac" persist items={['A Mac in use', 'A clean Mac', 'A new Mac']}>
 
-Preview the install. A dry run prints each command and runs none:
+<Tab value="A Mac in use">
+
+There is nothing to install. What the wizard tracked is already on this Mac.
+Go to step 5.
+
+</Tab>
+
+<Tab value="A clean Mac">
+
+The wizard installed the starter bundles you ticked. To install another one
+later, do a dry run first. It prints each command and runs none:
+
+```bash
+macup bundle install web-dev --dry-run
+macup bundle install web-dev
+```
+
+</Tab>
+
+<Tab value="A new Mac">
+
+With an applist, do a dry run of the install first. It prints each command
+and runs none:
 
 ```bash
 macup all install --dry-run
@@ -198,7 +253,7 @@ macup all install --dry-run
 
 Each package gets a line that says `planned`. A package whose plugin's
 command is missing says `unavailable`, and the line under it says how to
-install that command. Install it, then run the preview again. When the plan
+install that command. Install it, then do the dry run again. When the plan
 looks right, install:
 
 ```bash
@@ -213,10 +268,8 @@ A new Mac cannot install those. `macup doctor` names them, and
 [Reproduce a machine](/docs/recipes/reproduce-a-machine) shows how to add
 their App Store IDs.
 
-#### From a team bundle
-
-A bundle reference is a name, a URL, or a GitHub spec such as
-`acme/tooling/bundles/team-baseline`. A preview never reaches the network, so
+With a team bundle, the reference is a name, a URL, or a GitHub spec such as
+`acme/tooling/bundles/team-baseline`. A dry run never reaches the network, so
 fetch a remote bundle into the cache first:
 
 ```bash
@@ -224,7 +277,7 @@ macup bundle fetch acme/tooling/bundles/team-baseline
 macup bundle install acme/tooling/bundles/team-baseline --dry-run
 ```
 
-The preview says, for each package, whether it is `planned`, already
+The dry run says, for each package, whether it is `planned`, already
 installed, or `unavailable`. Then install the bundle:
 
 ```bash
@@ -235,11 +288,15 @@ macup installs what the Mac does not have, and adds the bundle under
 `bundles:` in a new applist. See
 [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle).
 
+</Tab>
+
+</Tabs>
+
 </Step>
 
 <Step>
 
-### 5. Your first update
+### Your first update
 
 This step is for every Mac.
 
@@ -251,7 +308,7 @@ macup outdated
 
 Then choose the command by how much you want to change:
 
-| Command | What it upgrades |
+| Command | What it updates |
 | --- | --- |
 | `macup <plugin> update` | The tracked packages of one plugin that are outdated. For `brew`, tracked formulas only. Add `--cask` for casks. |
 | `macup <plugin> update --all` | Every outdated package of one plugin, tracked or not. For `brew`, formulas only. Add `--cask` for casks. |
@@ -274,9 +331,9 @@ macup brew skip <name>
 
 If an update breaks something, `macup undo --run` puts the packages of the
 last update run back to the versions they had before it. It can do this for
-npm, pnpm and pip. Homebrew, App Store, Xcode and macOS updates cannot go
-back, and the report names each one with the version it had. Preview the
-undo first:
+npm, pnpm and pip. Updates from the other plugins cannot go back, and the
+report names each one with the version it had. Do a dry run of the undo
+first:
 
 ```bash
 macup undo --run --dry-run
@@ -290,7 +347,7 @@ See [Safe updates](/docs/guides/safe-updates) and
 
 <Step>
 
-### 6. Keep it current
+### Keep it current
 
 This step is for every Mac. The wizard's Review step names the first three
 commands.

@@ -92,7 +92,7 @@ describe('the wizard through the DashboardSession (#673)', () => {
 
     expect(await session.availability('appstore')).toEqual({
       kind: 'unavailable',
-      reason: '`mas` was not found on PATH (install with `brew install mas`)',
+      reason: 'needs mas: brew install mas',
     });
     const brew = await session.scan('brew');
     const pnpm = await session.scan('pnpm');

@@ -21,6 +21,13 @@ an applist with `--applist` or `$MACUP_APPLIST` and that file is missing,
 macup stops with an error instead, because a named file that is not there is
 more likely a typo.
 
+<Callout type="info">
+  On a new Mac with an applist in your dotfiles, put the applist in place
+  before the first `macup`. Otherwise the wizard writes its own applist at
+  the default path. [Set up macup](/docs/getting-started/set-up) gives the
+  order for each kind of Mac.
+</Callout>
+
 ## The steps
 
 Press `enter` to go on to the next step and `esc` to go back one.
@@ -56,32 +63,34 @@ you now track.
 
 This is the Plugins step in an 80 by 24 terminal, from the dashboard's test
 gallery. `pip`, `go`, `cargo` and `appstore` are greyed out because their
-commands are not installed. The row is too narrow for the whole install hint,
-so it is cut, and `macup plugins` prints all of it:
+commands are not installed, and each row says how to install the command.
+The `✕` in the window's top edge asks whether to skip setup, as `q` does:
 
 ```text
-  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S
-
- ╭─ Showing from all plugins ─────────────────────────────────────────────────╮
- │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │
- │     Name           Plugin    Installed  Latest     Pin     State           │
- │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────────────╮   │
+  MACUP  9 PLUGINS  ALL             R   D   S   ,   ?   A   ✕
+    ╭────────╮╭──────╮╭─────╮╭──────╮╭─────╮╭────╮     ╭───────────╮╭──────╮
+    │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │
+ ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮
+ │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │
+ │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │
+ │ ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮─╯ │
  │ │                                                                      │   │
  │ │  ❯ ● brew             Homebrew                                       │   │
  │ │    ● npm              npm (global)                                   │   │
  │ │    ● pnpm             pnpm (global)                                  │   │
- │ │      pip              `pip3` was not found on PATH (install with `…  │   │
- │ │      go               `go` was not found on PATH (install with `br…  │   │
- │ │      cargo            `cargo` was not found on PATH (install from …  │   │
- ╰─│      appstore         `mas` was not found on PATH (install with `b…  │───╯
-   │                                                                      │
- ╭─╰──────────────────────────────────────────────────────────────────────╯───╮
- │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │
- ├────────────────────────────────────────────────────────────────────────────┤
- │  UNTRACKED   SYSTEM                                                        │
- ╰────────────────────────────────────────────────────────────────────────────╯
- ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.
-  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
+ │ │      pip              needs pip3: brew install python                │   │
+ │ │      go               needs go: brew install go                      │   │
+ │ │      cargo            needs cargo: https://rustup.rs                 │   │
+ │ │      appstore         needs mas: brew install mas                    │   │
+ │ │                                                                      │   │
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │
+ │                                                                            │
+ │                                                                            │
+ │                                                                            │
+ │                                                                            │
+ ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯
+       Rescan       Update all 2          Untrack         Update
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
 ```
 
 ## Skipping setup

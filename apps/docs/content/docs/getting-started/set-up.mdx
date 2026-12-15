@@ -1,0 +1,354 @@
+---
+title: Set up macup
+description: Go from the Mac you have to a setup that stays current, on a Mac in use, a clean Mac, or a new Mac with an applist or a team bundle.
+---
+
+# Set up macup
+
+This guide starts from the Mac in front of you and ends with a setup that
+keeps itself current. Find your Mac in the table, then read the steps from the
+top. Each step says which Macs it is for. Skip a step that does not name yours.
+
+## Which Mac do you have?
+
+| Your Mac | What it has | Your steps |
+| --- | --- | --- |
+| A Mac in use | Homebrew or npm, and the packages you installed over time | 2, 3, 5, 6 |
+| A clean Mac | Nothing yet: no Command Line Tools, no Homebrew, no Node | 1, 2, 3, 5, 6 |
+| A new Mac with an applist or a team bundle | An `applist.yaml` in your dotfiles, or the name or URL of a bundle | 1 to 6 |
+
+<Steps>
+
+<Step>
+
+### 1. Install the tools macup needs
+
+This step is for a clean Mac and a new Mac. If the Mac already has Homebrew
+and `mas`, go to step 2.
+
+macup runs the package managers on your Mac. It does not install them, so
+install them first, in this order.
+
+Install the Command Line Tools. Homebrew needs them, and they include `git`:
+
+```bash
+xcode-select --install
+```
+
+A window opens. Click Install and wait until it finishes.
+
+Install Homebrew with the command from [brew.sh](https://brew.sh):
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+On Apple silicon, the installer ends with a "Next steps" list of commands that
+put `brew` on your PATH. Run them, then open a new terminal tab.
+
+Install `mas`, the command line for the Mac App Store. The `appstore` and
+`xcode` plugins need it:
+
+```bash
+brew install mas
+```
+
+Open the App Store app and sign in. `mas` cannot sign in for you, and it
+installs apps only while you are signed in.
+
+Install the other package managers only if you use them: `node` for npm,
+`pnpm`, `python` for pip, `go` and `rustup` for cargo. After step 2,
+`macup plugins` lists each plugin, and for a plugin whose command is missing
+it says how to install that command:
+
+```text
+  ✖ go        go (global)                       missing: go (install with brew install go)
+```
+
+</Step>
+
+<Step>
+
+### 2. Install macup
+
+This step is for every Mac.
+
+Install macup with Homebrew. Homebrew installs one binary that needs no Node,
+and adds tab completion for zsh, bash and fish:
+
+```bash
+brew install jv-k/tap/macup
+```
+
+On a Mac in use that has Node but no Homebrew, install it with npm instead.
+npm installs the same binary, and Node starts it:
+
+```bash
+npm i -g macup
+```
+
+Check that it runs:
+
+```bash
+macup --version
+```
+
+A Mac with no Homebrew and no Node can use the release binary.
+[The release binary](/docs/getting-started/installation#the-release-binary)
+gives the commands, including the `sudo` step.
+
+</Step>
+
+<Step>
+
+### 3. Track what you have
+
+This step is for every Mac. What you do depends on the Mac.
+
+#### A Mac in use or a clean Mac
+
+Run `macup` with no arguments:
+
+```bash
+macup
+```
+
+macup finds no applist at `~/.config/macup/applist.yaml`, so it opens the
+[first-run wizard](/docs/getting-started/first-run) over the dashboard. Press
+`enter` to go to the next step of the wizard.
+
+- Plugins ticks each plugin whose command is on your PATH. A plugin whose
+  command is missing is greyed out, and its row says how to install the
+  command.
+- Scan asks each ticked plugin what is installed, and shows how many packages
+  it found. Press `space` to accept or reject a plugin's whole list.
+- Bundles offers three [starter bundles](/docs/guides/bundles#starter-bundles).
+  On a clean Mac, tick one to get a first set of tools.
+- Review shows what the wizard will write. Press `enter` to write the applist
+  and install the bundles you ticked.
+
+For Homebrew, the scan tracks every cask, and the formulas that `brew leaves`
+lists: the ones that no other formula needs. A formula you installed on
+purpose that another formula also needs is left out. The Scan step says so.
+Track one of these formulas yourself:
+
+```bash
+macup brew track <name>
+```
+
+The scan may track more than you want. Untrack a package from the command
+line, or in the dashboard: press `space` to mark its row, then press `alt+t`.
+
+```bash
+macup brew untrack <name>
+```
+
+To skip the wizard, press `q`. macup then writes an empty applist, and
+`macup setup` opens the wizard again when you are ready.
+
+#### A new Mac with an applist in your dotfiles
+
+Put the applist in place before you run `macup` with no arguments. If
+`macup` runs first, the wizard scans the new Mac and writes its own applist
+at the default path. A later copy then overwrites that file, or a symlink
+fails because the file exists.
+
+Copy the applist to the default path:
+
+```bash
+mkdir -p ~/.config/macup
+cp ~/dotfiles/macup/applist.yaml ~/.config/macup/applist.yaml
+```
+
+Or point macup at the copy in your dotfiles. Add this line to `~/.zshrc`:
+
+```bash
+export MACUP_APPLIST="$HOME/dotfiles/macup/applist.yaml"
+```
+
+`$MACUP_APPLIST` must name a file that exists. When the file is not there,
+each macup command stops with an error that names the path. Clone your
+dotfiles before you set it.
+
+`macup config` shows the applist macup reads, and whether it is valid.
+
+#### A new Mac with a team bundle
+
+Do not run `macup` with no arguments yet. Step 4 installs the bundle and
+writes your applist. After that, `macup` opens the dashboard and not the
+wizard. If you also want to track what the Mac came with, run `macup setup`
+later. It adds what it finds to the applist.
+
+</Step>
+
+<Step>
+
+### 4. Install what you track
+
+This step is for a new Mac. On a Mac in use or a clean Mac, the wizard
+already installed the bundles you ticked, so go to step 5.
+
+#### From an applist
+
+Preview the install. A dry run prints each command and runs none:
+
+```bash
+macup all install --dry-run
+```
+
+Each package gets a line that says `planned`. A package whose plugin's
+command is missing says `unavailable`, and the line under it says how to
+install that command. Install it, then run the preview again. When the plan
+looks right, install:
+
+```bash
+macup all install
+```
+
+`all install` asks before it starts. App Store apps install as root, so a
+run that installs one asks for your password once.
+
+An applist written by an older macup can list App Store apps by name alone.
+A new Mac cannot install those. `macup doctor` names them, and
+[Reproduce a machine](/docs/recipes/reproduce-a-machine) shows how to add
+their App Store IDs.
+
+#### From a team bundle
+
+A bundle reference is a name, a URL, or a GitHub spec such as
+`acme/tooling/bundles/team-baseline`. A preview never reaches the network, so
+fetch a remote bundle into the cache first:
+
+```bash
+macup bundle fetch acme/tooling/bundles/team-baseline
+macup bundle install acme/tooling/bundles/team-baseline --dry-run
+```
+
+The preview says, for each package, whether it is `planned`, already
+installed, or `unavailable`. Then install the bundle:
+
+```bash
+macup bundle install acme/tooling/bundles/team-baseline
+```
+
+macup installs what the Mac does not have, and adds the bundle under
+`bundles:` in a new applist. See
+[Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle).
+
+</Step>
+
+<Step>
+
+### 5. Your first update
+
+This step is for every Mac.
+
+See what is outdated across every plugin:
+
+```bash
+macup outdated
+```
+
+Then choose the command by how much you want to change:
+
+| Command | What it upgrades |
+| --- | --- |
+| `macup <plugin> update` | The tracked packages of one plugin that are outdated. For `brew`, tracked formulas only. Add `--cask` for casks. |
+| `macup <plugin> update --all` | Every outdated package of one plugin, tracked or not. For `brew`, formulas only. Add `--cask` for casks. |
+| `macup all update` | Every outdated package of every plugin, tracked or not: formulas, casks, App Store apps, Xcode and macOS updates. It asks before it starts, and asks for your password once for the App Store, Xcode and macOS updates. |
+
+Add `--dry-run` to any of them to see the commands first:
+
+```bash
+macup all update --dry-run
+```
+
+Hold back a package you do not trust yet. A pin sets the highest version it
+may move to. A skip leaves it out of every update. Pins and skips apply to
+all three commands.
+
+```bash
+macup brew pin <name> <version>
+macup brew skip <name>
+```
+
+If an update breaks something, `macup undo --run` puts the packages of the
+last update run back to the versions they had before it. It can do this for
+npm, pnpm and pip. Homebrew, App Store, Xcode and macOS updates cannot go
+back, and the report names each one with the version it had. Preview the
+undo first:
+
+```bash
+macup undo --run --dry-run
+macup undo --run
+```
+
+See [Safe updates](/docs/guides/safe-updates) and
+[Selective updates](/docs/concepts/selective-updates).
+
+</Step>
+
+<Step>
+
+### 6. Keep it current
+
+This step is for every Mac. The wizard's Review step names the first three
+commands.
+
+Get a notice in new shells when something is outdated. Add this line to
+`~/.zshrc`. Once per session it checks in the background, and prints one line
+only when a package is outdated:
+
+```bash
+eval "$(macup init zsh)"
+```
+
+[Shell integration](/docs/guides/configuration#shell-integration) gives the
+lines for bash and fish.
+
+Check for updates on a schedule. This installs a launchd agent that runs
+`macup outdated` every day at 09:00 and sends a notification:
+
+```bash
+macup schedule install
+```
+
+[Unattended runs](/docs/guides/unattended-runs) covers a weekly schedule and
+updates that run on their own.
+
+Homebrew installed the tab completion files with macup in step 2. With npm or
+the release binary, install them yourself:
+
+```bash
+macup install-completions
+```
+
+For zsh, the folder that holds the file must be on your `$fpath` before
+`compinit` runs. See [Shell completions](/docs/guides/shell-completions).
+
+Over the weeks, the Mac drifts from the applist. `macup diff` shows the
+packages that are installed but not tracked, and the ones that are tracked
+but not installed:
+
+```bash
+macup diff
+```
+
+When something looks wrong, run `macup doctor`. It checks the environment,
+the applist, the plugins, the tracked packages, the bundles, the shell
+integration and the cache, and reports each problem it finds:
+
+```bash
+macup doctor
+```
+
+</Step>
+
+</Steps>
+
+## Where to next
+
+- [The dashboard](/docs/dashboard) covers every key.
+- [Configuration](/docs/guides/configuration) covers the applist and where macup looks for it.
+- [Bundles](/docs/guides/bundles) covers writing and sharing a bundle.
+- [Updating macup](/docs/getting-started/installation#updating-macup) covers `macup self-update`.

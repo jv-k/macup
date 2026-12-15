@@ -27,7 +27,7 @@ macup changes packages only when you run an `install`, `update` or `bundle unins
 
 ## Install
 
-Install macup with Homebrew. Homebrew installs one binary that needs no Node, with tab completion for zsh, bash and fish:
+macup needs macOS 13.0 (Ventura) or later. Install macup with Homebrew. Homebrew installs one binary that needs no Node, with tab completion for zsh, bash and fish:
 
 ```bash
 brew install jv-k/tap/macup

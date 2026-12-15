@@ -1,15 +1,15 @@
 ---
 title: Back up before a risky upgrade
-description: Preview an upgrade, run it, and recover your applist from an automatic backup if a config change goes wrong.
+description: Preview an upgrade, run it, put npm, pnpm and pip packages back if it breaks, and recover your applist from an automatic backup.
 ---
 
 # Back up before a risky upgrade
 
-Upgrade cautiously: look before you run, run the upgrade, and recover your config if an edit goes wrong.
+Upgrade cautiously: look before you run, run the upgrade, put packages back if the upgrade breaks something, and recover your applist if an edit goes wrong.
 
 <Callout type="info">
 
-macup writes automatic backups before it mutates your `applist.yaml` (track, untrack, pin, unpin, skip, unskip), not before a package upgrade. A backup protects your tracked-package list, not the installed binaries. To roll a package back, use the package manager's own pin or reinstall.
+macup writes an automatic backup before every command that edits your `applist.yaml`, and none before a package update. [Safe updates](/docs/guides/safe-updates#automatic-backups) lists those commands. A backup protects your tracked-package list, not the installed binaries. To put npm, pnpm and pip packages back after an update, run `macup undo --run`. For other managers, pin the package before you update.
 
 </Callout>
 
@@ -40,6 +40,21 @@ macup brew update
 ```
 
 This upgrades the tracked, outdated formulas. Add `--cask` for casks, and `--all` to include untracked ones.
+
+</Step>
+
+<Step>
+
+### Put packages back if the update breaks something
+
+`macup undo --run` puts the packages of the last update run back to the versions they had before it. Preview it first:
+
+```bash
+macup undo --run --dry-run
+macup undo --run
+```
+
+It goes back for npm, pnpm and pip packages only. A Homebrew package such as the ones above stays where the update put it, and the report lists it as `not-reverted`. [Safe updates](/docs/guides/safe-updates#undo-the-last-update-run) covers the whole run.
 
 </Step>
 

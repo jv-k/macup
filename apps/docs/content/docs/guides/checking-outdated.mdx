@@ -19,34 +19,41 @@ checked in parallel. A failure in one is isolated and the rest still render.
 
 ```text
   OUTDATED
-
-  ! brew  (8 outdated)  deno · gh · jq · node · pnpm · ripgrep +2
-  ✔ npm   up to date
+  ! brew      (8 outdated)  deno, gh, jq, node, pnpm, ripgrep +2
+  ✔ npm       up to date
   ? appstore  2 uncheckable
 
-  8 packages outdated  · run `macup all update` to upgrade
+  8 packages outdated, 2 uncheckable. Run `macup all update` to upgrade.
 ```
 
 Rows read as:
 
-- `! <id>  (<N> outdated)  name · name · … +K`: outdated packages, with the
-  first six names listed and a `+K` overflow count.
+- `! <id>  (<N> outdated)  name, name, … +K`: [outdated](/docs/concepts/package-states#versions)
+  packages, with the first six names listed and a `+K` overflow count.
 - `✔ <id>  up to date`: nothing to upgrade.
 - `? <id>  N uncheckable`: nothing is known to be outdated, but the plugin
-  could not tell whether N packages are current.
+  could not tell whether N packages are current. Those packages are
+  [uncheckable](/docs/concepts/package-states#versions).
 - `? <id>  unavailable: <reason>`: the plugin failed while being queried.
 - `` ? <id>  unavailable: `<binary>` not on PATH (install …) ``: the applist
   tracks packages for this plugin, but its binary is not on PATH. The text in
-  parentheses says how to install the binary, where macup knows how.
-  `macup diff` reports it the same way.
+  parentheses says how to install the binary, where macup knows how. The
+  plugin is [unavailable](/docs/concepts/package-states#plugins).
+  [`macup diff`](/docs/concepts/package-states#the-applist-and-the-mac), which
+  reports drift, shows it the same way.
 - `- <id>  excluded (skip.all)`: your applist lists this plugin under
   `skip.all`, so macup does not query it.
+
+Above the rows, `Left out <id>: the plugin is disabled` names each plugin you
+[disabled](/docs/concepts/package-states#plugins) with `macup plugins disable`
+or in Settings. macup does not check it, and it has no row.
 
 ## Held-back packages
 
 A package that `macup all update` would not upgrade does not count as
-outdated. That is a skipped package, or a pinned package whose newest version
-is over its pin. `outdated` lists these packages under `Held back`, apart from
+outdated. That is a [skipped](/docs/concepts/package-states#versions) package,
+or a [pinned](/docs/concepts/package-states#versions) package whose newest
+version is over its pin. `outdated` lists these packages under `Held back`, apart from
 the outdated ones, with the reason for each:
 
 ```text
@@ -67,10 +74,10 @@ gives the whole rule.
 Pending macOS updates from `softwareupdate` count as outdated, under `system`.
 
 When something is outdated the footer points at `macup all update` to upgrade
-everything. See [the all plugin](/docs/reference/plugins/all) for how that runs. When
+everything. See [`macup all`](/docs/reference/plugins/all) for how that runs. When
 nothing is outdated the footer reads `Everything up to date.` instead, or
-`N packages uncheckable · currency could not be determined` when some packages
-could not be checked.
+`N packages uncheckable. Currency could not be determined.` when nothing is
+outdated but some packages could not be checked.
 
 ## Where to read what changed
 
@@ -84,7 +91,7 @@ macup outdated --changes
 ```
 
 ```text
-  ! npm   (2 outdated)  typescript · eslint
+  ! npm   (2 outdated)  typescript, eslint
       typescript  5.3.3 → 5.4.0           https://github.com/microsoft/TypeScript/releases
       eslint      9.39.2 → 10.2.0  major  https://github.com/eslint/eslint/releases
 ```
@@ -150,7 +157,7 @@ carry no mark:
 • ✔ ripgrep 14.1.0
   ✔ wget    1.24.5
 
-  • tracked in applist.yaml
+  • Tracked in applist.yaml
 ```
 
 Homebrew adds subtype scoping. Without a subtype flag, `list` shows every
@@ -166,7 +173,7 @@ macup brew list --subtype=casks --only-outdated
 
 ## Across every manager
 
-The composite `all` fans `list` out across every plugin:
+`macup all list` lists every plugin:
 
 ```bash
 # Combined view of every plugin

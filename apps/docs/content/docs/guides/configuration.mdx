@@ -5,7 +5,8 @@ description: The applist.yaml file, resolution order, and backups.
 
 # Configuration
 
-macup tracks your packages in a YAML file:
+macup [tracks](/docs/concepts/package-states#the-applist-and-the-mac) your
+packages in a YAML file, the applist:
 
 ```yaml
 # ~/.config/macup/applist.yaml
@@ -33,6 +34,27 @@ An App Store entry holds the app's ID next to its name, because `mas install`
 takes only an ID. `macup appstore track` and `macup init` write it. See the
 [config schema reference](/docs/reference/config-schema) for every key and its
 type.
+
+## What else lives in the applist
+
+Beside the packages, pins and skips, the applist holds the settings macup
+keeps for this list. Each key is optional:
+
+- `bundles`: the bundles you adopted. `macup bundle install` adds one, and
+  `macup bundle uninstall` takes it out. See [Bundles](/docs/guides/bundles).
+- `bundle-definitions`: bundles written inside the applist. A definition does
+  not adopt its bundle.
+- `notify`: `true` sends one macOS notification when an install, update or
+  outdated run ends.
+- `ui.theme` and `ui.pills`: the colour theme and the style of the heading
+  pills.
+- `plugins.disabled`: the plugins you turned off. `macup plugins disable` and
+  `enable` edit it.
+- `skip.all`: the plugins that `macup all`, `outdated` and `check` leave out.
+
+The dashboard's Settings window edits `plugins.disabled`, `skip.all`,
+`notify`, `ui.theme` and `ui.pills` for you. The
+[config schema reference](/docs/reference/config-schema) gives each key's type.
 
 ## Starting from what you have
 
@@ -86,9 +108,9 @@ that one skip it.
 2. `$MACUP_APPLIST`
 3. `$MACUP_CONFIG` (the spelling that predates `--applist`)
 4. `$MACOS_UPDATETOOL_CONFIG` (legacy, emits a deprecation warning)
-5. `$XDG_CONFIG_HOME/macup/applist.yaml`
-6. `~/.config/macup/applist.yaml`
-7. `~/.config/macos-updatetool/applist.yaml` (legacy location, read and written in place when nothing newer exists)
+5. `$XDG_CONFIG_HOME/macup/applist.yaml`, or `~/.config/macup/applist.yaml`
+   when `XDG_CONFIG_HOME` is not set
+6. `~/.config/macos-updatetool/applist.yaml` (legacy location, read and written in place when nothing newer exists)
 
 ## More than one applist
 
@@ -110,7 +132,9 @@ file first (`touch ~/lists/work.yaml`) to start an empty one.
 
 ## Backups
 
-A timestamped backup is written before every change to the applist. See
+A timestamped backup is written before every change to the applist. Backups
+live in a `backups/` folder beside the applist: `~/.config/macup/backups/` for
+the default one. `macup config` prints the path. See
 [Safe updates](/docs/guides/safe-updates#automatic-backups) for which commands
 write one, and for `macup undo`, `macup restore`, and `macup cleanup`.
 

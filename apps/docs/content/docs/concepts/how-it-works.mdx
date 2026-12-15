@@ -1,32 +1,34 @@
 ---
 title: How macup works
-description: The host-plus-plugins model, command shape, availability filtering, and tracked-vs-installed.
+description: Plugins, the command shape, availability, the all commands, and tracked against installed.
 ---
 
 # How macup works
 
-macup is a host, not a package manager. It owns the CLI shell, the config
-file, and the output UI. Each plugin owns the semantics of one package source
-(Homebrew, npm, the App Store, and so on). The registry is the only seam
-between plugins and the rest of the app, and every command a plugin exposes is
-derived from its manifest. So adding a plugin touches one file plus one
-registry line, and nothing in dispatch, help, or completions.
+macup is a host, not a package manager. It owns the command line, the applist
+and the output. Each plugin runs one package source, such as Homebrew, npm or
+the App Store, and owns what that source means by install, update and
+outdated. The registry is the one place macup learns which plugins exist, and
+each plugin declares its own commands, so every plugin offers the same command
+shape.
 
 ## Command shape
 
 ```bash
 macup <plugin> <command> [args]
-# <plugin>  one of: brew, npm, pnpm, pip, go, cargo, appstore, xcode, system, all
-# <command> derived from the plugin's manifest (list, install, update, ...)
+# <plugin>  one of: brew, npm, pnpm, pip, go, cargo, appstore, xcode, system
+#           or all, which runs list, install and update across them
+# <command> the commands the plugin declares (list, install, update, ...)
 ```
 
-Each registered plugin becomes a top-level subcommand. Its subcommands come
-from the manifest, so `brew` and `npm` expose the same generic command set
-unless their capabilities differ.
+Each plugin is a top-level command. Its subcommands come from what the plugin
+declares, so `brew` and `npm` offer the same commands unless what they can do
+differs.
 
 ## Built-in plugins
 
-There are nine built-in plugins. `all` is a composite built from them.
+There are nine built-in plugins. `all` is not a plugin: it runs `list`,
+`install` and `update` across the nine.
 
 | Plugin     | Name                              | Requires on PATH                   |
 | ---------- | --------------------------------- | ---------------------------------- |
@@ -50,45 +52,83 @@ A plugin registers only when both conditions hold:
 - its `supportedOS` includes the current platform (darwin), and
 - every binary in its `requires` resolves on `PATH`.
 
-The PATH probe is which-style: it splits `$PATH` and checks each directory for
-an executable entry. If a plugin fails either check it never registers, so its
-subcommand does not appear.
+The PATH probe splits `$PATH` and checks each directory for an executable
+entry. If a plugin fails either check it never registers, so its command does
+not appear. A plugin that fails this check is
+[unavailable](/docs/concepts/package-states#plugins).
 
 To see what is available and why, ask:
 
 ```bash
 macup plugins
 # lists each built-in and whether it is available here.
-# unavailable plugins carry a reason:
-#   missing: <bins>                       # required binary not on PATH
+# a plugin that is not available carries a reason:
+#   missing: <bins> (install ...)           # required binary not on PATH
+#   disabled                                # you turned it off
 #   unsupported on <platform> (needs <os>)  # OS mismatch
 ```
 
 `all` is always reported available. It has no `requires`.
 
-## The composite `all` plugin
+## Turning a plugin off
 
-`all` fans `list`, `install`, and `update` out across each constituent and
-isolates per-plugin failures. Each constituent runs inside a try/catch. A
-failure is logged and the run continues:
+To keep a plugin out of macup on this Mac, disable it. The applist records the
+choice under `plugins.disabled`, and the dashboard's Settings window edits the
+same list:
+
+```bash
+macup plugins disable pip --dry-run   # show the change, write nothing
+macup plugins disable pip
+macup plugins enable pip
+```
+
+A [disabled](/docs/concepts/package-states#plugins) plugin is off on every
+surface:
+
+- the dashboard shows no tab for it,
+- `macup all` and bundles leave its packages alone,
+- `macup pip …` stops with an error and exit `1`, and
+- `macup outdated` prints `Left out pip: the plugin is disabled`.
+
+Its tracked packages stay in the applist, and an install or update run reports
+them as `disabled`, which never makes the run fail.
+
+A plugin listed under `skip.all`, and an unavailable plugin, also sit out.
+[Package states](/docs/concepts/package-states#disabled-unavailable-or-skipall)
+compares the three.
+
+## Running every plugin with `all`
+
+`macup all` runs `list`, `install` and `update` across every enabled plugin.
+`install` and `update` plan the whole run first, ask once with the package
+count, then run each plugin. One plugin's failure never stops the others:
 
 ```bash
 macup all update
-# upgrades each constituent's outdated set, system-wide.
-# an unavailable or broken plugin is skipped, not fatal:
-#   [appstore] skipped: <message>
+# updates every outdated package of every plugin, tracked or not.
+# the end-of-run report marks a plugin:
+#   unavailable  its binary is missing, and its tracked packages are listed
+#   failed       it errored as a whole
 ```
 
-`all` checks each constituent lazily, during the run, rather than up front. It
-exposes only `list`, `install`, and `update` (no `track`, `untrack`, `pin`, or
-`skip`). `all install` installs each constituent's own tracked-but-not-installed
-set. It ignores any package names you pass.
+`all list` prints `[<id>] skipped: <reason>` for a plugin it could not list,
+and lists the rest.
+
+`all` offers only `list`, `install` and `update`, with no `track`, `untrack`,
+`pin` or `skip`. `all install` installs each plugin's whole tracked set. A
+package that is already there is reported `already installed`, and a dry run
+lists an install command for every tracked package, installed or not.
+
+`all install` and `all update` take no package names. A name stops the command
+with an error that names the plugin form to use instead, such as
+`macup brew update jq`.
 
 ## Tracked vs installed
 
-macup tracks a curated set in `applist.yaml`, separate from everything
-installed on the machine. `list` and `update` default to that tracked set.
-`--all` widens to whatever the plugin reports.
+macup tracks a set of packages in `applist.yaml`, apart from everything
+installed on the machine. A plugin's `list` and `update` act on that
+[tracked](/docs/concepts/package-states#the-applist-and-the-mac) set.
+`--all` widens them to whatever the plugin reports.
 
 ```bash
 macup brew list                 # only packages tracked in applist.yaml
@@ -101,27 +141,28 @@ macup npm update --all          # upgrade every outdated package
 macup npm update typescript     # explicit names override the tracked scope
 ```
 
-`track`, `untrack`, `pin`, and `skip` mutate `applist.yaml` only and install
-nothing. They exist on plugins that carry config keys (`brew`, `npm`, `pnpm`,
-`pip`, `go`, `cargo`, `appstore`). `xcode` and `system` have none, so they get no such subcommands.
-See [Configuration](/docs/guides/configuration) for the file and
-[Selective updates](/docs/concepts/selective-updates) for pins and skips.
+`track`, `untrack`, `pin` and `skip` change `applist.yaml` only and install
+nothing. They exist on plugins that have applist keys (`brew`, `npm`, `pnpm`,
+`pip`, `go`, `cargo`, `appstore`). `xcode` and `system` have none, so they get
+no such subcommands. See [Configuration](/docs/guides/configuration) for the
+file and [Selective updates](/docs/concepts/selective-updates) for pins and
+skips.
 
 ## Seeing everything outdated at once
 
 ```bash
 macup outdated         # one pane across every registered plugin
-macup outdated --json  # the same report as a JSON payload
+macup outdated --json  # the same report as a JSON document
 ```
 
-`outdated` runs the constituents in parallel with per-plugin error isolation
-and excludes the composite `all` to avoid double-counting. See
-[Checking what is outdated](/docs/guides/checking-outdated) for the full view.
+`outdated` checks the plugins in parallel, and one plugin's failure does not
+stop the others. See [Checking what is outdated](/docs/guides/checking-outdated)
+for the full view.
 
 ## Dry runs
 
-`install` and `update` take `--dry-run`. The flag is threaded to the plugin,
-which prints what it would run and executes nothing:
+`install` and `update` take `--dry-run`. Each plugin prints what it would run
+and runs nothing:
 
 ```bash
 macup brew update --dry-run
@@ -129,25 +170,11 @@ macup brew update --dry-run
 ```
 
 See [Safe updates](/docs/guides/safe-updates) for the full dry-run output and
-the automatic backups that protect config changes.
+the automatic backups that protect applist changes.
 
-## Adding a package manager
+## Commands and flags
 
-Adding a plugin is one new file in `apps/cli/plugins/` plus one line in the
-registry's `BUILTIN_PLUGINS`. Because every command derives from the
-manifest, dispatch, help, and completions need no edits. A plugin that tracks
-packages also adds its applist key to the config schema. A plugin's `check()`
-throws `ErrPluginUnavailable` (not a bare `Error`) when its binary is missing,
-which is what `all` catches to skip it. See the
-[Plugins reference](/docs/reference/plugins) for the contract.
-
-## One bare word maps to a flag
-
-`macup version` is rewritten to `macup --version`. Every other top-level word
-(`plugins`, `config`, `cleanup`, `restore`, `undo`, `logo`,
-`install-completions`) is a real command. The old flag spellings such as
-`--plugins` are rejected with a hint that names the command.
-
-Running `macup` with no args or flags at a terminal opens the
-[dashboard](/docs/dashboard). Unknown top-level flags are rejected with
-`error: unknown option <flag>` and exit 1.
+Bare `macup` at a terminal opens the [dashboard](/docs/dashboard). An unknown
+flag stops with `error: unknown option <flag>` and exit `1`, and an old flag
+spelling such as `--plugins` names the command that replaced it. The
+[commands reference](/docs/reference/commands) lists every command.

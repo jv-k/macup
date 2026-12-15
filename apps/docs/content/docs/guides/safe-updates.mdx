@@ -1,13 +1,15 @@
 ---
 title: Safe updates
-description: Preview changes with --dry-run, defer updates of open apps, recover from automatic backups, and confirm bulk runs.
+description: Preview changes with --dry-run, defer updates of open apps, undo an update run, recover from automatic backups, and confirm bulk runs.
 ---
 
 # Safe updates
 
-macup gives you four ways to stay cautious: preview a run before it touches
-anything, leave an open app alone until it quits, recover from a backup taken
-before every config change, and confirm before a system-wide update.
+macup gives you five ways to stay cautious: preview a run before it touches
+anything, leave an open app alone until it quits, put npm, pnpm and pip
+packages back after an update, recover from a backup taken before every
+applist change, and confirm before a system-wide update. The
+[safety model](/docs/concepts/safety-model) lists every guard in one place.
 
 ## Preview with --dry-run
 
@@ -46,12 +48,21 @@ One that failed while macup planned the run shows as failed, with its reason.
 The exit code follows the same rule as a real run: `1` when a package or a
 plugin failed, and `planned` alone never forces it. With `--json`, the report
 is the one document on stdout (see [Scripting](/docs/guides/scripting#dry-runs)).
-A dry run never asks for your password. The `system` commands run as root in a
-real run, so a `system` dry run adds one line saying it would run them as
-`sudo -n <command>`. See [the safety model](/docs/concepts/safety-model).
+A dry run never asks for your password. The `system`, `appstore` and `xcode`
+commands run as root in a real run, so their dry run adds one line saying it
+would run them as `sudo -n <command>`. See
+[the safety model](/docs/concepts/safety-model#root-only-for-a-declared-operation).
 
-`--all` (on `update` only) extends the preview to every outdated package, not
-just tracked ones:
+`--all` on a plugin's `update` extends the preview to every
+[outdated](/docs/concepts/package-states#versions) package, not only
+[tracked](/docs/concepts/package-states#the-applist-and-the-mac) ones:
+
+```bash
+macup brew update --all --dry-run
+```
+
+`macup all update` is never scoped to the applist, so it takes no `--all`. Its
+dry run covers every manager:
 
 ```bash
 # Preview a system-wide update across every manager
@@ -62,7 +73,9 @@ macup all update --dry-run
 
 An update of a Homebrew cask or an App Store app replaces the app on disk. When
 that app is open, `update` leaves it alone for this run and updates everything
-else. The report lists the package as `deferred`, with the reason `app is open`:
+else. The report lists the package as
+[`deferred`](/docs/concepts/package-states#one-run), with the reason
+`app is open`:
 
 ```text
   ✔ brew  jq      updated
@@ -79,9 +92,10 @@ what it would defer in the same way.
 
 macup asks `lsappinfo` once per run which apps are open, and matches each
 package by its app bundle: the `app` that `brew info` names for a cask, or
-`/Applications/<name>.app` for an App Store app. A cask with no app, a formula,
-and an npm or pnpm global are never deferred. When macup cannot read the list
-of open apps, it defers nothing.
+`/Applications/<name>.app` for an App Store app. Only a cask with an app and an
+App Store app can be deferred. Formulas and npm, pnpm, pip, Go and Cargo
+packages never are. When macup cannot read the list of open apps, it defers
+nothing.
 
 To update an open app anyway, pass `--no-defer`:
 
@@ -108,11 +122,12 @@ would run after a yes, and runs none:
 
 ## Automatic backups
 
-Every config mutation writes a timestamped copy of your `applist.yaml` before
-overwriting it. The operations that trigger a backup are `track`, `untrack`,
-`pin`, `unpin`, `skip`, `unskip`, `init`, `undo`, and the dashboard's track
-and untrack: the commands that edit the [applist](/docs/guides/configuration),
-not the ones that install packages.
+Every command that edits the [applist](/docs/guides/configuration) writes a
+timestamped copy of `applist.yaml` before it saves: `track`, `untrack`, `pin`,
+`unpin`, `skip`, `unskip`, `init`, `undo`, `plugins disable` and `enable`,
+`bundle install` and `bundle uninstall`, `setup`, and every applist edit the
+dashboard makes, Settings included. A package install or update writes no
+backup, because it does not edit the applist.
 
 ```bash
 # Each writes applist_<op>_<timestamp>.yaml before saving
@@ -122,18 +137,18 @@ macup brew pin node 22
 macup brew skip flaky-tool
 ```
 
-Backup files live in the backup directory and are named for the operation and
-the moment they were taken:
+Backup files live in the `backups/` folder beside your applist, and are named
+for the operation and the moment they were taken:
 
 ```text
 applist_track_2026-06-19_14-22-08.yaml
 applist_untrack_2026-06-19_14-25-31.yaml
 ```
 
-When a backup is written, macup prints its path:
+When a backup is written, macup prints its absolute path:
 
 ```text
-Backup: ~/.config/macup/backups/applist_track_2026-06-19_14-22-08.yaml
+Backup: /Users/you/.config/macup/backups/applist_track_2026-06-19_14-22-08.yaml
 ```
 
 Details that keep backups honest:
@@ -160,8 +175,48 @@ macup undo
 
 Before it overwrites the file, undo saves the current state as
 `applist_undo_<timestamp>.yaml`, so running `macup undo` again redoes the
-change. A successful undo prints `Reverted to <filename>.` With no backups it
-prints `No backups found — nothing to undo.`
+change. A successful undo prints `Reverted to <filename>.`, then
+`Saved the previous state to <file> (run undo again to redo).` When the applist
+already matches the newest backup, it prints
+`Config already matches the most recent backup (<file>).` and changes nothing.
+With no backups it prints `No backups found — nothing to undo.`
+
+Plain `undo` has no dry run. `--dry-run`, `--yes` and `--json` apply to
+`undo --run` only.
+
+## Undo the last update run
+
+`macup undo --run` puts the packages of the last update run back to the
+versions they had before it. Preview it first:
+
+```bash
+macup undo --run --dry-run
+macup undo --run
+```
+
+Before an update run changes anything, macup records each package it will
+update and the version it had. `undo --run` reads the newest record, lists
+each package as `back to <version>`, or as `not reverted`, `disabled` or
+`unavailable` with the version it had, such as `not reverted (was 1.2.0)`. Then
+it asks
+`Put <n> package(s) back to the versions they had before the run?`. The answer
+defaults to **no**. With no terminal, or with `--yes`, it goes ahead without
+asking.
+
+Only npm, pnpm and pip can install an earlier version, so only their packages
+go back. Every other package, from Homebrew, the App Store, Xcode, Go, Cargo or
+`softwareupdate`, is reported `not-reverted` with the version it had, and stays
+where the update put it. A package whose plugin you disabled is
+`not-reverted` too.
+
+The run exits `1` when any package stays where it is: `not-reverted`, `failed`
+or `unavailable`. A package that failed keeps the record, so the next
+`undo --run` tries it again. With no update run recorded, it prints
+`No update runs recorded, so there is nothing to undo.` and exits `0`.
+`--json` prints the JSON document on stdout and the preview on stderr.
+
+To hold a package that `undo --run` cannot put back, pin it before you update.
+See [Pin a package](/docs/recipes/pin-a-package).
 
 ## Restore from a backup
 
@@ -204,16 +259,17 @@ With nothing to remove, macup prints
 
 ## Confirm bulk operations
 
-The composite [`all`](/docs/reference/plugins/all) plugin asks for confirmation before a
-system-wide `install` or `update`, when stdout is a TTY:
+[`macup all`](/docs/reference/plugins/all) asks for confirmation before a
+system-wide `install` or `update`, when a person can answer: stdin is a
+terminal, and so is stdout, or stderr under `--json`:
 
 ```text
 This updates 12 package(s) across all plugins. Continue?
 ```
 
 The prompt defaults to **yes**, so pressing Enter proceeds. Cancelling prints
-`Updating cancelled.` or `Installing cancelled.` `--yes` on `all update` skips
-the prompt. Single-manager runs such as `macup brew update` are not
+`Updating cancelled.` or `Installing cancelled.` `--yes` on `all install` or
+`all update` skips the prompt. Single-manager runs such as `macup brew update` are not
 confirmation-gated. Use `--dry-run` first if you
 want a look before they run.
 
@@ -222,4 +278,4 @@ want a look before they run.
 - [Configuration](/docs/guides/configuration) covers the applist and where backups live.
 - [Selective updates](/docs/concepts/selective-updates) explains how pins and skips shape an update.
 - [Scripting macup](/docs/guides/scripting) documents JSON output and exit codes.
-- [Verbosity](/docs/guides/verbosity) controls quieter or louder output for scripted runs.
+- [Output modes](/docs/guides/scripting#output-modes) controls quieter or louder output for scripted runs.

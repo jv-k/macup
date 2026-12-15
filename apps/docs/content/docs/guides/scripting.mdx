@@ -5,16 +5,18 @@ description: JSON output, exit codes, and non-TTY behavior for automation.
 
 # Scripting macup
 
-macup is built to run unattended. Five commands emit structured JSON, exit
+macup is built to run unattended. Many commands emit structured JSON, exit
 codes are stable at the coarse level, and the interactive UI steps aside when
-stdout or stdin is not a terminal. See [Verbosity](/docs/guides/verbosity) for
-the output modes.
+stdout or stdin is not a terminal. [Output modes](#output-modes) covers how
+much macup prints.
 
 ## JSON output
 
-Five commands take `--json`: the cross-plugin `outdated` and `doctor` commands,
-and the per-plugin `list`, `install` and `update` subcommands. No other command
-emits JSON.
+These commands take `--json`: `outdated`, `diff`, `doctor`, `undo --run`,
+`plugins disable` and `enable`, `bundle list`, `install`, `uninstall`,
+`update` and `diff`, and the per-plugin `list`, `info`, `install` and
+`update`. The
+[commands reference](/docs/reference/commands) lists each one.
 
 ```bash
 # Cross-plugin outdated report as JSON
@@ -30,8 +32,8 @@ macup brew install --json
 macup brew update --json
 ```
 
-With `--json`, `outdated` skips the pill header and the spinner, so nothing
-leaks onto stdout before the payload.
+With `--json`, every human line, the `OUTDATED` header included, goes to
+stderr, and the spinner is off, so stdout holds only the JSON document.
 
 `macup outdated --json` emits one object:
 
@@ -55,11 +57,14 @@ leaks onto stdout before the payload.
 ```
 
 `outdated` queries every available plugin in parallel and isolates
-per-plugin failures. A plugin whose binary is missing is left out of the
-report. One that fails while being queried yields `available: false` with a
-`reason`, and `checkFailed: true` when the failure was unexpected.
+per-plugin failures. A plugin whose binary is missing is left out, unless your
+applist tracks packages for it. Then it appears with `available: false`,
+`checkFailed: false` and a `reason` such as `` `mas` not on PATH ``. A plugin
+that fails while being queried yields `available: false` with a `reason`, and
+`checkFailed: true` when the failure was unexpected. A plugin you disabled is
+left out of the document.
 `uncheckable` lists installed packages whose currency the plugin could not
-determine.
+determine: the [uncheckable](/docs/concepts/package-states#versions) ones.
 
 `heldBack` lists the outdated packages that `update` holds back. They are not
 in `outdated`, and `totalOutdated` does not count them. Each entry has a
@@ -126,9 +131,20 @@ the run would have attempted `planned` (see [Dry runs](#dry-runs)).
       "detail": "Error: fd: no bottle available"
     }
   ],
-  "summary": { "updated": 1, "failed": 1, "unavailable": 0, "planned": 0, "deferred": 0 }
+  "summary": {
+    "updated": 1,
+    "failed": 1,
+    "unavailable": 0,
+    "planned": 0,
+    "deferred": 0,
+    "disabled": 0
+  }
 }
 ```
+
+A plugin you [disabled](/docs/concepts/package-states#plugins) shows
+`"status": "disabled"`, its tracked packages show the outcome `disabled`, and
+neither forces a non-zero exit.
 
 ```bash
 # Names of the packages that failed to update
@@ -167,7 +183,14 @@ attempted `planned`.
       "detail": "Error: fd: no bottle available"
     }
   ],
-  "summary": { "installed": 1, "already-present": 1, "failed": 1, "unavailable": 0, "planned": 0 }
+  "summary": {
+    "installed": 1,
+    "already-present": 1,
+    "failed": 1,
+    "unavailable": 0,
+    "planned": 0,
+    "disabled": 0
+  }
 }
 ```
 
@@ -203,13 +226,20 @@ plugin could not be planned. `planned` alone never forces it. The
   "packages": [
     { "pluginId": "brew", "ref": { "kind": "formula", "name": "jq" }, "outcome": "planned" }
   ],
-  "summary": { "updated": 0, "failed": 0, "unavailable": 0, "planned": 1, "deferred": 0 }
+  "summary": {
+    "updated": 0,
+    "failed": 0,
+    "unavailable": 0,
+    "planned": 1,
+    "deferred": 0,
+    "disabled": 0
+  }
 }
 ```
 
-Every report carries `dryRun` and `summary.planned`. A real run has `false`
-and `0`. Every update report also carries `summary.deferred`, `0` when no
-package was held back.
+Every install and update document carries `dryRun`, `summary.planned` and
+`summary.disabled`. A real run has `false` and `0` planned. Every update report also carries
+`summary.deferred`, `0` when no package was held back.
 
 Flag spellings are exact: `--json`, `--all`, `--only-outdated` (hyphenated, not
 `--onlyOutdated`).
@@ -252,10 +282,28 @@ so redirecting one changes behavior differently from redirecting another.
   dashboard opens only when both are a TTY.
 - `outdated` spinner checks `stdout`. Piped, the report still prints, just
   without the spinner.
-- `all` confirmation checks `stdout`. Piped, `macup all update` and
-  `macup all install` proceed without the `Continue?` prompt.
+- `all` confirmation checks stdin and the stream the prompt draws on: stdout,
+  or stderr under `--json`. With no terminal on stdin, or a piped stdout
+  without `--json`, `all update` and `all install` proceed without the
+  `Continue?` prompt. Pass `--yes` to be sure.
 - Color is auto-disabled when stdout is not a TTY or when `NO_COLOR` is set.
   Piped output is uncolored without a flag.
+
+## Output modes
+
+macup has three output modes:
+
+- Default: install and update stream each subprocess's output, such as
+  download progress and success messages, as lines in the same gutter as the
+  rest of the output, so it reads as one transcript. The queries `list`,
+  `outdated` and `diff` show a spinner while they run. `Error:` and
+  `Warning:` lines from internal queries show as one-line notices.
+- `--verbose` / `-V`: accepted, and prints the same as the default today.
+- `--debug` / `-D`: a full trace of every shell call, with timing, on stderr,
+  so you see exactly what each underlying command printed.
+
+Output is append-only, so it looks the same on every terminal. Under a pipe or
+in CI the live stream and the spinner are off, and only the result prints.
 
 ## Keeping stdout clean
 

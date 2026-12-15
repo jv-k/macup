@@ -1,36 +1,59 @@
 ---
 title: Use macup in CI
-description: Run macup unattended with JSON output and stable exit codes.
+description: Run macup unattended, pipe its JSON into jq, and gate a job on its exit code.
 ---
 
 # Use macup in CI
 
 macup runs without a terminal. JSON output stays clean, exit codes are stable at
 the coarse level, and the interactive UI steps aside when stdin or stdout is not
-a TTY. See [Scripting macup](/docs/guides/scripting) for the full reference.
+a terminal. See [Scripting macup](/docs/guides/scripting) for the full reference.
 
 ## Read the report as JSON
 
-`macup outdated --json` emits one object. The pill header and the spinner are
-suppressed, so nothing leaks onto stdout before the payload.
+`macup outdated --json` emits one object, with `totalOutdated` and one entry per
+plugin under `plugins`. Every human line, the `OUTDATED` header included, goes
+to stderr, and the spinner is off, so stdout holds only the JSON document.
 
 ```bash
 # Cross-plugin outdated report as JSON
 macup outdated --json
 ```
 
-Pipe it into [jq](/docs/recipes/json-into-jq) to extract what your job needs:
+[Scripting macup](/docs/guides/scripting#json-output) documents every field and
+lists the other commands that take `--json`.
+
+## Pipe JSON into jq
+
+[jq](https://jqlang.github.io/jq/) extracts what your job needs:
 
 ```bash
-# Total outdated count
+# Total outdated count across every manager
 macup outdated --json | jq '.totalOutdated'
+```
+
+`select` keeps only plugins with a non-empty `outdated` array, and `-r` strips
+the JSON quotes:
+
+```bash
+# Plugin ids that have outdated packages
+macup outdated --json | jq -r '.plugins[] | select(.outdated | length > 0) | .pluginId'
+```
+
+To name the packages for one of those plugins, switch to its `list`.
+`--only-outdated` drops the up-to-date and not-installed entries:
+
+```bash
+# Names of outdated tracked brew packages
+macup brew list --json --only-outdated | jq -r '.[].ref.name'
 ```
 
 ## Gate a job on outdated packages
 
-`macup check` fails the build when anything is behind. It exits `1` when
-anything is outdated, uncheckable, or could not be checked, and prints one line
-such as `3 brew, 1 npm outdated`:
+`macup outdated` exits `0` whether or not anything is outdated. `macup check`
+fails the build when anything is behind. It exits `1` when anything is
+outdated, uncheckable, or could not be checked, and prints one line such as
+`3 brew, 1 npm outdated`:
 
 ```bash
 macup check
@@ -40,33 +63,48 @@ Add `--quiet` to keep only the exit code. A plugin whose binary is missing on
 the runner is left out of the check, so a partial runner still gives a
 meaningful answer.
 
+Use jq when you need your own rule, for example a threshold:
+
+```bash
+# Fail only when more than five packages are outdated
+count=$(macup outdated --json | jq '.totalOutdated')
+if [ "$count" -gt 5 ]; then
+  echo "$count package(s) outdated"
+  exit 1
+fi
+```
+
 ## Exit codes and non-TTY behavior
 
 Exit codes are stable at the coarse level: `0` success, `1` any failure, `130`
-interrupted. Without a terminal a bare `macup` prints a one-line hint, spinners
-stay off, and `macup all` runs without its `Continue?` prompt.
-[Scripting macup](/docs/guides/scripting#exit-codes) covers both in full.
+interrupted. Without a terminal a bare `macup` prints a one-line hint,
+spinners stay off, and `macup all` runs without its `Continue?` question. Pass
+`--yes` to make that plain in the job.
+[Scripting macup](/docs/guides/scripting#non-tty-behavior) gives the rule for
+each stream.
 
 <Callout type="warn">
 
-Because piped `all` runs skip the confirmation, scope what you change. Pin or
-skip risky packages first, or preview with `macup all update --dry-run`.
+Because an `all` run with no terminal skips the confirmation, scope what you
+change. Pin or skip risky packages first, or preview with
+`macup all update --dry-run`.
 
 </Callout>
 
 ## Keep stdout JSON-only
 
-`--debug` turns off the spinner and live output and routes the full shell-call
-trace to stderr, so stdout carries only the JSON payload:
+Color is off when stdout is not a terminal, so piped JSON is uncolored without a
+flag. `--debug` turns off the spinner and live output and routes the full
+shell-call trace to stderr, so stdout carries only the JSON document:
 
 ```bash
 # Full trace to stderr, JSON on stdout
-macup --debug outdated --json
+macup --debug outdated --json | jq '.totalOutdated'
 ```
 
 ## See also
 
 - [Scripting macup](/docs/guides/scripting) covers JSON output and non-TTY behavior in full.
+- [Checking what is outdated](/docs/guides/checking-outdated) shows the rendered, human-readable report.
 - [Exit codes](/docs/reference/exit-codes) is the canonical status-code list.
 - [Environment variables](/docs/reference/environment-variables) lists every variable macup reads.
-- [Pipe JSON into jq](/docs/recipes/json-into-jq) builds the queries above.

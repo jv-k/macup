@@ -11,8 +11,10 @@ inputs drive the decision: what you track, what you pin, and what you skip.
 
 ## The default: tracked and outdated
 
-`update` with no arguments upgrades only packages that are both **tracked** (in
-your [applist.yaml](/docs/guides/configuration)) and **outdated**. This mirrors
+`update` with no arguments upgrades only packages that are both
+[tracked](/docs/concepts/package-states#the-applist-and-the-mac) (in your
+[applist.yaml](/docs/guides/configuration)) and
+[outdated](/docs/concepts/package-states#versions). This mirrors
 `list` and `install`, which also scope to the tracked set by default.
 
 ```bash
@@ -30,7 +32,7 @@ Explicit names override both the tracked default and `--all`. Pins and skips
 still apply in every case: a skipped or pin-blocked package is removed even if
 you name it explicitly.
 
-The composite [`all`](/docs/reference/plugins/all) plugin tracks nothing, so it has no
+[`macup all`](/docs/reference/plugins/all) tracks nothing, so it has no
 tracked filter to apply. `macup all update` stays system-wide and updates every
 manager.
 
@@ -90,8 +92,8 @@ skip:
 
 By default a `brew` pin or skip covers both formulas and casks. Add `--cask`,
 `--formula`, or `--subtype=<id>` to scope it to one subtype. A subtype pin wins
-over the flat pin for the same name. The [`all`](/docs/reference/plugins/all) plugin
-tracks nothing and has no `pin`/`skip` subcommands.
+over the flat pin for the same name. [`macup all`](/docs/reference/plugins/all)
+tracks nothing and has no `pin` or `skip` subcommands.
 
 To leave a whole plugin out of `macup all install`, `macup all update`,
 `macup outdated` and `macup check`, list its id under `skip.all`:
@@ -118,10 +120,6 @@ package upgrades and `update` says so first:
 those may not hold. This is deliberate: a malformed pin should not trap you out
 of updates. To hold such a package, skip it instead.
 
-A plugin can supply its own comparator via the optional `compareVersions`
-manifest hook, but no built-in plugin does, so every plugin uses the semver
-default at runtime.
-
 ## What update prints
 
 ```bash
@@ -129,14 +127,19 @@ default at runtime.
 macup npm update --dry-run
 ```
 
-Held-back and excluded packages are reported before the upgrade runs:
+Before the run, `update` prints one line for each kind of held-back package,
+with every package of that kind on it:
 
-- `Pinned (skipping): name@version` for each pin-blocked package
-- `Pin not enforceable (upgrading anyway): name@version` for each pin macup
-  cannot compare
-- `Skipped: name` for each skipped package
+- `Pinned (skipping): a@1.0, b@2.0` for the packages a pin holds back
+- `Pin not enforceable (upgrading anyway): a@1.0` for the pins macup cannot
+  compare
+- `Skipped: a, b` for the skipped packages
 
-If nothing is left to upgrade, `update` prints `All <plugin> packages are
+Under `macup all update`, each line starts with the plugin id, as in
+`brew: Skipped: legacy-dep`.
+
+If nothing is left to upgrade, `update` prints `All <plugin name> packages are
+up-to-date!`, with the plugin's name, such as `All npm (global) packages are
 up-to-date!`. With explicit names that match nothing outdated, it prints a
 `No matching outdated packages for: ...` hint instead.
 
@@ -170,17 +173,10 @@ ones, with its reason:
 `macup check` exits `0` when only held-back packages are behind. The shell
 notice prints only when `check` exits `1`, so it stays silent about them too.
 
-## Where this is decided
+## Where pins and skips live
 
-The classification is a pure function, `resolveSelection`, in
-`apps/cli/src/plugins/selection.ts`. It sorts each status into one of five
-buckets (`skipped`, `uncheckable`, `pinnedBlocked`, `pinUnenforceable`,
-`upgradable`) and runs before the
-tracked and explicit-name filters in `update`. `update`, `outdated` and
-`check` all reach it through `selectionOf` in
-`apps/cli/src/plugins/operations.ts`, so the three cannot disagree. See
-[Configuration](/docs/guides/configuration) for the on-disk shape and the
-[config schema](/docs/reference/config-schema) for every key.
+See [Configuration](/docs/guides/configuration) for the applist's shape and
+the [config schema](/docs/reference/config-schema) for every key.
 
 Every `pin`, `unpin`, `skip`, and `unskip` that changes `applist.yaml` writes a
 backup first. See [Safe updates](/docs/guides/safe-updates) for how backups

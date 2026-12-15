@@ -1,16 +1,16 @@
 ---
 title: Why macup
-description: A Mac dev installs from many sources with no shared state, and macup gives that mess one interface, one manifest, and one safety model.
+description: A Mac dev installs from many sources with no shared state, and macup gives that mess one interface, one applist, and one safety model.
 ---
 
 # Why macup
 
-A working Mac dev machine pulls software from five to seven places: Homebrew
-formulas and casks, npm globals, pnpm globals, the Mac App Store, the Xcode
-command-line tools, and `softwareupdate` for the OS itself. Each one has its own
-CLI, its own definition of "outdated," its own upgrade semantics, and no shared
-state with the others. macup puts one interface, one manifest, and one safety
-model over all of them.
+A working Mac dev machine pulls software from many places: Homebrew formulas
+and casks, npm, pnpm and pip globals, Go and Cargo binaries, the Mac App Store,
+Xcode and its Command Line Tools, and `softwareupdate` for the OS itself. Each
+one has its own CLI, its own definition of "outdated," its own upgrade
+semantics, and no shared state with the others. macup puts one interface, one
+applist, and one safety model over all nine.
 
 ## The four problems
 
@@ -31,8 +31,8 @@ known-good version. Each manager spells this differently (`brew pin`) or offers
 nothing.
 
 macup answers each one. `macup outdated` aggregates every plugin behind a
-single command. An `applist.yaml` manifest records what you track, so a new
-machine is one config file away. Every config change writes a timestamped
+single command. An applist, `applist.yaml`, records what you track, so a new
+machine is one file away. Every applist change writes a timestamped
 backup you can restore. Pins and skips give one pin/skip vocabulary across every
 plugin.
 
@@ -57,20 +57,29 @@ One view of the whole machine. `macup outdated` asks every plugin at once. A
 plugin that cannot answer is reported, so a broken probe never looks like a
 clean result. See [checking what is outdated](/docs/guides/checking-outdated).
 
-A declarative manifest you commit to dotfiles. `macup init` writes it from what
+A declarative applist you commit to dotfiles. `macup init` writes it from what
 is already installed, edits keep your comments, and `--applist` lets work and
 personal lists live side by side. See [configuration](/docs/guides/configuration).
+
+Bundles. A bundle is a named list of packages across managers. It installs in
+one command, and backs out cleanly: macup removes only what it installed for
+the bundle. See [Bundles](/docs/guides/bundles).
+
+A dashboard. Bare `macup` opens one screen with every package and the verbs
+one key away. See [the dashboard](/docs/dashboard).
 
 [Selective updates](/docs/concepts/selective-updates): a pin caps a version, a
 skip excludes a package, and both are keyed by plugin. A held package never
 blocks the rest of the run.
 
 [Safe updates](/docs/guides/safe-updates): preview a run with `--dry-run`,
-confirm before a system-wide change, and revert a config change with
-`macup undo`, which shows a diff first and is itself undoable.
+confirm before a system-wide change, and revert an applist change with
+`macup undo`, which shows a diff first and is itself undoable. After an update,
+`macup undo --run` puts npm, pnpm and pip packages back to the versions they
+had.
 
-Scriptable output. `outdated`, `doctor`, `list`, `install` and `update` emit
-`--json`, and exit codes are stable. `macup check` exits 1 when anything is
+Scriptable output. `outdated`, `diff`, `doctor`, `list`, `install`, `update`
+and most bundle verbs emit `--json`, and exit codes are stable. `macup check` exits 1 when anything is
 outdated, so it gates a cron job or a CI step. See
 [scripting macup](/docs/guides/scripting).
 

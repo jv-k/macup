@@ -97,8 +97,9 @@ cd ~/dotfiles && git add macup/applist.yaml && git commit -m "Track dev packages
 ```
 
 On the new Mac, copy it back to a path macup resolves. macup reads
-`$XDG_CONFIG_HOME/macup/applist.yaml`, then `~/.config/macup/applist.yaml`,
-unless `--applist` or an environment variable names another file. See
+`$XDG_CONFIG_HOME/macup/applist.yaml`, or `~/.config/macup/applist.yaml` when
+that variable is not set, unless `--applist` or an environment variable names
+another file. See
 [configuration](/docs/guides/configuration#resolution-order) for the full
 order.
 
@@ -132,8 +133,9 @@ shows.
 
 ### Install the tracked set
 
-Each per-plugin `install` installs that plugin's tracked-but-not-installed
-packages. Run them plugin by plugin:
+Each per-plugin `install` with no names installs the plugin's whole tracked
+set. A package that is already there is reported `already installed`. Run them
+plugin by plugin:
 
 ```bash
 macup brew install
@@ -143,17 +145,19 @@ macup appstore install
 ```
 
 Or install across every plugin in one command. `macup all install` walks each
-plugin and installs its own tracked-but-not-installed set:
+plugin and installs its whole tracked set:
 
 ```bash
 macup all install
 ```
 
-`all install` ignores any package names you pass: each plugin installs its
-own tracked set. A plugin that fails does not stop the others. A plugin whose
+`all install` takes no package names: each plugin installs its own tracked
+set. To install named packages, name the plugin, as in `macup brew install jq`.
+A plugin that fails does not stop the others. A plugin whose
 command is missing does not run, and the report lists its tracked packages as
 `unavailable`, with how to install the command. See
-[how it works](/docs/concepts/how-it-works) for the composite model.
+[how it works](/docs/concepts/how-it-works#running-every-plugin-with-all) for
+how `all` runs.
 
 </Step>
 
@@ -167,12 +171,13 @@ Run a dry run first to see every command without touching the machine:
 macup all install --dry-run
 ```
 
-Each line prints as `[dry-run] <cmd>` and nothing executes. See
+Each line prints as `[dry-run] <cmd>` and nothing executes. The dry run lists
+an install command for every tracked package, installed or not. See
 [safe updates](/docs/guides/safe-updates) for the full preview output.
 
 ## See also
 
 - [Configuration](/docs/guides/configuration) covers the applist and its resolution order.
-- [How macup works](/docs/concepts/how-it-works) explains tracked-vs-installed and the composite `all` plugin.
+- [How macup works](/docs/concepts/how-it-works) explains tracked-vs-installed and the `all` commands.
 - [Track without installing](/docs/recipes/track-without-installing) records packages without pulling them down.
 - [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle) installs a whole package set from one file in a GitHub repo.

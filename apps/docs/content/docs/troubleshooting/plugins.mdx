@@ -1,0 +1,229 @@
+---
+title: Plugins and package managers
+description: Fixes for a plugin that is unavailable or disabled, a password prompt, App Store apps, and apps an update left alone.
+---
+
+# Plugins and package managers
+
+The plugin ids on this page are the ones `macup plugins` lists: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`,
+`appstore`, `xcode` and `system`.
+
+## Plugin unavailable: a command was not found on PATH
+
+Every command prints a warning on stderr for each plugin whose command is not
+on your PATH. `macup --help` and `macup --version` do not.
+
+```text
+  ! Plugin "brew" unavailable: `brew` was not found on PATH (install from https://brew.sh).
+  ! Plugin "appstore" unavailable: `mas` was not found on PATH (install with `brew install mas`).
+```
+
+A plugin works only when each command it needs is on your PATH. Without it,
+the plugin is [unavailable](/docs/concepts/package-states#plugins), and
+`macup <id>` is not a command. `macup brew list` prints the usage screen and
+ends with:
+
+```text
+ ERROR  Unknown command brew
+```
+
+macup does not install package managers. `macup plugins` lists each plugin
+and says how to install a missing command:
+
+```bash
+macup plugins
+```
+
+```text
+  ✖ brew      Homebrew                          missing: brew (install from https://brew.sh)
+  ✖ appstore  Mac App Store                     missing: mas (install with brew install mas)
+```
+
+Install the command as the line says, open a new terminal so your PATH
+refreshes, then run `macup plugins` again. The plugin shows `✔`.
+
+To stop the warning for a plugin you do not use, turn the plugin off. macup
+does not warn about a disabled plugin:
+
+```bash
+macup plugins disable go
+```
+
+See [Availability filtering](/docs/concepts/how-it-works#availability-filtering).
+
+## Tracked packages are reported unavailable
+
+`macup all install` or `macup all update` lists packages as `unavailable`, and
+installs or updates nothing for them. This output is from
+`macup all install --dry-run`:
+
+```text
+  ? brew      jq          unavailable
+  ? npm       typescript  unavailable
+  ? brew      unavailable: `brew` not on PATH (install from https://brew.sh)
+  ? npm       unavailable: `npm` not on PATH (install with `brew install node`)
+
+  Dry run: 2 unavailable
+```
+
+The applist tracks these packages, and their plugin's command is not on your
+PATH. The run carries on with the other plugins, and an `unavailable` package
+does not change the exit code. Install the command that each plugin line
+names, then run the same command again. On a Mac where you do not want the
+plugin, turn it off with `macup plugins disable <id>`, as the next entry shows.
+
+## A plugin is disabled
+
+A command for one plugin stops and exits `1`:
+
+```text
+error: pip is disabled: skipping its packages. Enable it with `macup plugins enable pip`
+```
+
+You or the Dashboard's Settings window turned the plugin off. The applist
+lists it under `plugins.disabled`, and `macup plugins` marks it `disabled`. A
+disabled plugin is off everywhere: `macup all` reports its tracked packages as
+`disabled`, and `macup outdated` prints `Left out pip: the plugin is disabled`.
+Turn it back on:
+
+```bash
+macup plugins enable pip
+```
+
+See [Turning a plugin off](/docs/concepts/how-it-works#turning-a-plugin-off).
+
+## An update asks for a password, or fails with "this needs root"
+
+These operations run as root: `install` and `update` for the `system` and
+`xcode` plugins, and `install`, `update` and `uninstall` for the `appstore`
+plugin. Before one runs, macup asks once for your password. When sudo does not
+grant root, each package that needed it fails with this message under it:
+
+```text
+not run: this needs root, and sudo did not grant it (<reason>). Run it again at a terminal and enter your password.
+```
+
+The reason in brackets is the first line sudo printed. You declined the
+prompt, typed a wrong password, or the run had no terminal, as under
+`macup schedule`, cron or CI. With no terminal, macup never asks. It goes on
+only when sudo needs no password, for example from cached credentials. The
+other plugins still run, and the run exits `1`.
+
+Run the command again at a terminal, and type your password when macup asks:
+
+```bash
+macup system update
+```
+
+`--dry-run` never asks for a password. To keep these plugins out of a
+scheduled run, list their ids under `skip.all` in the applist:
+
+```yaml
+skip:
+  all:
+    - system
+    - appstore
+    - xcode
+```
+
+See [Root only for a declared operation](/docs/concepts/safety-model#root-only-for-a-declared-operation)
+and [Skips exclude a package entirely](/docs/concepts/selective-updates#skips-exclude-a-package-entirely).
+
+## App Store apps do not install
+
+An App Store install fails, and `mas` prints the reason under the package.
+There are two common causes.
+
+### You are not signed in
+
+`mas` installs only while you are signed in to the
+App Store app, and only apps that your Apple Account already has. Neither
+`mas` nor macup can sign in for you. Open the App Store app, sign in, then run
+the install again:
+
+```bash
+macup appstore install
+```
+
+### The entry has no App Store ID
+
+`mas install` takes only an ID. An entry
+that holds only a name installs on the Mac that has the app, and fails on a
+new Mac. The failure then ends with the command that adds the ID:
+
+```text
+. Track it by ID: macup appstore track Pages
+```
+
+`macup doctor` warns about each such entry in its Applist group:
+
+```text
+  ! Mac App Store IDs  1 app has no ID, so a new Mac cannot install it: Pages
+    ↳ run: macup appstore track Pages
+```
+
+The command finds the ID in `mas list`, or with an App Store search, and
+writes it next to the name. When the name matches no single app, track the app
+by the number in its App Store link instead, for example
+`macup appstore track 409201541`.
+
+When `mas list` prints nothing, macup finds the App Store apps from their
+receipts in `/Applications` and `~/Applications`. Those apps have no ID, so
+macup cannot check them for updates. It reports them as
+[uncheckable](/docs/concepts/package-states#versions), and `macup check` exits
+`1` while any are. A skipped package is never uncheckable, so to leave one of
+these apps out of `macup check`, skip it:
+
+```bash
+macup appstore skip Pages
+```
+
+See [Configuration](/docs/guides/configuration) for the App Store entry.
+
+## An update left an app alone: deferred
+
+An update lists a Homebrew cask or an App Store app as `deferred`:
+
+```text
+  ! brew  iterm2  deferred
+    → app is open
+```
+
+The app was open, so the update left it alone and updated everything else. A
+[deferred](/docs/concepts/package-states#one-run) package is not a failure,
+and the run exits `0`. The package stays outdated, so the next update after
+you quit the app picks it up. To update the app now, quit it and run the
+update again, or pass `--no-defer`:
+
+```bash
+macup brew update --no-defer
+```
+
+On a terminal, `--no-defer` asks whether to quit the open apps. See
+[Open apps wait for the next run](/docs/guides/safe-updates#open-apps-wait-for-the-next-run).
+
+## `macup doctor` says a probe timed out
+
+`macup doctor` marks a plugin with a warning and this line under it:
+
+```text
+    ↳ list probe timed out after 15s
+```
+
+doctor gives each plugin 15 seconds to list its packages. Homebrew and
+`softwareupdate` can take longer than that. The plugin is not broken. A
+timeout is a warning, so doctor still exits `0` when nothing else fails. To see the plugin answer, run its
+list, which has no time limit:
+
+```bash
+macup system list
+```
+
+## See also
+
+<Cards>
+  <Card title="How macup works" href="/docs/concepts/how-it-works">Plugins, availability and the <code>all</code> commands.</Card>
+  <Card title="Package states" href="/docs/concepts/package-states">Unavailable, disabled, deferred and the other words a report uses.</Card>
+  <Card title="Safe updates" href="/docs/guides/safe-updates">Dry runs, open apps and what an update can undo.</Card>
+  <Card title="Plugins reference" href="/docs/reference/plugins">Each plugin's commands and the command it needs.</Card>
+</Cards>

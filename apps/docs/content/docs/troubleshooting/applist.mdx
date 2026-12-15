@@ -1,0 +1,224 @@
+---
+title: The applist and the state file
+description: Fixes for an applist macup cannot read or find, an unknown key, a pin that does not hold, and a damaged or locked state file.
+---
+
+# The applist and the state file
+
+The applist, `applist.yaml`, records what you track, pin and skip.
+`macup config` prints which file macup reads and whether it is valid:
+
+```bash
+macup config
+```
+
+## Invalid configuration
+
+A command that needs the applist stops with exit `1`, with one of these
+messages:
+
+```text
+error: Invalid configuration at ~/.config/macup/applist.yaml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 4, column 3:
+
+  formulas: [jq
+  casks: []
+  ^
+```
+
+```text
+error: Invalid configuration at ~/.config/macup/applist.yaml: brew.formulas: Invalid input: expected array, received string
+```
+
+The first message is a YAML error: the file does not parse, and the message
+points at the line. The second is a schema error: the file parses, and a key
+holds the wrong kind of value. It names the key, here `brew.formulas`, which
+must be a list. `macup config` prints the same error on its `schema:` line,
+after `INVALID`.
+
+Fix the file at the place the message names. macup writes a backup before each
+change it makes to the applist. When a backup exists, the message ends with a
+line that tells you to run `macup restore`. `macup undo` puts back the newest
+backup, and `macup restore` lets you pick one:
+
+```bash
+macup undo
+macup restore
+```
+
+See [Restore from a backup](/docs/guides/safe-updates#restore-from-a-backup),
+and the [config schema](/docs/reference/config-schema) for each key and its
+type.
+
+## The applist is newer than this macup
+
+```text
+error: Invalid configuration at ~/.config/macup/applist.yaml: schema version 9 is newer than this macup supports (1) — upgrade macup
+```
+
+A newer macup wrote the file, for example on another Mac that shares the
+applist. This macup cannot read it. Update macup:
+
+```bash
+macup self-update
+```
+
+See [Updating macup](/docs/getting-started/installation#updating-macup).
+
+## No applist at the path you named
+
+```text
+error: No applist at /Users/you/lists/work.yaml (selected by --applist)
+```
+
+The message ends with `(selected by $MACUP_APPLIST)` when the variable named
+the file. macup creates the default applist the first time it writes. An
+applist you name with `--applist` or `$MACUP_APPLIST` has to exist, because a
+path that is not there is more likely a typo. Correct the path, or create an
+empty file to start a new applist:
+
+```bash
+touch ~/lists/work.yaml
+```
+
+`macup config` reports the missing file on its `exists:` line and does not
+stop. See [More than one applist](/docs/guides/configuration#more-than-one-applist).
+
+## The applist key is unknown
+
+Each run prints a warning on stderr:
+
+```text
+  ! The applist key `brw` is unknown, so macup ignores it. Did you mean `brew`?
+```
+
+macup ignores a top-level key it does not know, so the packages under a
+misspelt key are not [tracked](/docs/concepts/package-states#the-applist-and-the-mac).
+The run goes on. `macup doctor` reports the key in its Applist group:
+
+```text
+  ! Unknown key           The applist key `brw` is unknown, so macup ignores it. Did you mean `brew`?
+```
+
+Correct the key in the applist. The warning names the known key closest to
+the one you wrote. The [config schema](/docs/reference/config-schema) lists
+every key.
+
+## A pin does not hold
+
+`update` upgrades a pinned package past its pin, after it prints:
+
+```text
+Pin not enforceable (upgrading anyway): name@version
+```
+
+macup compares versions with semver. Many Homebrew and App Store versions are
+not semver, so macup cannot order them, and the pin does not hold. To keep a
+package with a non-semver version where it is, skip it:
+
+```bash
+macup brew skip some-formula
+```
+
+A skip leaves the package out of every update, whatever its version. See
+[How versions are compared](/docs/concepts/selective-updates#how-versions-are-compared).
+
+## state.yaml is damaged
+
+When the applist adopts a bundle, commands that read your tracked packages,
+such as `list`, `outdated` and `diff`, print this warning on stderr:
+
+```text
+  ! state.yaml is damaged, so this run skips the moved and dangling bundle checks (<reason>). Run `macup doctor`.
+```
+
+`macup bundle install`, `bundle update` and `bundle uninstall` stop and write
+nothing:
+
+```text
+error: Invalid configuration at ~/.local/state/macup/state.yaml: state.yaml is damaged, so no bundle verb can write it (<reason>). Run `macup doctor`.
+```
+
+`state.yaml` is macup's own record of what it installed for each
+[bundle](/docs/guides/bundles), kept apart from the applist. The file does not
+parse, fails its schema, or a newer macup wrote it. `macup doctor` reports it
+as an error in its Bundles group, and names the fix:
+
+```text
+  ✖ state.yaml    does not parse or fails its schema: <reason>
+    ↳ delete the file: ~/.local/state/macup/state.yaml
+```
+
+Delete the file. macup reads a missing file as empty, and the next bundle
+command writes a new one:
+
+```bash
+rm ~/.local/state/macup/state.yaml
+```
+
+The file lives in `$XDG_STATE_HOME/macup` when that variable is set. Without
+the file, macup has no record of what it installed for a bundle before, so a
+[back-out](/docs/recipes/back-out-a-bundle) of that bundle removes nothing it
+installed earlier.
+
+## Another macup run holds the state lock
+
+A bundle command stops:
+
+```text
+error: Another macup run holds the state lock (process 4121, ~/.local/state/macup/state.yaml.lock). Wait for it to finish, then try again.
+```
+
+Only `bundle install`, `bundle update` and `bundle uninstall` write
+`state.yaml`, and only one of them runs at a time. The process number names the
+other run. Wait for it to end, then run your command again.
+
+## Migrating from macos-updatetool
+
+You used `macos-updatetool`, the tool macup replaced, and want macup to read
+its applist. macup reads it where it is.
+
+When `~/.config/macup/applist.yaml` does not exist, macup uses
+`~/.config/macos-updatetool/applist.yaml`, and reads and writes that file in
+place. It never moves the file. `macup config` says so:
+
+```text
+applist:     ~/.config/macos-updatetool/applist.yaml
+source:      legacy-home
+exists:      yes
+schema:      valid (v1)
+pins:        0
+skip:        0
+backups dir: ~/.config/macos-updatetool/backups
+
+legacy config location: ~/.config/macos-updatetool/applist.yaml
+  → macup reads and writes it there; move it to ~/.config/macup/applist.yaml to adopt the current location
+```
+
+To use the current location, move the file:
+
+```bash
+mkdir -p ~/.config/macup
+mv ~/.config/macos-updatetool/applist.yaml ~/.config/macup/applist.yaml
+```
+
+macup still reads `$MACOS_UPDATETOOL_CONFIG`. `macup config` and
+`macup doctor` then warn:
+
+```text
+warning: $MACOS_UPDATETOOL_CONFIG is deprecated; use $MACUP_CONFIG instead.
+```
+
+Rename the variable to `MACUP_CONFIG`, with the same value. The first time
+macup loads a file with the flat keys of the old tool (`brew_formulas`,
+`brew_casks`, `npm_apps`, `pnpm_apps` and `appstore_apps`), it moves them to
+the current keys. It copies the file to a backup before that change. See
+[Resolution order](/docs/guides/configuration#resolution-order).
+
+## See also
+
+<Cards>
+  <Card title="Configuration" href="/docs/guides/configuration">The applist, where it lives and its backups.</Card>
+  <Card title="Safe updates" href="/docs/guides/safe-updates">Backups, undo and restore.</Card>
+  <Card title="Selective updates" href="/docs/concepts/selective-updates">How tracking, pins and skips shape an update.</Card>
+  <Card title="Environment variables" href="/docs/reference/environment-variables">Every variable macup reads, with its effect.</Card>
+</Cards>

@@ -51,6 +51,14 @@ const config = {
         destination: '/docs/recipes/use-macup-in-ci#pipe-json-into-jq',
         permanent: true,
       },
+      // Common issues split into pages by symptom. The old page no longer
+      // lists issues, so it redirects to the section index, which keeps
+      // macup doctor first and links to each new page.
+      {
+        source: '/docs/troubleshooting/common-issues',
+        destination: '/docs/troubleshooting',
+        permanent: true,
+      },
     ];
   },
 };

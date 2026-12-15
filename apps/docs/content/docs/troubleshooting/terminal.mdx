@@ -1,0 +1,97 @@
+---
+title: Terminal and display
+description: Fixes for a Dashboard that does not open, colours that look wrong, and boxes at the ends of headings.
+---
+
+# Terminal and display
+
+These entries cover what macup draws in your terminal: the Dashboard, colour
+and the ends of the pill headings.
+
+## The Dashboard does not open
+
+You run `macup` with no arguments, and it prints a one-line hint instead of
+the [Dashboard](/docs/dashboard):
+
+```text
+macup — 9 plugin(s). Run with --help or a command.
+```
+
+The Dashboard needs a terminal on both stdin and stdout. When either one is a
+pipe, a file or a CI runner, macup prints the hint and exits `0`. This is by
+design. Run `macup` on its own in a terminal window, or run a command instead:
+
+```bash
+macup outdated
+macup --help
+```
+
+See [Non-TTY behavior](/docs/guides/scripting#non-tty-behavior).
+
+## There is no colour, or the colours look wrong
+
+macup prints plain text when `NO_COLOR` is set to a non-empty value, or when
+its output goes to a pipe or a file. Check the variable:
+
+```bash
+printenv NO_COLOR
+```
+
+If it prints a value, unset it to turn colour back on:
+
+```bash
+unset NO_COLOR
+```
+
+When the colours show but look off, your terminal may not report 24-bit
+colour. macup draws 24-bit colour only when `COLORTERM` is `truecolor` or
+`24bit`. Without it, macup draws each colour as the nearest of 256 colours.
+Apple Terminal sets no `COLORTERM`. If your terminal draws 24-bit colour,
+set the variable in your shell profile:
+
+```bash
+export COLORTERM=truecolor
+```
+
+To use the terminal's own colours, choose the `basic` theme for one run, or
+set `ui.theme: basic` in the applist to keep it:
+
+```bash
+macup --theme basic
+```
+
+See [Colour themes and pills](/docs/dashboard/themes).
+
+## Headings end in boxes or broken glyphs
+
+The pill headings, such as the breadcrumb in the top bar, show a box at each
+end.
+
+The rounded ends are Powerline glyphs. By default, macup draws them only in
+terminals known to draw them: iTerm2, Ghostty, WezTerm, kitty and the VS Code
+terminal. A terminal that neither draws them nor has a font that holds them
+shows a box instead. This happens when `ui.pills` or `MACUP_PILLS` asks for
+`round`, or when your terminal has one of those names and does not draw the
+glyphs. Use square ends for one shell:
+
+```bash
+export MACUP_PILLS=square
+```
+
+Or set them in the applist, so they stay square on every run:
+
+```yaml
+ui:
+  pills: square
+```
+
+`MACUP_PILLS` outranks `ui.pills`. See
+[Pill style](/docs/dashboard/themes#pill-style).
+
+## See also
+
+<Cards>
+  <Card title="Scripting macup" href="/docs/guides/scripting">JSON output, exit codes and what macup does without a terminal.</Card>
+  <Card title="Colour themes and pills" href="/docs/dashboard/themes">The themes, the pill style and how to change them.</Card>
+  <Card title="Environment variables" href="/docs/reference/environment-variables">Every variable macup reads, with its effect.</Card>
+</Cards>

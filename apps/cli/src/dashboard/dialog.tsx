@@ -320,14 +320,15 @@ export function UninstallDialog({
 /**
  * The first-run wizard's skip question (#673), over the wizard. It stands
  * alone: yes writes an empty applist, or nothing over an applist on disk
- * (#674), and Cancel keeps the wizard open.
+ * (#674), and Cancel keeps the wizard open. No Dashboard key opens the wizard
+ * (ADR 0096), so its line names the command that does (#740).
  */
 export function SkipSetupDialog(dialog: DialogProps): ReactNode {
   return (
     <ConfirmDialog
       title="Skip setup"
       question="Skip setup?"
-      lines={[]}
+      lines={['Run macup setup to open it again.']}
       yes="Skip setup"
       {...dialog}
     />

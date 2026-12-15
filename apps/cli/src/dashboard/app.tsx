@@ -1994,6 +1994,13 @@ export function Dashboard({
   const wizardNames = new Map(
     session.wizardPlugins().map((p) => [p.manifest.id, p.manifest.displayName]),
   );
+  // A plugin with `leaves()` scans what was installed on purpose, so the Scan step notes it (#740).
+  const wizardLeaves = new Set(
+    session
+      .wizardPlugins()
+      .filter((p) => p.leaves !== undefined)
+      .map((p) => p.manifest.id),
+  );
   // A large window's wheel and thumb drag move its view.
   const pagerMouse = {
     onScroll: (notches: number) => windowTo(windowFirst + notches * WHEEL_ROWS),
@@ -2382,6 +2389,7 @@ export function Dashboard({
                   filter: viewRows.length > 0 ? filter.value : undefined,
                   subtype: subtypeEmpty,
                   everyDisabled,
+                  tracksNothing: tracked.length === 0,
                 })}
                 rows={fit.rows}
                 width={tableContent}
@@ -2634,6 +2642,7 @@ export function Dashboard({
             applistPath={firstRun.applistPath}
             existing={firstRun.existing === true}
             names={wizardNames}
+            leaves={wizardLeaves}
             spinner={spinner}
             screen={screen}
             colors={theme}

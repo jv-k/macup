@@ -14,7 +14,8 @@
 // window closed, the Actions row's hint while Shortcuts is off over the
 // kitty protocol, and the question a quit asks while a verb runs
 // (layout H). So is each step of the
-// first-run wizard (#673), and its skip question. So are the top bar's
+// first-run wizard (#673), its skip question, and the ALL tab a skip leaves
+// (#740). So are the top bar's
 // Refresh menu and the rescan window it opens (#677). So are the rows `update`
 // holds back, skipped and pinned (#734). Every scene's top bar
 // shows where the Refresh button hides as the terminal narrows.
@@ -454,6 +455,17 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await wizardSteps(view, 0);
       await pressKey(view, 'q');
+    },
+  },
+  // The ALL tab a skipped setup leaves, which names the way back (#740).
+  {
+    name: 'wizard, skipped',
+    options: { ...FIRST_RUN, fixtures: [...(FIRST_RUN.fixtures ?? []), ...NO_SYSTEM_UPDATES] },
+    steps: async (view) => {
+      await wizardSteps(view, 0);
+      await pressKey(view, 'q');
+      await pressKey(view, 'y');
+      await view.answer();
     },
   },
 ];

@@ -116,3 +116,30 @@ describe('the ALL tab with every plugin disabled (ADR 0099)', () => {
     expect(state.problem?.reason).toContain('Press alt+, to open Settings');
   });
 });
+
+describe('the ALL tab with nothing tracked (#740)', () => {
+  // Catches the way back shown where rows exist but a filter or the view
+  // hides them, or on a plugin's own tab, and missing from an empty applist.
+  const ALL = { ...TABLE, tab: 'all', checks: new Map() };
+  it.each<[string, TableBlankInput, string, string | undefined]>([
+    [
+      'an empty applist',
+      { ...ALL, tracksNothing: true },
+      'Nothing tracked',
+      'Run macup setup to scan this Mac, or press alt+a to see everything installed.',
+    ],
+    ['a filter', { ...ALL, tracksNothing: true, filter: 'zzz' }, 'No match', undefined],
+    [
+      'the All installed view',
+      { ...ALL, tracksNothing: true, view: 'installed' },
+      'Nothing installed',
+      undefined,
+    ],
+    ['an applist that tracks some', { ...ALL, tracksNothing: false }, 'Nothing tracked', undefined],
+    ['a plugin tab', { ...TABLE, tracksNothing: true }, 'Nothing tracked', undefined],
+  ])('under %s says %s', (_, input, title, reason) => {
+    const state = tableBlank(input);
+    expect(state.title).toBe(title);
+    expect(state.problem?.reason).toBe(reason);
+  });
+});

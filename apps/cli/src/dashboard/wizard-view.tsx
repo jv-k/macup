@@ -174,6 +174,7 @@ export function WizardWindow({
   applistPath,
   existing,
   names,
+  leaves,
   spinner,
   screen,
   colors,
@@ -186,6 +187,8 @@ export function WizardWindow({
   existing: boolean;
   /** Each plugin's display name, by id. */
   names: ReadonlyMap<string, string>;
+  /** The plugins whose scan leaves dependencies out (ADR 0051). */
+  leaves: ReadonlySet<string>;
   spinner: string;
   screen: Screen;
   colors: Palette;
@@ -197,7 +200,7 @@ export function WizardWindow({
     <ScanWindow
       title={wizardTitle(wizard.step)}
       draw={(width) =>
-        wizardLines(wizard, { applistPath, existing, width, spinner, names, glances })
+        wizardLines(wizard, { applistPath, existing, width, spinner, names, glances, leaves })
       }
       screen={screen}
       stays

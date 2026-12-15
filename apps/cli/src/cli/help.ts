@@ -14,7 +14,7 @@
 import { surfaceOf, withComposite } from '../commands/composite';
 import * as logui from '../ui/log';
 import { page } from '../ui/pager';
-import { getVersion } from '../version';
+import { getVersionLabel } from '../version';
 import { GLOBAL_FLAGS, TOP_LEVEL_COMMANDS } from './surface';
 import type { CliDeps } from './types';
 
@@ -40,7 +40,7 @@ export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
 export function printVersionSplash(deps: CliDeps): void {
   logui.print(
     logui.splashBlock({
-      version: getVersion(),
+      version: getVersionLabel(),
       description: 'A CLI tool for tracking and updating apps + packages on macOS.',
       author: 'John Valai <git@jvk.to>',
       homepage: 'https://github.com/jv-k/macup',
@@ -63,7 +63,7 @@ export function buildHelp(deps: CliDeps): string {
   const color = deps.color;
   say(
     logui.splashBlock({
-      version: getVersion(),
+      version: getVersionLabel(),
       description:
         'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.',
       author: 'John Valai <git@jvk.to>',

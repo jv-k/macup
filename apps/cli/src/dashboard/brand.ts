@@ -18,13 +18,15 @@ import pkg from '../../package.json';
 import { renderAppleLogo } from '../ui/logo';
 import { rgbAtRunDepth } from '../ui/theme';
 import { type BrandCell, WORDMARK_WIDTH, wordmark } from '../ui/wordmark';
+import { getVersionLabel } from '../version';
 
 export { type BrandCell, WORDMARK_WIDTH, wordmark };
 
-/** What the About window lists, from `package.json`. */
+/** What the About window lists, from `package.json`, and the build tag the version carries. */
 export const ABOUT = {
   name: 'macup',
   version: pkg.version,
+  versionLabel: getVersionLabel(),
   description: pkg.description,
   author: pkg.author,
   homepage: pkg.homepage,

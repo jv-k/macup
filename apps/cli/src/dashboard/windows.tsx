@@ -513,7 +513,7 @@ function BrandRow({
 }
 
 /** The version, as its tag shows it. */
-const versionText = `v${ABOUT.version}`;
+const versionText = `v${ABOUT.versionLabel}`;
 
 /**
  * The version tag (#535): the version on a plain square fill of the good

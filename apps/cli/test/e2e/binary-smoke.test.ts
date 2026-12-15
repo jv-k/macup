@@ -215,7 +215,10 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     const { status, stdout } = macup(box, ['--version']);
 
     expect(status).toBe(0);
-    expect(stdout).toContain(`macup v${VERSION}`);
+    // The version, then the build tag: the commit the binary was built from.
+    expect(stdout).toMatch(
+      new RegExp(`macup v${VERSION.replaceAll('.', '\\.')} \\([0-9a-f]{7,}\\)`),
+    );
     expect(box.stubs.calls()).toEqual([]);
   });
 

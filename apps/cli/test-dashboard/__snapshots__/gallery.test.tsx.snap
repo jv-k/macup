@@ -5481,7 +5481,7 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ │  Bundles  cli-essentials                                             │   │ 
  │ │                                                                      │   │ 
- │ │  Next  eval "$(macup init zsh)"   Outdated notice, in ~/.zshrc       │   │ 
+ │ │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │   │ 
  │ │        macup schedule install     Checks for updates on a schedule   │   │ 
  │ │        macup install-completions  Tab completion for your shell      │   │ 
  │ │                                                                      │   │ 
@@ -5523,7 +5523,7 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     │  Bundles  cli-essentials                                             │                       │ 
  │                     │                                                                      │                       │ 
- │                     │  Next  eval "$(macup init zsh)"   Outdated notice, in ~/.zshrc       │                       │ 
+ │                     │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │                       │ 
  │                     │        macup schedule install     Checks for updates on a schedule   │                       │ 
  │                     │        macup install-completions  Tab completion for your shell      │                       │ 
  │                     │                                                                      │                       │ 
@@ -5566,7 +5566,7 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  Bundles  cli-essentials                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  Next  eval "$(macup init zsh)"   Outdated notice, in ~/.zshrc       │                                                               │ 
+ │                                                             │  Next  eval "$(macup init zsh)"   Shell notice, in ~/.zshrc          │                                                               │ 
  │                                                             │        macup schedule install     Checks for updates on a schedule   │                                                               │ 
  │                                                             │        macup install-completions  Tab completion for your shell      │                                                               │ 
  │                                                             │                                                                      │                                                               │ 

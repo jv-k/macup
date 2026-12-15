@@ -866,6 +866,20 @@ export const FIRST_RUN: RenderOptions = {
 /** `macup setup` (#674): the wizard over the applist on disk, on the first run's machine. */
 export const SETUP: RenderOptions = { ...FIRST_RUN, firstRun: false, setup: true };
 
+/** The first run's machine with no system update pending, so a skipped setup leaves the ALL tab empty (#740). */
+export const SKIPPED: RenderOptions = {
+  ...FIRST_RUN,
+  fixtures: [...STARTER_INSTALLS, ...NO_SYSTEM_UPDATES],
+};
+
+/** Skip the setup from the wizard's first step, and let the empty Dashboard answer. */
+export async function skipSetup(view: View): Promise<void> {
+  await wizardSteps(view, 0);
+  await pressKey(view, 'q');
+  await pressKey(view, 'y');
+  await view.answer();
+}
+
 /**
  * Let the wizard's first work answer, then press enter `times` times, each
  * step's work held until the press lands and then let answer.

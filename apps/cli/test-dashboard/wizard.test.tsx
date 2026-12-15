@@ -7,13 +7,14 @@ import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
 import {
   FIRST_RUN,
-  NO_SYSTEM_UPDATES,
   type RenderOptions,
   SETUP,
+  SKIPPED,
   type View,
   gesture,
   pressKey,
   renderDashboard,
+  skipSetup,
   wizardSteps,
 } from './harness';
 
@@ -135,13 +136,8 @@ describe('the first-run wizard (#673)', () => {
     ],
     [
       'the empty ALL tab after a skip',
-      { ...FIRST_RUN, fixtures: [...(FIRST_RUN.fixtures ?? []), ...NO_SYSTEM_UPDATES] },
-      async (view) => {
-        await wizardSteps(view, 0);
-        await pressKey(view, 'q');
-        await pressKey(view, 'y');
-        await view.answer();
-      },
+      SKIPPED,
+      skipSetup,
       ['NOTHING TRACKED', 'Run macup setup', 'alt+a'],
     ],
     [

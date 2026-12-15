@@ -47,6 +47,7 @@ import {
   FIRST_RUN,
   NO_SYSTEM_UPDATES,
   type RenderOptions,
+  SKIPPED,
   TAB,
   type View,
   gesture,
@@ -57,6 +58,7 @@ import {
   pressKey,
   renderDashboard,
   searchNpm,
+  skipSetup,
   toBundle,
   typeText,
   wizardSteps,
@@ -460,13 +462,8 @@ const SCENES: readonly Scene[] = [
   // The ALL tab a skipped setup leaves, which names the way back (#740).
   {
     name: 'wizard, skipped',
-    options: { ...FIRST_RUN, fixtures: [...(FIRST_RUN.fixtures ?? []), ...NO_SYSTEM_UPDATES] },
-    steps: async (view) => {
-      await wizardSteps(view, 0);
-      await pressKey(view, 'q');
-      await pressKey(view, 'y');
-      await view.answer();
-    },
+    options: SKIPPED,
+    steps: skipSetup,
   },
 ];
 

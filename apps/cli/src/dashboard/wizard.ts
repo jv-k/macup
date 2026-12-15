@@ -457,8 +457,8 @@ export interface WizardLineInput {
   readonly names: ReadonlyMap<string, string>;
   /** The preview of each starter bundle planned so far, by name. */
   readonly glances: ReadonlyMap<string, BundleGlance>;
-  /** The plugins whose scan leaves dependencies out, as `brew leaves` does (ADR 0051). None when absent. */
-  readonly leaves?: ReadonlySet<string>;
+  /** The plugins whose scan leaves dependencies out, as `brew leaves` does (ADR 0051). */
+  readonly leaves: ReadonlySet<string>;
 }
 
 /** `runs` cut to `width` cells, run by run, so a line never wraps. */
@@ -586,7 +586,7 @@ function leavesNotes(w: Wizard, leaves: ReadonlySet<string>): ViewLine[] {
  * first, so a narrow window cuts the words after it.
  */
 const NEXT: readonly (readonly [command: string, gives: string])[] = [
-  ['eval "$(macup init zsh)"', 'Outdated notice, in ~/.zshrc'],
+  ['eval "$(macup init zsh)"', 'Shell notice, in ~/.zshrc'],
   ['macup schedule install', 'Checks for updates on a schedule'],
   ['macup install-completions', 'Tab completion for your shell'],
 ];
@@ -711,7 +711,7 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
                   { text: 'No plugin was ticked, so nothing was scanned.', role: 'muted' },
                 ] as ViewLine,
               ]
-            : [...scanLines(w, input), ...leavesNotes(w, input.leaves ?? new Set())]),
+            : [...scanLines(w, input), ...leavesNotes(w, input.leaves)]),
         ];
       case 'bundles':
         return bundleLines(w, input);

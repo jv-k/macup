@@ -15,13 +15,13 @@ No. macup is macOS only by design. Every built-in plugin declares `supportedOS: 
 
 <Accordion title="Does macup install Homebrew or Node for me?">
 
-No. macup works through the commands already on your `PATH`. A plugin registers only when its required binary resolves, so `npm` appears when `npm` is installed and `brew` appears when `brew` is. To see what is available and why, run:
+No. macup works through the commands already on your `PATH`. A plugin works only when its required command is on your `PATH`, so the `npm` plugin works when `npm` is installed and the `brew` plugin works when `brew` is. To see what is available and why, run:
 
 ```bash
 macup plugins
 ```
 
-Unavailable plugins carry a reason, such as `missing: <bins>` when a required binary is not on `PATH`. See [How macup works](/docs/concepts/how-it-works) for the availability check.
+An unavailable plugin carries a reason and says how to install the missing command, such as `missing: go (install with brew install go)`. See [Plugins and package managers](/docs/troubleshooting/plugins#plugin-unavailable-a-command-was-not-found-on-path) for the warning macup prints.
 
 </Accordion>
 
@@ -52,13 +52,15 @@ macup brew list         # tracked packages only
 macup brew list --all   # everything Homebrew has installed
 ```
 
+When you track nothing for a plugin yet, `list` shows everything it has installed, and says so.
+
 See [How macup works](/docs/concepts/how-it-works) for the full model.
 
 </Accordion>
 
 <Accordion title="Can I undo an upgrade?">
 
-For npm, pnpm and pip globals, yes. Every update run records the versions it is about to change, and `macup undo --run` puts them back after a preview. Add `--dry-run` to see the commands first, and `--json` to print the report as JSON on stdout with the preview on stderr. Homebrew, App Store, Xcode and system packages cannot go back: the report names each one with the version it had, and the run exits 1. To go back for one of those, reinstall the prior version through its package manager (for example `brew install <formula>@<version>`).
+For npm, pnpm and pip globals, yes. Every update run records the versions it is about to change, and `macup undo --run` puts them back after a preview. Add `--dry-run` to see the commands first, and `--json` to print the report as JSON on stdout with the preview on stderr. Homebrew, App Store, Xcode, Go, Cargo and system packages cannot go back: the report names each one with the version it had, and the run exits 1. To go back for one of those, reinstall the prior version through its package manager (for example `brew install <formula>@<version>`).
 
 Backups protect your `applist.yaml`, not your installed packages. Every config mutation writes a timestamped copy. `macup undo` reverts the latest change, and `macup restore` picks any backup. See [Safe updates](/docs/guides/safe-updates) for what is and is not reversible.
 
@@ -66,10 +68,10 @@ Backups protect your `applist.yaml`, not your installed packages. Every config m
 
 <Accordion title="How is macup different from running each tool myself?">
 
-You get one unified view of every plugin, a declarative manifest that makes your setup portable, per-package pins and skips, and automatic backups of that manifest.
+macup reads every package manager with one command, and keeps what you want in one file, the applist. You can copy the applist to another Mac and install the same packages there. It adds per-package pins and skips, and writes a backup of the applist before each change.
 
 ```bash
-macup outdated   # one pane across every registered plugin
+macup outdated   # what is outdated, across every plugin
 ```
 
 See [How macup works](/docs/concepts/how-it-works) for the host-plus-plugins model behind that.

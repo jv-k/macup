@@ -1,0 +1,34 @@
+---
+title: Troubleshooting
+description: Find the message macup printed, read why, and run the fix.
+---
+
+# Troubleshooting
+
+Each page below lists the messages macup prints for one kind of problem. An
+entry starts with the text you see, then says why it happens, then gives the
+command that fixes it. Search the page for a word from your message.
+
+## Start with macup doctor
+
+`macup doctor` prints a summary of your Mac, then checks seven areas:
+environment, applist, plugins, data integrity, bundles, shell integration and
+cache. A finding that fails or warns names what to fix.
+
+```bash
+macup doctor
+macup doctor --json   # the same report for a script or a bug report
+```
+
+It exits `1` when a check fails, so it also works as a health check in a job.
+A warning alone does not change the exit code.
+
+## Find your problem
+
+<Cards>
+  <Card title="Installing macup" href="/docs/troubleshooting/install">macup does not start on an older macOS, or macOS will not open a downloaded binary.</Card>
+  <Card title="Plugins and package managers" href="/docs/troubleshooting/plugins">A plugin's command is missing, a plugin is off, an update asks for a password, or an app was not updated.</Card>
+  <Card title="The applist and the state file" href="/docs/troubleshooting/applist">macup cannot read the applist, a named applist is missing, a key is unknown, or a pin does not hold.</Card>
+  <Card title="Terminal and display" href="/docs/troubleshooting/terminal">The Dashboard does not open, the colours look wrong, or headings end in boxes.</Card>
+  <Card title="FAQ" href="/docs/troubleshooting/faq">Short answers about what macup does and does not do.</Card>
+</Cards>

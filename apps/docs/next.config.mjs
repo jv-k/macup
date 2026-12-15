@@ -51,6 +51,13 @@ const config = {
         destination: '/docs/recipes/use-macup-in-ci#pipe-json-into-jq',
         permanent: true,
       },
+      // Common issues split into pages by symptom, with the section index as
+      // the landing page.
+      {
+        source: '/docs/troubleshooting/common-issues',
+        destination: '/docs/troubleshooting',
+        permanent: true,
+      },
     ];
   },
 };

@@ -1,0 +1,50 @@
+---
+title: Installing macup
+description: Fixes for a macup binary that does not start, on an older macOS or after a browser download.
+---
+
+# Installing macup
+
+These entries cover the compiled binary, from Homebrew or from a release. For
+the ways to install macup, see [Installation](/docs/getting-started/installation).
+
+## macup does not start on an older macOS
+
+You installed macup, and the binary does not start. macOS refuses to load it
+before macup prints anything.
+
+macup needs macOS 13.0 (Ventura) or later. The compiled binary declares 13.0 as
+the lowest macOS it runs on, and an older macOS will not load it. Check your
+version:
+
+```bash
+sw_vers -productVersion
+```
+
+If it prints a version below `13.0`, update macOS in System Settings, then run
+macup again. See the [requirements](/docs/getting-started/installation#requirements).
+
+## macOS will not open a binary you downloaded
+
+You downloaded the release binary with a browser, and macOS blocks it when you
+run it.
+
+The release binary is not signed or notarized. A browser marks each file it
+downloads with the quarantine attribute, and macOS will not open an unsigned
+binary that carries it. `curl` does not add the attribute. List the attributes
+of the file:
+
+```bash
+xattr macup-darwin-arm64
+```
+
+If the list includes `com.apple.quarantine`, remove it, then run the binary
+again:
+
+```bash
+xattr -d com.apple.quarantine macup-darwin-arm64
+```
+
+[The release binary](/docs/getting-started/installation#the-release-binary)
+shows the whole download, with the checksum check, and where to put the
+binary.

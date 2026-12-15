@@ -124,3 +124,14 @@ kind of run, a removal run, for one caller. The back-out's order is its own (ADR
 the state lock, the residue for a declined authorization, and a batch per target. With this,
 `runBatch` has two callers, this run and the back-out, and no surface outside
 `src/plugins/run.ts` writes the install or update order itself.
+
+## Amendment: the ALL tab's `U` stays tracked (2026-12-14, #748)
+
+The owner decided on 2026-12-13 that Update all on the ALL tab updates only what its dialog
+lists. This replaces the first amendment's rule that the ALL tab's `U` scopes as `all update`
+does. That rule upgraded untracked packages that the dialog and the count never listed. The
+ALL tab's `U` now plans with tracked scoping, as a backend tab's `U` does. It is still the
+Composite's run, so a backend listed under `skip.all` sits it out (ADR 0037), and the run window
+names it. The count, the dialog and the run window's queue read one set of rows, which leaves
+out the same backends. `macup all update` on the command line still updates every outdated
+package, tracked or not.

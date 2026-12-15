@@ -290,12 +290,21 @@ describe('tabMark', () => {
     // ALL counts across every backend, and checks while any one does.
     { tab: 'all', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 3 } },
     { tab: 'all', npm: CHECKING, brew: brewOutdated, mark: { kind: 'checking' } },
+    // A plugin set to Not in all sits out Update all on ALL, so its mark too (#748).
+    {
+      tab: 'all',
+      npm: npmCurrent,
+      brew: brewOutdated,
+      notInAll: ['brew'],
+      mark: { kind: 'outdated', count: 1 },
+    },
     { tab: 'doctor', npm: npmCurrent, brew: brewOutdated, mark: undefined },
-  ] as const)('marks $tab $mark.kind', async ({ tab, npm, brew, mark }) => {
+  ] as const)('marks $tab $mark.kind', async ({ tab, npm, brew, mark, ...rest }) => {
     const tracked = trackedPackages(PLUGINS, await applist.store(APPLIST));
     const xcode = loaded(status('xcode-clt', 'Command Line Tools', outdated));
     const all = checks({ npm, brew, xcode });
-    expect(tabMark(tab, PLUGINS, tracked, all)).toEqual(mark);
+    const notInAll = new Set<string>('notInAll' in rest ? rest.notInAll : []);
+    expect(tabMark(tab, PLUGINS, tracked, all, notInAll)).toEqual(mark);
   });
 });
 

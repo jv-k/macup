@@ -210,9 +210,9 @@ export type VerbRequest =
       readonly verb: 'update-all';
       readonly backends: readonly string[];
       /**
-       * Sent from the ALL tab, which updates as `macup all update` does:
-       * everything outdated, tracked or not, and a backend listed under
-       * `skip.all` sits it out (ADR 0037).
+       * Sent from the ALL tab, where a backend listed under `skip.all` sits
+       * the run out (ADR 0037). The run stays on the tracked packages, as on
+       * a backend's tab, so it updates what Update all's dialog lists (#748).
        */
       readonly composite?: boolean;
     }
@@ -948,10 +948,10 @@ export class DashboardSession {
         return this.update(this.backends(refs.keys()), { refs }, listing, changing);
       }
       case 'update-all':
-        // The ALL tab's U is `macup all update`. A backend tab's stays tracked.
+        // Tracked on every tab. The ALL tab's leaves out what `skip.all` names (#748).
         return this.update(
           this.backends(request.backends),
-          request.composite ? { composite: true, showAll: true } : {},
+          request.composite ? { composite: true } : {},
           listing,
           changing,
         );

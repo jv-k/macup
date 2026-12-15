@@ -63,9 +63,9 @@ tab does.
 A mark after a tab's name says how its check went: a spinner while it runs,
 `↓3` when three packages in its Tracked view have an update, and `✔` when every
 one is current. Xcode and System track nothing, so their mark counts every
-update they list, and the `ALL` tab's mark counts the same packages as its
-Update all button. A tab whose check failed or timed out shows no mark, and the
-activity line names it. While you hold `Alt`, each tab shows its key instead:
+update they list. Each tab's mark counts the same packages as its Update all
+button, so the `ALL` tab's mark leaves out a plugin set to Not in all. A tab whose check
+failed or timed out shows no mark, and the activity line names it. While you hold `Alt`, each tab shows its key instead:
 `1` to `9`, `b` for `BUNDLES` and `I` for `INFO`.
 
 ## The package card
@@ -143,7 +143,8 @@ Under the cards, one row of buttons acts on the tab. On a plugin's tab or the
 `ALL` tab, they are Rescan, Update all, Track (or Untrack in the Tracked view)
 and Update. On the `BUNDLES` tab, they are Rescan, Install bundle and Back out.
 Update all shows a count, such as `Update all 5`: the tracked packages on the
-tab that have an update, and every update that Xcode and System list. Each button's fill says what it does: Update and Install
+tab that have an update, and every update that Xcode and System list. On the
+`ALL` tab, it leaves out a plugin set to Not in all. Each button's fill says what it does: Update and Install
 bundle take the theme's good colour, Update all its warning colour, and
 Untrack and Back out its bad colour. A button that cannot act now is faint and
 takes no click, such as Track on a package already tracked, or Back out on a

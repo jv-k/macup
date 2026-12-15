@@ -35,9 +35,10 @@ Rows read as:
 - `? <id>  N uncheckable`: nothing is known to be outdated, but the plugin
   could not tell whether N packages are current.
 - `? <id>  unavailable: <reason>`: the plugin failed while being queried.
-- `` ? <id>  unavailable: `<binary>` not on PATH ``: the applist tracks packages
-  for this plugin, but its binary is not on PATH. `macup diff` reports it the
-  same way.
+- `` ? <id>  unavailable: `<binary>` not on PATH (install …) ``: the applist
+  tracks packages for this plugin, but its binary is not on PATH. The text in
+  parentheses says how to install the binary, where macup knows how.
+  `macup diff` reports it the same way.
 - `- <id>  excluded (skip.all)`: your applist lists this plugin under
   `skip.all`, so macup does not query it.
 

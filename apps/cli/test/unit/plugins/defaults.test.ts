@@ -39,7 +39,7 @@ describe('defaultCheck', () => {
   ])('names the first missing command, with %s', async (_, requires, given, reason) => {
     const err = await defaultCheck('demo', requires, given)(ctx([])).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ErrPluginUnavailable);
-    expect((err as ErrPluginUnavailable).reason).toBe(reason);
+    expect(err).toMatchObject({ exitCode: 1, reason });
   });
 
   it('resolves when every required command is on PATH', async () => {

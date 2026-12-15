@@ -24,6 +24,9 @@ export const INSTALL_HINTS: Readonly<Record<string, InstallHint>> = {
 
 const code = (text: string): string => `\`${text}\``;
 
+/** Leaves a command unquoted, for output that quotes nothing: `macup plugins` and the dashboard. */
+export const unquoted = (text: string): string => text;
+
 /**
  * The way to install a command, after "install it": `from https://brew.sh`,
  * or `` with `brew install go` ``. `quote` marks the command, in backticks

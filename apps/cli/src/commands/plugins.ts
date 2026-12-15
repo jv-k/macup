@@ -13,7 +13,7 @@ import { PLUGINS_VERBS, type PluginsVerbName, nounCommandDef } from '../cli/surf
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { PLUGIN_IDS, unknownPluginMessage } from '../config/schema';
 import { ErrUsage } from '../errors';
-import { INSTALL_HINTS, withHint } from '../plugins/install-hints';
+import { INSTALL_HINTS, unquoted, withHint } from '../plugins/install-hints';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
 import { GLYPHS, info, isJsonOutput, paint, print, printDocument, success, trace } from '../ui/log';
@@ -75,7 +75,7 @@ export function buildPluginsReport(
       reason = 'disabled';
     } else if (missing.length > 0) {
       // The surrounding line quotes nothing, so neither does the hint (#739).
-      reason = `missing: ${missing.map((bin) => withHint(bin, INSTALL_HINTS[bin], (cmd) => cmd)).join(', ')}`;
+      reason = `missing: ${missing.map((bin) => withHint(bin, INSTALL_HINTS[bin], unquoted)).join(', ')}`;
     }
 
     return {

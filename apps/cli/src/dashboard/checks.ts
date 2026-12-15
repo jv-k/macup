@@ -31,7 +31,7 @@
  */
 
 import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
-import { INSTALL_HINTS, type InstallHint, installWay } from '../plugins/install-hints';
+import { INSTALL_HINTS, type InstallHint, installWay, unquoted } from '../plugins/install-hints';
 import {
   type HeldBackReason,
   type PolicyStore,
@@ -100,7 +100,7 @@ const seconds = (ms: number): string => {
 
 /** "Install it", then the way to install the command when there is a hint. The dashboard quotes nothing. */
 const installIt = (hint: InstallHint | undefined): string =>
-  hint === undefined ? 'Install it' : `Install it ${installWay(hint, (cmd) => cmd)}`;
+  hint === undefined ? 'Install it' : `Install it ${installWay(hint, unquoted)}`;
 
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 

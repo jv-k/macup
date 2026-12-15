@@ -115,10 +115,8 @@ A plugin whose only requirement is its commands on PATH uses
 argument is optional: the install hint for each command, by command name. A
 command with a hint gets it in the reason, as in "`brew` was not found on PATH
 (install from https://brew.sh)". A command without one gets the bare message.
-The built-ins pass `INSTALL_HINTS` from `src/plugins/install-hints.ts`. That
-table is the one source of the hint text, and `macup plugins`, the wizard, the
-Dashboard, `macup doctor` and the not-on-PATH line of `diff`, `outdated` and
-`all` read it too. A new plugin whose command does not ship with macOS adds
+The built-ins pass `INSTALL_HINTS` from `src/plugins/install-hints.ts`, the
+one source of the hint text. Its header names every place that reads it. A new plugin whose command does not ship with macOS adds
 its line there. A hint is a page to install from (`{ from: 'https://brew.sh' }`)
 or a command that installs it (`{ run: 'brew install go' }`).
 

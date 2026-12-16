@@ -79,9 +79,9 @@ const overlay = (at: Overlay, info = false): Mode => ({
 const FOUND = overlay(
   {
     step: 'results',
-    target: NPM,
+    targets: [NPM],
     query: 'prettier',
-    outcome: { kind: 'found', results: [{ name: 'prettier' }] },
+    outcomes: [{ kind: 'found', results: [{ name: 'prettier' }] }],
     cursor: 0,
   },
   true,
@@ -636,36 +636,49 @@ describe('hints', () => {
       ['y Back out -', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
     ],
     [
-      'the search picking a backend',
-      overlay({ step: 'pick', targets: [NPM], cursor: 0 }),
-      [`${ARROW_KEYS} Move 1`, 'enter Choose 2', 'esc Close -'],
-    ],
-    [
       'the search query',
-      overlay({ step: 'query', target: NPM }),
+      overlay({ step: 'query', targets: [NPM] }),
       ['enter Search 1', 'esc Close -'],
     ],
     [
       'the search running',
-      overlay({ step: 'searching', target: NPM, query: 'prettier' }),
+      overlay({
+        step: 'results',
+        targets: [NPM],
+        query: 'prettier',
+        outcomes: [undefined],
+        cursor: 0,
+      }),
       ['esc Close -'],
     ],
     [
       'the search results',
       FOUND,
-      [`${ARROW_KEYS} Move 2`, 'space Mark 3', 'enter Track 4', 'esc Close -', 'alt+I Info 1'],
+      [`${ARROW_KEYS} Move 2`, 'space Mark 3', 'enter Add 4', 'esc Close -', 'alt+I Info 1'],
+    ],
+    [
+      'the search asking what to do with a result',
+      overlay({
+        step: 'results',
+        targets: [NPM],
+        query: 'prettier',
+        outcomes: [{ kind: 'found', results: [{ name: 'prettier' }] }],
+        cursor: 0,
+        choosing: 0,
+      }),
+      [`${ARROW_KEYS} Move 1`, 'enter Choose 2', 'esc Back -'],
     ],
   ] as const)('derives the line for %s', (_case, mode, line) => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
   });
 
   // Catches alt+I Info missing from the search results' line, or ranked to
-  // outlast Move, Mark, Track or Close as the bar narrows (#598). In the bar,
-  // bare: Track 11 cells, Mark 10, Move 7 and Info 10 with their gaps take 44,
+  // outlast Move, Mark, Add or Close as the bar narrows (#598). In the bar,
+  // bare: Add 9 cells, Mark 10, Move 7 and Info 10 with their gaps take 42,
   // and Close 9 with its gap 11 more.
   it.each([
-    [55, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Track', 'alt+I Info']],
-    [54, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Track']],
+    [53, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Add', 'alt+I Info']],
+    [52, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Add']],
   ] as const)('fits the search results at %i cells', (width, start) => {
     const fitted = fitHints(hints(FOUND), width, true);
     expect(fitted.start.map((h) => `${h.key} ${h.action}`)).toEqual(start);
@@ -923,7 +936,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['a preview being planned', preview('bundle-uninstall', false)],
   ['an install preview', preview('bundle-install')],
   ['a back-out preview', preview('bundle-uninstall')],
-  ['the search picking a backend', overlay({ step: 'pick', targets: [NPM], cursor: 0 })],
+  ['the search typing a query', overlay({ step: 'query', targets: [NPM] })],
   ['the search results', FOUND],
   ['the doctor window', DOCTOR],
   ['the doctor checking, a verb running', { ...CHECKING, running: true }],

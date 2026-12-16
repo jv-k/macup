@@ -149,7 +149,7 @@ export interface TableTab {
   readonly kind: 'table';
   /** Whether a backend on the tab can track, which `a` and `t` need. Xcode and System cannot. */
   readonly trackable: boolean;
-  /** Whether a backend on the tab can search and track what it finds. */
+  /** Whether a plugin on the tab can search and track what it finds (ADR 0107). */
   readonly searchable: boolean;
   readonly view: TableView;
   /** Whether the filter holds any text. */
@@ -495,7 +495,7 @@ const HELP = {
   install: { group: 'Act', keys: altCap('i'), says: 'Install' },
   backOut: { group: 'Act', keys: altCap('x'), says: 'Back out a bundle' },
   track: { group: 'Act', keys: altCap('t'), says: 'Track or untrack' },
-  search: { group: 'Act', keys: altCap('s'), says: 'Search and track' },
+  search: { group: 'Act', keys: altCap('s'), says: 'Search, then install or track' },
   check: {
     group: 'Act',
     keys: altCap('r'),
@@ -627,6 +627,7 @@ export const BUTTON_KEYS = {
   update: 'u',
   updateAll: 'U',
   track: 't',
+  search: 's',
   install: 'i',
   backOut: 'x',
   view: 'a',
@@ -1027,16 +1028,16 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'table',
-    takes: alt('s'),
+    takes: alt(BUTTON_KEYS.search),
     live: (mode) => table(mode)?.searchable === true && idle(mode),
     action: () => ({ kind: 'search' }),
-    hint: { cap: altCap('s'), word: 'Search', drop: 6 },
+    hint: { cap: altCap(BUTTON_KEYS.search), word: 'Search', drop: 6 },
     help: HELP.search,
   },
   // A tab with no backend to search offers no alt+s, and says so when it is pressed (#332).
   {
     layer: 'table',
-    takes: alt('s'),
+    takes: alt(BUTTON_KEYS.search),
     live: (mode) => table(mode)?.searchable === false && idle(mode),
     action: () => ({ kind: 'no-search' }),
     help: HELP.search,

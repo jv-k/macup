@@ -2,8 +2,9 @@
  * The Actions row (layout H, ADR 0100): one row of buttons under the cards,
  * with no card, across both columns. It takes the Selected card's place.
  *
- * On a package tab it holds Rescan, Update all with the tab's outdated count,
- * Track in All installed or Untrack in Tracked, and Update. On the BUNDLES tab
+ * On a package tab it holds Rescan, Search, Update all with the tab's
+ * outdated count, Track in All installed or Untrack in Tracked, and Update.
+ * Search is dead on a tab where no plugin can search (ADR 0107). On the BUNDLES tab
  * it holds Rescan, Install bundle and Back out. Each button but Rescan sends
  * its key with Alt when clicked, as the key map routes it, and shows that key
  * while Alt is held.
@@ -81,6 +82,8 @@ export interface PackageTab {
   readonly targets: readonly Pick<Row, 'backend' | 'tracked' | 'state'>[];
   /** Whether a backend tracks packages, so its rows can be tracked and untracked. */
   readonly tracks: (backend: string) => boolean;
+  /** Whether a plugin on the tab can search its registry (ADR 0107). */
+  readonly searchable: boolean;
   /** Whether a verb runs. */
   readonly running: boolean;
   /** Whether a verb or a check runs, which Rescan waits for. */
@@ -88,8 +91,8 @@ export interface PackageTab {
 }
 
 /**
- * A package tab's buttons, in row order: Rescan and Update all, which act on
- * the list, then Track or Untrack, and Update, which act on the targets.
+ * A package tab's buttons, in row order: Rescan, Search and Update all, which
+ * act on the list, then Track or Untrack, and Update, which act on the targets.
  * Track or Untrack is live while every target's backend tracks and a target
  * is not tracked, or is, as the button says.
  */
@@ -102,6 +105,14 @@ export function packageButtons(tab: PackageTab): ActionButton[] {
     tab.targets.some((r) => r.tracked === untracks);
   return [
     rescan(tab.busy),
+    {
+      label: 'Search',
+      key: BUTTON_KEYS.search,
+      kind: 'plain',
+      live: idle && tab.searchable,
+      list: true,
+      verbs: ['install-track'],
+    },
     {
       label: `Update all ${tab.outdated}`,
       key: BUTTON_KEYS.updateAll,
@@ -190,6 +201,7 @@ const everyLabel = (outdated: number): readonly string[] => [
     outdated,
     targets: [],
     tracks: () => false,
+    searchable: false,
     running: false,
     busy: false,
   }).map((b) => b.label),

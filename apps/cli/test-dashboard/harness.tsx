@@ -103,7 +103,11 @@ const AFTER_VERB: readonly FixtureEntry[] = [
   },
 ];
 
-/** What the backends' searches find: npm's for `prettier` and `nothing`, and brew's casks for `iterm`. */
+/**
+ * What the backends' searches find: npm's for `prettier` and `nothing`, and
+ * for `iterm`, which the ALL tab asks every plugin that can search, brew's
+ * casks find two and the rest nothing.
+ */
 const SEARCHES: readonly FixtureEntry[] = [
   {
     cmd: 'npm',
@@ -133,6 +137,35 @@ const SEARCHES: readonly FixtureEntry[] = [
     cmd: 'brew',
     args: ['search', '--cask', 'iterm'],
     result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'brew',
+    args: ['search', '--formula', 'iterm'],
+    result: { stdout: '', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'npm',
+    args: ['search', '--json', 'iterm'],
+    result: { stdout: '[]', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'pnpm',
+    args: ['search', '--json', 'iterm'],
+    result: { stdout: '[]', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'cargo',
+    args: ['search', 'iterm', '--limit', '20'],
+    result: { stdout: '', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'mas',
+    args: ['search', '--json', 'iterm'],
+    result: {
+      stdout: '',
+      stderr: 'Error: No apps found in the App Store for search term: iterm\n',
+      exitCode: 1,
+    },
   },
 ];
 

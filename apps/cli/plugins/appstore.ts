@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ErrInfoFailed } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
+import { safeParseJson, searchOutput } from '../src/plugins/helpers';
 import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   Identified,
@@ -21,6 +22,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  SearchResult,
   UninstallOptions,
 } from '../src/plugins/types';
 import {
@@ -134,6 +136,9 @@ async function identifyOne(
     : { input, reason: 'no-name', candidates: found };
 }
 
+/** What mas prints when a search matched no app. */
+const NO_APPS_FOUND = /No apps found/;
+
 const appstore: Plugin = {
   manifest: {
     id: 'appstore',
@@ -162,6 +167,32 @@ const appstore: Plugin = {
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);
+  },
+
+  /**
+   * The App Store's hits, each with its app id, so tracking one writes the
+   * `{ name, id }` a new Mac installs from (#778, ADR 0107, ADR 0090). mas 7
+   * prints one JSON object a line, and exits 1 with "No apps found" when
+   * nothing matched, which is no results, not a failure.
+   */
+  async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {
+    const result = await runMas(ctx, ['search', '--json', query]);
+    if (result.exitCode !== 0 && NO_APPS_FOUND.test(`${result.stderr}${result.stdout}`)) return [];
+    return searchOutput(result)
+      .split('\n')
+      .flatMap((line): SearchResult[] => {
+        const app = safeParseJson<{ adamID?: unknown; name?: unknown; description?: unknown }>(
+          line,
+        );
+        if (typeof app?.adamID !== 'number' || typeof app.name !== 'string') return [];
+        const summary =
+          typeof app.description === 'string'
+            ? app.description.trim().split('\n')[0]?.trim()
+            : undefined;
+        return summary
+          ? [{ name: app.name, id: String(app.adamID), description: summary }]
+          : [{ name: app.name, id: String(app.adamID) }];
+      });
   },
 
   async install(

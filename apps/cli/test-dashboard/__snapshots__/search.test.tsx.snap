@@ -65,9 +65,9 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
  │ ❯   brew formulas                                                                                                  │ 
  │     brew casks                                                                                                     │ 
  │     npm                                                                                                            │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
+ │     pnpm                                                                                                           │ 
+ │     cargo                                                                                                          │ 
+ │     appstore                                                                                                       │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 

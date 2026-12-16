@@ -226,9 +226,9 @@ describe('GLOBAL_FLAGS', () => {
     expect(GLOBAL_FLAGS.filter((f) => f.path).map((f) => f.name)).toEqual(['applist', 'log']);
   });
 
-  it('has help-screen copy for the modifiers of a run and not for --help/--version', () => {
+  // --verbose changes nothing yet, so it stays off the help screen.
+  it('has help-screen copy for the modifiers of a run and not for --help/--version/--verbose', () => {
     expect(GLOBAL_FLAGS.filter((f) => f.help).map((f) => f.name)).toEqual([
-      'verbose',
       'debug',
       'applist',
       'log',

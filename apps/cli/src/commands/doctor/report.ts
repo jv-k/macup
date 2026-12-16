@@ -18,6 +18,7 @@ import type { ExecRunner, Logger, Plugin } from '../../plugins/types';
 import type { SystemInfo } from '../../system-info';
 import * as logui from '../../ui/log';
 import { renderSystemBox } from '../../ui/system-box';
+import { visualWidth, wrapAnsiToWidth } from '../../ui/width';
 
 /** Severity of one finding. The worst level present decides the exit code. */
 export type CheckLevel = 'ok' | 'warn' | 'error';
@@ -136,6 +137,9 @@ function glyphFor(level: CheckLevel): string {
   return logui.SYM.error;
 }
 
+/** The fewest cells a detail wraps into: on a narrower terminal it runs on and the terminal wraps it. */
+const MIN_DETAIL_CELLS = 24;
+
 /** Options for {@link renderText}. */
 export interface RenderTextOptions {
   /** The terminal's columns, which the system box fits. Omitted, the box takes its natural width. */
@@ -145,14 +149,26 @@ export interface RenderTextOptions {
 /** The human report: the system box, when the report has its facts, then the sections and the summary. */
 export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): string {
   const lines: string[] = [];
-  if (report.system) lines.push(renderSystemBox(report.system, { width: opts.width }));
+  if (report.system)
+    lines.push(renderSystemBox(report.system, { width: opts.width, plugins: false }));
   for (const section of report.sections) {
     if (lines.length > 0) lines.push('');
     lines.push(`${section.title.toUpperCase()}:`);
     const pad = Math.max(12, ...section.results.map((r) => r.label.length));
+    // A detail wider than the terminal wraps under itself, not under the glyph.
+    const lead = 2 + 2 + pad + 2;
     for (const r of section.results) {
-      const detail = r.detail ? `  ${r.detail}` : '';
-      lines.push(`  ${glyphFor(r.level)} ${r.label.padEnd(pad)}${detail}`);
+      const head = `  ${glyphFor(r.level)} ${r.label.padEnd(pad)}`;
+      if (!r.detail) {
+        lines.push(head.trimEnd());
+      } else {
+        const room = opts.width === undefined ? Number.POSITIVE_INFINITY : opts.width - lead;
+        const [first = '', ...more] =
+          room >= MIN_DETAIL_CELLS && visualWidth(r.detail) > room
+            ? wrapAnsiToWidth(r.detail, room, { hard: true })
+            : [r.detail];
+        lines.push(`${head}  ${first}`, ...more.map((row) => `${' '.repeat(lead)}${row}`));
+      }
       for (const line of r.detailLines ?? []) lines.push(logui.traceDetail(line));
       if (r.hint) lines.push(logui.trace(r.hint));
     }

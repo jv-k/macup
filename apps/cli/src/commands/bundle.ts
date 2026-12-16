@@ -203,9 +203,11 @@ async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
       `  ${logui.header(resolved.name, undefined, deps.color)}${description ? `  ${description}` : ''}`,
       `  ${p.muted(sourceLine(resolved.source))}`,
       '',
+      // The header already says the description, so the definition skips its line.
       ...text
         .trimEnd()
         .split('\n')
+        .filter((line) => description === undefined || !line.startsWith('description:'))
         .map((line) => `    ${line}`),
       '',
       `  resolves to ${p.bold(plural(resolved.contents.packages.length, 'package'))} across ${plural(targets, 'target')}`,

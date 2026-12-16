@@ -93,9 +93,9 @@ plugins: 1 / 2 available  (platform: darwin)
 --
 PLUGINS:
   ✔ brew          4.4.0
-  ! mas         
+  ! mas
     ↳ brew install mas
-  ✖ npm         
+  ✖ npm
 
 SUMMARY: 1 ok, 1 warning, 1 error
 --

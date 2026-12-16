@@ -54,10 +54,12 @@ describe('bundles tab', () => {
       );
 
       // The card: the bundle's facts, then its packages with a Tracked column.
+      // Docked beside the list, it leaves out the Status, the Source and the
+      // installed count the list's row already says.
       const card = () => cardLines(view).join('\n');
-      expect(card()).toMatch(/Status +! 5\/6 installed/);
-      expect(card()).toMatch(/Source +file/);
-      expect(card()).toMatch(/Packages +6, 5 installed, 3 outdated/);
+      expect(card()).not.toMatch(/Status +!/);
+      expect(card()).not.toMatch(/Source +file/);
+      expect(card()).toMatch(/Packages +6, 3 outdated/);
       expect(card()).toMatch(/Where +~\/config\/macup\/bundles\/stack\.yaml/);
       expect(card()).toMatch(/Name +.*Tracked +Status/);
       expect(card()).toMatch(new RegExp(`git +.*${GLYPHS.success} +↓ Outdated`));

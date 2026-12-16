@@ -1916,9 +1916,11 @@ export function Dashboard({
   const tableContent = content - sideRoom;
   const tableFit = docked ? fitView(width - sideRoom, height, shortcutsOn) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
-  // cells to the table while the sidebar is open.
+  // cells to the table while the sidebar is open. The Pin column shows only
+  // once a row in the view has a pin: an empty column says nothing.
+  const anyPin = rows.some((r) => r.pin !== undefined);
   const columns = tableFit.columns.filter(
-    (c) => c !== 'backend' || (tabId === ALL_TAB && !infoDocked),
+    (c) => (c !== 'backend' || (tabId === ALL_TAB && !infoDocked)) && (c !== 'pin' || anyPin),
   );
   const marksTracked = view === 'installed';
   const short = tableFit.shortState;
@@ -2471,14 +2473,16 @@ export function Dashboard({
   const cardBox = centredBox(
     cardWindowWidth,
     infoWindowRows(
-      bundleShown === undefined ? 0 : bundleCardLines(bundleShown, bundleInner),
+      bundleShown === undefined ? 0 : bundleCardLines(bundleShown, bundleInner, bundleDocked),
       height,
     ),
     screen,
   );
   const cardSize = bundleDocked ? cardRows : Math.max(0, cardBox.height - CARD_BORDER_ROWS);
   const cardPage =
-    bundleShown === undefined ? 0 : bundleCardPage(bundleShown, cardSize, bundleInner);
+    bundleShown === undefined
+      ? 0
+      : bundleCardPage(bundleShown, cardSize, bundleInner, bundleDocked);
   const [cardFirst] = useMovableWindow(
     bundleView.packageAt,
     cardPage,
@@ -2492,6 +2496,7 @@ export function Dashboard({
         first={cardFirst}
         rows={cardSize}
         width={bundleInner}
+        docked={bundleDocked}
         tracked={trackedKeys}
         colors={theme}
         onPress={bundleTab.placePackage}

@@ -322,9 +322,10 @@ export interface ButtonsOptions {
 
 /**
  * The top bar's buttons that fit in `room` cells, each after a gap and with
- * its two ends (#446, #533). They show their words where all fit, else their
- * key caps, else the caps that fit, dropped in reverse `keep` order, so no
- * button runs off the screen. `shown` gives each shown one's place in
+ * its two ends (#446, #533). They show their words where all fit, else the
+ * words that fit, dropped in reverse `keep` order, while at least
+ * {@link WORDS_KEPT} fit. Below that they show their key caps, dropped in the
+ * same order, so no button runs off the screen. `shown` gives each shown one's place in
  * `buttons`. While Alt is held (`alt`), each word takes its Alt key cap's
  * cells too, and a key cap alone needs none, since it already shows the key.
  */
@@ -348,13 +349,27 @@ export function buttonsFit(
     const at = keep.indexOf(buttons[i]?.label ?? '');
     return at < 0 ? keep.length + i : at;
   };
-  const kept = [...all].sort((a, b) => rank(a) - rank(b));
+  const order = [...all].sort((a, b) => rank(a) - rank(b));
+  const wordsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.label ?? '');
   const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
+  // Words first: a word reads at once where a bare key such as `,` does not,
+  // so the bar drops its least kept buttons before it turns to the keys.
+  const kept = [...order];
   const showing = () => all.filter((i) => kept.includes(i));
+  const wordCells = (shown: readonly number[]) => cellsOf(wordsOf(shown), alt ? capsOf(shown) : []);
+  while (kept.length > 0 && wordCells(showing()) > room) kept.pop();
+  if (kept.length >= Math.min(WORDS_KEPT, buttons.length)) {
+    const shown = showing();
+    return { labels: wordsOf(shown), shown };
+  }
+  kept.splice(0, kept.length, ...order);
   while (kept.length > 0 && cellsOf(capsOf(showing())) > room) kept.pop();
   const shown = showing();
   return { labels: capsOf(shown), shown };
 }
+
+/** The fewest buttons a narrow top bar shows as words before it shows their keys instead. */
+const WORDS_KEPT = 4;
 
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */
 export interface FixedColumn<Id extends string> {

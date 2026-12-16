@@ -34,11 +34,11 @@ exports[`package table draws the table loaded 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1        ! Checked 5 plugins, 5 outdated. 4 failed… │ │ 
+ │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1     ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                             Installed  Latest     Pin     State           │ 
- │ ❯   git                                                              2.40.0 →   2.43.0             ↓ Outdated      │ 
- │     ripgrep                                                          14.0.0                        ✔ Current       │ 
+ │     Name                                                                     Installed  Latest     State           │ 
+ │ ❯   git                                                                      2.40.0 →   2.43.0     ↓ Outdated      │ 
+ │     ripgrep                                                                  14.0.0                ✔ Current       │ 
  │     iterm2                                                                                         • Not installed │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -64,7 +64,7 @@ exports[`package table draws the table failed 1`] = `
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                             Installed  Latest     Pin     State           │ 
+ │     Name                                                                     Installed  Latest     State           │ 
  │ ❯   turbo                                                                                          ✖ Failed        │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 

@@ -72,7 +72,7 @@ describe('package table', () => {
         expect(git).toContain(state);
         expect(git).not.toContain('Outdated');
         expect(frame).toContain('Update all 4');
-        expect(frame).toContain('Checked 5 plugins, 4 outdated');
+        expect(frame).toContain('Checked 5 plugins.');
         // brew's own tab counts it neither.
         await tabTo(view, TAB.brew);
         expect(view.captureCharFrame()).toContain('Update all 0');
@@ -92,7 +92,7 @@ describe('package table', () => {
       expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
-      expect(view.captureCharFrame()).toContain('Checked 5 plugins, 5 outdated');
+      expect(view.captureCharFrame()).toContain('Checked 5 plugins.');
     } finally {
       await view.dispose();
     }

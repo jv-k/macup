@@ -89,20 +89,24 @@ interface FactLine {
  * The card's facts for `row`, `width` cells wide: Status, Source where the
  * bundle has one, Packages and Where, each value wrapped under its label,
  * then the bundle's note across the card (`bundleNote`).
+ *
+ * A card `docked` beside the bundle list leaves out what the list's row
+ * already says: the Status, the Source and the installed count. Where says
+ * nothing a Source of built-in does not, so a built-in bundle has none.
  */
-function factLines(row: BundleRow, width: number): FactLine[] {
+function factLines(row: BundleRow, width: number, docked: boolean): FactLine[] {
   const { entry } = row;
   const [glyph, stateRole] = BUNDLE_STATES[row.state];
   const counts = [
     String(row.packages.length),
-    `${row.installed} installed`,
+    ...(docked ? [] : [`${row.installed} installed`]),
     ...(row.outdated === 0 ? [] : [`${row.outdated} outdated`]),
   ].join(', ');
   const facts: (readonly [label: string, text: string, role: Role])[] = [
-    ['Status', `${glyph} ${stateLabel(row)}`, stateRole],
-    ...(entry.source === undefined ? [] : ([['Source', entry.source, 'muted']] as const)),
+    ...(docked ? [] : ([['Status', `${glyph} ${stateLabel(row)}`, stateRole]] as const)),
+    ...(docked || entry.source === undefined ? [] : ([['Source', entry.source, 'muted']] as const)),
     ['Packages', counts, 'text'],
-    ['Where', bundleWhere(entry), 'muted'],
+    ...(entry.source === 'built-in' ? [] : ([['Where', bundleWhere(entry), 'muted']] as const)),
   ];
   const valueCells = Math.max(1, width - ROW_MARKER - FACT_LABEL);
   const note = bundleNote(row);
@@ -125,19 +129,23 @@ function factLines(row: BundleRow, width: number): FactLine[] {
 }
 
 /** Rows the card's package list holds in `rows` rows of the card, past the facts, the gap and the head. */
-export const bundleCardPage = (row: BundleRow, rows: number, width: number): number =>
-  Math.max(0, rows - factLines(row, width).length - FACT_GAP_ROWS);
+export const bundleCardPage = (
+  row: BundleRow,
+  rows: number,
+  width: number,
+  docked: boolean,
+): number => Math.max(0, rows - factLines(row, width, docked).length - FACT_GAP_ROWS);
 
 /** Rows the card needs to show every line of `row` at `width`: the floating window's height inside its border. */
-export const bundleCardLines = (row: BundleRow, width: number): number =>
-  factLines(row, width).length + FACT_GAP_ROWS + Math.max(1, row.packages.length);
+export const bundleCardLines = (row: BundleRow, width: number, docked: boolean): number =>
+  factLines(row, width, docked).length + FACT_GAP_ROWS + Math.max(1, row.packages.length);
 
 /**
  * The bundle card's contents, `rows` rows of `width` cells: the facts of
  * `row`, then its packages from `first`, each with a `✔` where the applist
  * tracks it (`tracked`, by row key). `focus` is the package at the cursor
  * once Enter moved the cursor into the card. A click on a package calls
- * `onPress` with its index.
+ * `onPress` with its index. A `docked` card leaves out what the list says.
  */
 export function BundleCard({
   row,
@@ -145,6 +153,7 @@ export function BundleCard({
   first,
   rows,
   width,
+  docked,
   tracked,
   colors,
   onPress,
@@ -154,12 +163,13 @@ export function BundleCard({
   first: number;
   rows: number;
   width: number;
+  docked: boolean;
   tracked: ReadonlySet<string>;
   colors: Palette;
   onPress: (index: number) => void;
 }): ReactNode {
-  const facts = factLines(row, width);
-  const page = bundleCardPage(row, rows, width);
+  const facts = factLines(row, width, docked);
+  const page = bundleCardPage(row, rows, width, docked);
   const columns = fitColumns(PACKAGE_COLUMNS, PACKAGE_DROP, width);
   return (
     <box width={width} height={rows} flexDirection="column" flexShrink={0}>

@@ -81,7 +81,8 @@ describe("macup's own update", () => {
       expect(frame).toContain('Update finished');
       expect(frame).toContain('==> Upgrading macup');
       expect(frame).toContain(UPDATED);
-      expect(frame).toContain('Updated: 1 package');
+      // One result, so no Summary says it again.
+      expect(frame).not.toContain('Summary');
 
       await view.pressEscape();
       expect(view.captureCharFrame()).not.toContain('Update macup');
@@ -108,14 +109,17 @@ describe("macup's own update", () => {
     }
   });
 
-  // Catches a narrow bar that drops the button's key, or shows it plain.
-  it('keeps its key in the warning colour where the bar has no room for words', async () => {
+  // Catches a narrow bar that drops the button, shows it plain, or turns
+  // every button into a bare key while four words still fit.
+  it('keeps its word in the warning colour where the bar drops other buttons', async () => {
     const view = await renderDashboard(80, 30, NEWER);
     try {
       await view.answer();
-      // The keys fit where the words do not, Update macup's first.
-      expect(topBar(view)).toContain(` M ${GLYPHS.pillRight} ${GLYPHS.pillLeft} R `);
-      expect(view.styleOf(' M ')[0]).toMatchObject({ fg: '#2d2a2e', bg: '#fc9867' });
+      const bar = topBar(view);
+      expect(bar).toContain(' Update macup ');
+      expect(bar).toContain(' Doctor ');
+      expect(bar).not.toContain(' Refresh ');
+      expect(view.styleOf(' Update macup ')[0]).toMatchObject({ fg: '#2d2a2e', bg: '#fc9867' });
     } finally {
       await view.dispose();
     }

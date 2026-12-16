@@ -8,9 +8,9 @@
  *
  * A click on the pill's `✕` clears the filter, and a click on the chip's
  * `✕` clears the marks. A filter longer than its room shows its end, after an
- * ellipsis, so the pill scrolls as the person types. The pill leaves
- * {@link ACTIVITY_ROOM} cells to the activity line, which takes what the row
- * has left and hides where that is too little to say anything.
+ * ellipsis, so the pill scrolls as the person types. The filter comes first:
+ * the activity line takes what the row has left, and hides where that is too
+ * little to say anything.
  *
  * The pill and the chip are on the faint fill, as the segments are, and their
  * ends are round where the theme's pills are round, and square elsewhere.
@@ -24,7 +24,6 @@ import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { Card } from './card';
 import {
-  ACTIVITY_ROOM,
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
@@ -240,12 +239,10 @@ export function DisplayCard({
     );
   }
   if (filter !== '') {
-    // The pill takes what the row has past the chip, short of the activity line's room.
+    // The pill takes what the row has past the chip. What the person types
+    // comes before the activity line, which keeps only what is left.
     const gaps = (parts.length > 0 ? CONTROL_GAP : 0) + (chip > 0 ? CONTROL_GAP : 0);
-    const max = Math.max(
-      filterPillCells('') + FILTER_TAIL_MIN,
-      room - gaps - chip - CONTROL_GAP - ACTIVITY_ROOM,
-    );
+    const max = Math.max(filterPillCells('') + FILTER_TAIL_MIN, room - gaps - chip);
     show(
       filterPillCells(filter, max),
       <FilterPill

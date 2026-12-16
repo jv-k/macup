@@ -360,7 +360,7 @@ export function keepRunLines(said: readonly RunLine[]): readonly RunLine[] {
  * formula ──`, the tool's output under it, then a blank line
  * and each result with its glyph. `versions` gives a step's versions, from
  * its row. Once the run is `done`, a Summary heading ends it, with how many
- * results came out each way.
+ * results came out each way, where the run worked on a package.
  */
 export function updateWindowLines(
   said: readonly RunLine[],
@@ -401,12 +401,18 @@ export function updateWindowLines(
   if (!done) return lines;
   const counts = new Map<string, { tone: Tone; count: number }>();
   for (const line of lines) {
-    if (line.kind !== 'result') continue;
-    // `Updated: git` counts under `Updated`.
+    // `Updated: git` counts under `Updated`. A line with no package, such as
+    // `Nothing to do`, counts under none.
+    if (line.kind !== 'result' || !line.text.includes(':')) continue;
     const word = line.text.split(':')[0] ?? line.text;
     const now = counts.get(word);
     counts.set(word, { tone: line.tone, count: (now?.count ?? 0) + 1 });
   }
+  // A Summary that would only repeat the run's one result, or its line with
+  // no package such as `Nothing to do`, is left out: the result says it.
+  const results = [...counts.values()].reduce((sum, c) => sum + c.count, 0);
+  const steps = lines.some((l) => l.kind === 'head' && l.place !== undefined);
+  if (lines.length > 0 && !steps && results <= 1) return lines;
   return [
     ...lines,
     ...(lines.length > 0 ? [{ kind: 'blank' } as const] : []),

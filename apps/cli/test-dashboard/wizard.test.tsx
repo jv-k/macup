@@ -47,7 +47,7 @@ describe('the first-run wizard (#673)', () => {
       expect(rowOf(view, 'brew')).toContain('Scanning');
       await view.answer();
       expect(rowOf(view, 'packages in brew.formulas')).toContain('● brew');
-      expect(rowOf(view, 'pnpm')).toContain('✖ Fixture miss');
+      expect(rowOf(view, '✖ Fixture miss')).toContain('pnpm');
 
       // Bundles: the detail line previews the bundle at the cursor.
       await wizardSteps(view, 1);

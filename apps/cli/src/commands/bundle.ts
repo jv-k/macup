@@ -219,7 +219,7 @@ async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
         .filter((line) => description === undefined || !line.startsWith('description:'))
         .map((line) => `    ${line}`),
       '',
-      `  ${p.bold(plural(resolved.contents.packages.length, 'package'))} for ${plural(targets, 'list')}`,
+      `  ${p.bold(plural(resolved.contents.packages.length, 'package'))} in ${plural(targets, 'list')}`,
     ].join('\n'),
   );
 }

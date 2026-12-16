@@ -240,7 +240,7 @@ describe('bundle show and export', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toContain('Dev tools');
     expect(r.stdout).toContain(`file ${bundleFile('tools')}`);
-    expect(r.stdout).toContain('2 packages for 2 lists');
+    expect(r.stdout).toContain('2 packages in 2 lists');
     expect(r.stderr).toContain('bundle "tools" is defined in 2 places');
     expect(runs).not.toHaveBeenCalled();
   });

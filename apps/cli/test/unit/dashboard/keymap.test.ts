@@ -802,7 +802,7 @@ describe('helpGroups', () => {
           ['alt+i', 'Install'],
           ['alt+x', 'Back out a bundle'],
           ['alt+t', 'Track or untrack'],
-          ['alt+s', 'Search and track'],
+          ['alt+s', 'Search, then install or track'],
           ['alt+r', 'Check again, run the doctor again, or reinstall in the actions'],
           ['alt+R', 'Refresh: check for updates, or rescan for new packages'],
           ['n', 'Rescan for new packages, in Refresh'],

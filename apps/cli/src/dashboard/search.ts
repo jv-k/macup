@@ -137,9 +137,10 @@ export function picksOf(
   }));
 }
 
-/** What the window that opens on a pick offers, install first (ADR 0107). */
+/** One entry of the window that opens on a pick. */
 export type SearchChoice = MenuEntry & { readonly id: 'install-track' | 'track' };
 
+/** What the window that opens on a pick offers, install first (ADR 0107). */
 export const SEARCH_CHOICES: readonly SearchChoice[] = [
   { id: 'install-track', label: 'Install and track' },
   { id: 'track', label: 'Track only' },

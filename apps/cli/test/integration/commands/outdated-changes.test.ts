@@ -194,9 +194,9 @@ describe('macup outdated --changes (#12)', () => {
     expect(exec.calls.filter((c) => / (info|view) /.test(c))).toEqual([]);
     expect(text).toBe(
       [
-        '  ! brew      (2 outdated)  git, firefox',
-        '  ! npm       (2 outdated)  typescript, eslint',
-        '  ! appstore  (1 outdated)  1Password 7',
+        '  ! brew      2  git, firefox',
+        '  ! npm       2  typescript, eslint',
+        '  ! appstore  1  1Password 7',
         '',
         '  5 packages outdated. Run `macup all update` to upgrade.',
       ].join('\n'),

@@ -91,13 +91,13 @@ BREW (3)
 
   1 installed, 1 already installed, 1 failed
 --
-PLUGINS:
+PLUGINS
   ✔ brew          4.4.0
   ! mas
     ↳ brew install mas
   ✖ npm
 
-SUMMARY: 1 ok, 1 warning, 1 error
+  1 passed, 1 warning, 1 error
 --
   …
   line 3

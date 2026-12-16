@@ -153,7 +153,8 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
     lines.push(renderSystemBox(report.system, { width: opts.width, plugins: false }));
   for (const section of report.sections) {
     if (lines.length > 0) lines.push('');
-    lines.push(`${section.title.toUpperCase()}:`);
+    // The same section pill `outdated`, `plugins` and `bundle list` head with.
+    lines.push(logui.header(section.title.toUpperCase()));
     const pad = Math.max(12, ...section.results.map((r) => r.label.length));
     // A detail wider than the terminal wraps under itself, not under the glyph.
     const lead = 2 + 2 + pad + 2;
@@ -175,8 +176,10 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
   }
   const { ok, warnings, errors } = report.summary;
   lines.push('');
+  // Worded as the Dashboard's Doctor window words it, a count of none left out.
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   lines.push(
-    `SUMMARY: ${ok} ok, ${warnings} warning${warnings === 1 ? '' : 's'}, ${errors} error${errors === 1 ? '' : 's'}`,
+    `  ${[`${ok} passed`, ...(warnings > 0 ? [plural(warnings, 'warning')] : []), ...(errors > 0 ? [plural(errors, 'error')] : [])].join(', ')}`,
   );
   return lines.join('\n');
 }

@@ -34,6 +34,7 @@ import {
   APPLE_SCALES,
   type Apple,
   type BrandCell,
+  VERSION_TEXT,
   WORDMARK_WIDTH,
   apple,
   wordmark,
@@ -553,9 +554,6 @@ function BrandRow({
   );
 }
 
-/** The version, as its tag shows it. */
-const versionText = `v${ABOUT.versionLabel}`;
-
 /**
  * The version tag (#535): the version on a plain square fill of the good
  * colour in dark text, with no rounded or pointed ends, or inverted where
@@ -563,7 +561,7 @@ const versionText = `v${ABOUT.versionLabel}`;
  */
 function VersionTag({ colors }: { colors: Palette }): ReactNode {
   const pad = spaces(TAG_PADDING);
-  return <span {...brightFill(colors, colors.good)}>{`${pad}${versionText}${pad}`}</span>;
+  return <span {...brightFill(colors, colors.good)}>{`${pad}${VERSION_TEXT}${pad}`}</span>;
 }
 
 /** Whether the theme has colour, so the brand draws its own colours. Under `mono` it is plain. */

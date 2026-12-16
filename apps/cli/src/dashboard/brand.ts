@@ -33,6 +33,9 @@ export const ABOUT = {
   license: pkg.license,
 } as const;
 
+/** The version as every screen writes it, as `macup --version` does: `v1.0.0 (e8aff93b)`. */
+export const VERSION_TEXT = `v${ABOUT.versionLabel}`;
+
 /** The Apple's scales, the largest first: the loading card takes the largest that fits. */
 export const APPLE_SCALES: readonly number[] = [0.6, 0.5, 0.41, 0.34];
 

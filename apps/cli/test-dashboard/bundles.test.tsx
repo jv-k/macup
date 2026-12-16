@@ -184,7 +184,7 @@ describe('bundles tab', () => {
         expect(preview[at + 1]).toContain('→ not installed by macup');
       }
       expect(preview.join('\n')).toMatch(/brew +fd \(formula\) +planned/);
-      expect(preview.join('\n')).toContain('Drops team from bundles: in the applist.');
+      expect(preview.join('\n')).toContain('Drops team from your tracked bundles.');
 
       // A bare Enter must not delete software (ADR 0039): the back-out takes y.
       await view.press(() => view.mockInput.pressEnter());

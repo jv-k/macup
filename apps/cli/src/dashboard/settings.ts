@@ -97,7 +97,7 @@ export function outrankedBy(
 function statusLine(status: SettingsStatus): LineRun {
   switch (status.kind) {
     case 'idle':
-      return { text: 'A change writes the applist at once.', role: 'muted' };
+      return { text: 'Changes save at once.', role: 'muted' };
     case 'running':
       return {
         text: 'A verb runs, so the settings stay as they are until it ends.',
@@ -107,7 +107,7 @@ function statusLine(status: SettingsStatus): LineRun {
       return { text: `The setting did not change. ${status.error}`, role: 'bad' };
     case 'outranked':
       return {
-        text: `Saved to the applist. It takes effect once ${status.by} is gone.`,
+        text: `Saved. It takes effect once ${status.by} is gone.`,
         role: 'warning',
       };
   }
@@ -188,8 +188,8 @@ export function settingsLines(
       [
         ...head(PREFERENCE_LABELS[key], rows.length + PREFERENCE_KEYS.indexOf(key) === cursor),
         ...preferenceChoices(key, preferences.values),
-        gap,
-        { text: preferences.values[key].set ? 'in the applist' : 'default', role: 'muted' },
+        // Only a value the person never chose says so: a chosen one shows by its mark.
+        ...(preferences.values[key].set ? [] : [gap, { text: 'default', role: 'muted' as const }]),
       ],
       ...(note === undefined
         ? []

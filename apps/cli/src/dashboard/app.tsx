@@ -250,6 +250,7 @@ import {
   updateApplies,
 } from './rows';
 import {
+  QUEUE_ROWS,
   type QueueEntry,
   lastStep as lastStepOf,
   queueLines,
@@ -738,6 +739,10 @@ function ActivityLine({
   colors,
 }: { line: Activity; spinner: string | undefined; width: number; colors: Palette }): ReactNode {
   const [still, role] = ACTIVITY[line.tone];
+  // A line that only says all went well gives way where it would be cut:
+  // half a sentence reads worse than none. A warning or a check in progress
+  // still shows, cut to fit.
+  if (line.tone === 'good' && GLYPH_CELLS + visualWidth(line.text) > width) return null;
   return (
     <GlyphLine
       glyph={spinner ?? still}
@@ -1060,7 +1065,7 @@ export function Dashboard({
           setRunning(undefined);
           if (result.applist === undefined)
             setNotice(
-              'The applist was not written, so setup opens again next time. The output says why.',
+              'Setup could not save your list, so it opens again next time. The output says why.',
             );
         });
     },
@@ -1237,7 +1242,13 @@ export function Dashboard({
       : shownWindow === 'help'
         ? helpWindowLines(helpGroups(), pluginNames)
         : shownWindow === 'run'
-          ? updateWindowLines(runLog.said, runDone, (key) => versionsAtStart.current.get(key))
+          ? updateWindowLines(
+              runLog.said,
+              runDone,
+              (key) => versionsAtStart.current.get(key),
+              // A queue the window's top lists whole already says how each package went.
+              runHead.length === 0 || runQueue.length > QUEUE_ROWS,
+            )
           : [];
   const laidOut = layoutLines(windowLines, windowInner(bigBox), spinner);
   const lastWindowTop = Math.max(0, laidOut.length - pageRows);
@@ -1956,6 +1967,8 @@ export function Dashboard({
     !overlay && onBundles && filter.value !== '' ? `Filter: ${filter.value}` : undefined;
   // The cursor's place in the list, in the package card's bottom edge.
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
+  const bigWindowShown =
+    shownWindow === 'doctor' || shownWindow === 'help' || shownWindow === 'run';
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
   const installedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'installed').length
@@ -2267,7 +2280,11 @@ export function Dashboard({
       />
       <Card
         openTop
-        place={table && counterText !== '' ? counterText : undefined}
+        place={
+          // A large window covers all but the counter's end, which would
+          // show as a stray digit beside its corner.
+          table && counterText !== '' && !bigWindowShown ? counterText : undefined
+        }
         // The cursor in the docked bundle card takes the focus from the list.
         focused={!(bundleDocked && bundleOpen)}
         rows={cardRows}

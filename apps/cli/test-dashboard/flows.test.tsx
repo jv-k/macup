@@ -31,7 +31,7 @@ const FLOWS: readonly Flow[] = [
     name: 'tracks a package from the full list',
     clicks: ['All installed', 'jq', 'alt+t Track'],
     // The run window says what the track did (layout H).
-    shows: /✔ Tracked in brew\.formulas: jq/,
+    shows: /✔ Tracked: jq \(brew formulas\)/,
     applist: 'formulas: [ git, ripgrep, jq ]',
   },
   {

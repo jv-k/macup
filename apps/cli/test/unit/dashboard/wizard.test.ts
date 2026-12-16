@@ -69,7 +69,7 @@ describe('wizardLines', () => {
   // #674: `macup setup` over an applist on disk never writes an empty one,
   // so its Review must not say it does when no list was taken.
   it.each([
-    [false, 'Nothing tracked yet: an empty applist.'],
+    [false, 'Nothing to track yet.'],
     [true, 'Nothing new to track.'],
   ])('reviews no taken lists, applist on disk %s', (existing, says) => {
     const review: Wizard = { ...newWizard(BACKENDS, []), step: 'review' };

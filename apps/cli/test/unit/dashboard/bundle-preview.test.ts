@@ -14,8 +14,8 @@ const box = bundleSandbox();
 
 describe('previewLines', () => {
   it.each([
-    { by: 'name', effect: 'Tracks a under bundles: in the applist.', warns: false },
-    { by: 'path', effect: 'Leaves bundles: in the applist as it is.', warns: true },
+    { by: 'name', effect: 'Adds a to your tracked bundles.', warns: false },
+    { by: 'path', effect: 'Leaves your tracked bundles as they are.', warns: true },
   ])(
     'previews an install by $by with its rows and its applist effect',
     async ({ by, effect, warns }) => {

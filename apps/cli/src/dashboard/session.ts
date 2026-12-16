@@ -461,22 +461,22 @@ const STEP_ACTION: Readonly<Record<MutateVerb, string>> = {
   uninstall: 'Uninstall',
 };
 
-/** Each plugin setting as the exit report says it: the applist key it writes. */
+/** Each plugin setting as the exit report says it, in the words Settings uses. */
 const SETTING_REPORT: Readonly<Record<PluginSetting, string>> = {
-  enabled: 'enabled',
-  'not-in-all': 'not in all (skip.all)',
-  disabled: 'disabled (plugins.disabled)',
+  enabled: 'on',
+  'not-in-all': 'left out of Update all',
+  disabled: 'off',
 };
 
-/** A preference change as the exit report says it: the applist key and its new value. */
+/** A preference change as the exit report says it: the setting's name and its new value. */
 const preferenceReport = (change: PreferenceChange): string =>
   change.key === 'pills'
-    ? `Set ui.pills to ${change.value}`
-    : `Set notify to ${change.value ? 'on' : 'off'}`;
+    ? `Pills: ${change.value}`
+    : `Notifications: ${change.value ? 'on' : 'off'}`;
 
-/** One applist write, as the run window and the exit report say it. */
+/** One track or untrack, as the run window and the exit report say it: `Tracked: git (brew formulas)`. */
 const writeText = ({ verb, key, names }: ApplistChange): string =>
-  `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
+  `${verb === 'track' ? 'Tracked' : 'Untracked'}: ${names.join(', ')} (${key.replace('.', ' ')})`;
 
 /**
  * The dashboard's verbs for one session, and its record of what they did.
@@ -738,7 +738,7 @@ export class DashboardSession {
     return this.read(
       writePluginSetting(this.deps.store, id, setting).then((result): SettingResult => {
         if (!result.saved) return { saved: false, error: errorMessage(result.error) };
-        if (result.changed) this.settingWrites.push(`Set ${id} to ${SETTING_REPORT[setting]}`);
+        if (result.changed) this.settingWrites.push(`${id}: ${SETTING_REPORT[setting]}`);
         return { saved: true, plugins: this.plugins(), applist: this.applistNow() };
       }),
     );
@@ -860,7 +860,7 @@ export class DashboardSession {
     const blocks: string[] = [];
     const theme =
       this.themeSaved !== undefined && this.themeSaved !== this.themeAtStart
-        ? [`Set ui.theme to ${this.themeSaved}`]
+        ? [`Theme: ${this.themeSaved}`]
         : [];
     const written = [...this.writes.map(writeText), ...this.settingWrites, ...theme];
     if (written.length > 0) {
@@ -1046,7 +1046,7 @@ export class DashboardSession {
     });
     const result = await this.writeSetup(groups);
     if (!result.saved) {
-      this.say('bad', `Could not save the applist: ${errorMessage(result.error)}`);
+      this.say('bad', `Could not save the change: ${errorMessage(result.error)}`);
       return { checks: new Map() };
     }
     // One line a package, as an install says each, so the Update window's
@@ -1242,7 +1242,7 @@ export class DashboardSession {
       { healthCheck: false },
       this.planEnv(),
     );
-    for (const id of plan.excluded) this.say('warning', `Excluded by skip.all: ${id}`);
+    for (const id of plan.excluded) this.say('warning', `Left out of Update all: ${id}`);
     for (const { plugin, withheld } of plan.backends) {
       for (const line of withheldLines(withheld, `${plugin.manifest.id}: `))
         this.say('warning', line);
@@ -1473,7 +1473,7 @@ export class DashboardSession {
     const result =
       verb === 'track' ? await trackGroups(store, groups) : await untrackGroups(store, groups);
     if (!result.saved) {
-      this.say('bad', `Could not save the applist: ${errorMessage(result.error)}`);
+      this.say('bad', `Could not save the change: ${errorMessage(result.error)}`);
       return false;
     }
     if (!result.changed) return false;

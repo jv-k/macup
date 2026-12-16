@@ -70,10 +70,10 @@ describe('the Refresh button (#677)', () => {
       await click(view, 'Rescan for new packages');
       expect(rowOf(view, 'Scanning')).toContain('brew');
       await view.answer();
-      expect(rowOf(view, 'brew.casks')).toContain('● brew');
-      expect(rowOf(view, 'brew.casks')).toContain('2 packages in brew.casks');
-      expect(view.captureCharFrame()).not.toContain('in brew.formulas');
-      expect(rowOf(view, '3 packages in npm')).toContain('● npm');
+      expect(rowOf(view, '2 casks')).toContain('● brew');
+      expect(view.captureCharFrame()).not.toContain('formulas');
+      expect(view.captureCharFrame()).not.toContain('brew.casks');
+      expect(rowOf(view, '3 packages')).toContain('● npm');
       expect(rowOf(view, 'Fixture miss')).toContain(`pnpm             ${GLYPHS.error}`);
       expect(view.captureCharFrame()).not.toContain(' pip ');
 

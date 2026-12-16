@@ -54,11 +54,11 @@ describe('settingsLines', () => {
       pills: { value: 'square', set: true },
       notify: { value: true, set: true },
     });
-    expect(set.find((line) => line.includes('Theme'))).toMatch(/← Nord → {2}in the applist$/);
+    expect(set.find((line) => line.includes('Theme'))).toMatch(/← Nord →$/);
     expect(set.find((line) => line.includes('Pill style'))).toMatch(
-      /○ auto {2}○ round {2}● square {2}in the applist$/,
+      /○ auto {2}○ round {2}● square$/,
     );
-    expect(set.find((line) => line.includes('Notify'))).toMatch(/● On {2}○ Off {2}in the applist$/);
+    expect(set.find((line) => line.includes('Notify'))).toMatch(/● On {2}○ Off$/);
     const unset = text(DEFAULTS);
     expect(unset.find((line) => line.includes('Theme'))).toMatch(/← Monokai Modern → {2}default$/);
     expect(unset.find((line) => line.includes('Pill style'))).toMatch(/● auto .*default$/);

@@ -67,7 +67,7 @@ BREW (3)
     UP-TO-DATE (1)
     ✔ iterm2 3.5
 --
-  ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv, a, b +2
+  ! brew      8  deno, gh, netlify-cli, pipenv, a, b +2
   ✔ npm       up to date
   ? appstore  1 uncheckable
   ? pip       unavailable: missing: pip

@@ -156,7 +156,7 @@ describe('formatOutdatedReport', () => {
       ]),
     );
     expect(out).toContain('brew');
-    expect(out).toContain('(3 outdated)');
+    expect(out).toMatch(/! \S+ +3 {2}\S/);
     expect(out).toContain('deno');
     expect(out).toContain('gh');
     expect(out).toContain('pnpm');

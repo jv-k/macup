@@ -342,8 +342,8 @@ function nameList(names: readonly string[], max: number, room: number): string {
 /**
  * Render a one-pane outdated summary. Layout:
  *
- *     ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv +4
- *     ! npm       (3 outdated)  bun, eslint, prettier
+ *     ! brew      8  deno, gh, netlify-cli, pipenv +4
+ *     ! npm       3  bun, eslint, prettier
  *     ✔ pnpm      up to date
  *     ? appstore  unavailable: `mas` not on PATH (install with `brew install mas`)
  *     - system    excluded (skip.all)
@@ -362,13 +362,11 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
   const { good, accent, warning, muted } = paint;
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
-  // Pad the "(N outdated)" column so the package-name lists start in one
-  // column across rows.
+  // The OUTDATED heading says what the count counts, so a row gives the
+  // number alone, right-aligned so the package-name lists start in one column.
   const countPad = Math.max(
     0,
-    ...report.plugins.map((p) =>
-      p.outdated.length > 0 ? `(${p.outdated.length} outdated)`.length : 0,
-    ),
+    ...report.plugins.map((p) => (p.outdated.length > 0 ? String(p.outdated.length).length : 0)),
   );
 
   const lines: string[] = [];
@@ -395,7 +393,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
       }
       continue;
     }
-    const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
+    const count = String(p.outdated.length).padStart(countPad);
     // The glyph, the id and the count come first: the names take what is left.
     const room = (opts.width ?? Number.POSITIVE_INFINITY) - (2 + 2 + idPad + 2 + countPad + 2);
     const namesStr = nameList(

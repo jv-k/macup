@@ -42,10 +42,12 @@ import { Card, type CardMouse, type Track } from './card';
 import { sgrColor } from './colors';
 import { LinesView } from './doctor';
 import {
+  ACTIONS_ROWS,
   BRAND_GAP,
   CARD_BORDER_ROWS,
   CLOSE_INSET,
   CONTROL_GAP,
+  FOLDER_ROWS,
   GLYPH_CELLS,
   GLYPH_GAP,
   HINT_ROWS,
@@ -60,6 +62,7 @@ import {
   SHADOW_OFFSET_CELLS,
   SHADOW_OFFSET_ROWS,
   SMALL_WINDOW_MAX_WIDTH,
+  TAB_BAR_ROWS,
   TAG_PADDING,
   WINDOW_BLOCK_GAP,
   WINDOW_BORDER,
@@ -403,6 +406,9 @@ export function WindowButton({
 export const windowButtonCells = (label: string, cap?: string): number =>
   altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
 
+/** The first row a small window may take: the package card's top edge, under the folder tabs. */
+const CLEAR_TOP = TAB_BAR_ROWS + FOLDER_ROWS - 1;
+
 /**
  * A small window of drawn lines, as wide as its longest line up to the small
  * windows' width, with a gap above and below them: System and Settings.
@@ -426,15 +432,27 @@ function LinesWindow({
     windowTitleCells(title),
     ...lines.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
   );
-  const box = contentBox(
+  // The rows between the folder tabs and the Actions row, the shadow's row
+  // off. A window taller than that, centred, would cover the tabs and cut
+  // their labels, so it first gives up its gaps, then its blank lines, and
+  // then sits just under the tabs.
+  const room = screen.height - CLEAR_TOP - ACTIONS_ROWS - HINT_ROWS - SHADOW_OFFSET_ROWS;
+  const gap = lines.length + 2 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
+  const shown =
+    gap === 0 && lines.length + WINDOW_BORDER > room
+      ? lines.filter((line) => line.some((run) => run.text.trim() !== ''))
+      : lines;
+  const centred = contentBox(
     Math.min(innerCells(smallWindowWidth(screen.width)), widest),
-    lines.length + 2 * WINDOW_BLOCK_GAP,
+    shown.length + 2 * gap,
     screen,
   );
+  const box =
+    centred.top < CLEAR_TOP && centred.height <= room ? { ...centred, top: CLEAR_TOP } : centred;
   return (
     <FloatingWindow box={box} screen={screen} title={title} colors={colors} onClose={onClose}>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <LinesView lines={lines} top={0} rows={lines.length} colors={colors} />
+      <box height={gap} flexShrink={0} />
+      <LinesView lines={shown} top={0} rows={shown.length} colors={colors} />
     </FloatingWindow>
   );
 }

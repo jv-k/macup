@@ -153,13 +153,13 @@ exports[`the gallery draws loading card, part answered at 80x24 1`] = `
  ╰──────────────────────────────────────────────────────────────  v1.0.0  ─╯  │ 
  │                                                                            │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  3  ╭─ Checking for updates ──────────────────────────────────────────── ⟨✕⟩ ─╮    
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -289,13 +289,13 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -385,13 +385,13 @@ exports[`the gallery draws ALL, held back at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -571,13 +571,13 @@ exports[`the gallery draws ALL, two marked at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ 2 selected    ! Checked 5 plugins… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -667,14 +667,14 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                              esc Close  ↑↓ Move  enter Run  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  9  │ ❯   git               ╭─ Actions for git ─ ⟨✕⟩ ─╮.43.0     ↓ Outdated      │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                               esc Close  ↑↓ Move  enter Run  q Quit 
 "
 `;
@@ -781,14 +781,14 @@ exports[`the gallery draws update all, confirm at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                         esc Cancel  enter Choose  y Update  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  7  │ ╰──────╭─ Update all ───────────────────────────────────── ⟨✕⟩ ─╮────────╯ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                          esc Cancel  enter Choose  y Update  q Quit 
 "
 `;
@@ -901,14 +901,14 @@ exports[`the gallery draws update two marked, confirm at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 5 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                         esc Cancel  enter Choose  y Update  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ 2 selected       ! The pnpm check… │ │ 
  8  │     Name        ╭─ Update ────────────────────── ⟨✕⟩ ─╮    State           │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                          esc Cancel  enter Choose  y Update  q Quit 
 "
 `;
@@ -1103,14 +1103,14 @@ exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                      esc Cancel  enter Choose  y Uninstall  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  9  │ ❯   git               ╭─ Uninstall ─────── ⟨✕⟩ ─╮.43.0     ↓ Outdated      │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                       esc Cancel  enter Choose  y Uninstall  q Quit 
 "
 `;
@@ -1219,13 +1219,13 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
  │       1Password 7          appstore  7.9.11                ✔ Current       │ 
  │       GarageBand           appstore  10.4.11               ✔ Current       │ 
  ╰────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
-     Rescan      Search    Update all…         Track      Update      
+     Rescan      Search    Update all          Track      Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23       Rescan        Search      Update all…           Track        Update       
+23       Rescan        Search      Update all            Track        Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -1325,13 +1325,13 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
  │                                                                            │ 
   9 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 3  All installed 6     All  Formulas 2  Casks 1   ! Checked… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -1401,13 +1401,13 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
  │                                                                            │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 4      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -1879,12 +1879,12 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
  │                                                                            │ 
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE     Doctor     System     Settings     Help     ✕   
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -1951,12 +1951,12 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
  │                                                                            │ 
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                 Doctor     System     Help     ✕   
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -2111,13 +2111,13 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
  │                                                                            │ 
   6 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
-     Rescan      Search    Update all…         Track      Update      
+     Rescan      Search    Update all          Track      Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 3  All installed 6     All  Formulas 4  Casks 2   ! Checked… │ │ 
-23       Rescan        Search      Update all…           Track        Update       
+23       Rescan        Search      Update all            Track        Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -2399,13 +2399,13 @@ exports[`the gallery draws system window at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  Al╭─ System ──────────────────── ⟨✕⟩ ─╮s. 4 failed: pnpm… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -2500,35 +2500,34 @@ mono:
 
 exports[`the gallery draws about window at 80x24 1`] = `
 "  MACUP  9 PLUGINS  ALL     Doctor   System   Settings   Help   ✕  
-   ╭─ About ────────────────────────────────────────────────────────  ✕  ─╮╮    
-   │                                                                      ││    
- ╭─│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │┴──╮ 
- │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │─╮ │ 
- │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │ │ │ 
- │ │                                                                      │─╯ │ 
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴─────┴───────────┴┴──────┴──╮ 
+ │ ╭─ About ────────────────────────────────────────────────────────  ✕  ─╮─╮ │ 
+ │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │ │ │ 
+ │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │─╯ │ 
+ │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │   │ 
  │ │   v1.0.0                                                             │   │ 
- │ │                                                                      │   │ 
  │ │  Install bundles of apps and tools for your workflows, and keep      │   │ 
  │ │  every package and app on your Mac up to date from one place:        │ed │ 
  │ │  Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode, and      │   │ 
  │ │  macOS updates.                                                      │   │ 
- │ │                                                                      │   │ 
  │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
  │ │  • Homepage  https://github.com/jv-k/macup                           │   │ 
  │ │  • Licence   MIT                                                     │   │ 
- │ │                                                                      │   │ 
  │ │   ★ Star on GitHub                                                   │   │ 
- │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  2 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                        esc Close  s Star on GitHub
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
- 2    ╭─ About ──────────────────────────────────────────────────────── ⟨✕⟩ ─╮╮    
-19  │ │  ⟨★ Star on GitHub⟩                                                  │   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+ 5  │ ╭─ About ──────────────────────────────────────────────────────── ⟨✕⟩ ─╮─╮ │ 
+17  │ │  ⟨★ Star on GitHub⟩                                                  │   │ 
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                         esc Close  s Star on GitHub 
 "
 `;
@@ -2658,13 +2657,13 @@ exports[`the gallery draws info sidebar at 80x24 1`] = `
  │ │  install: 152,331 (30 days)                                          │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  3    ╭─ Info git ───────────────────────────────────────────────────── ⟨✕⟩ ─╮│    
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -2765,14 +2764,14 @@ exports[`the gallery draws info sidebar, running at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 10  │ ╭─ Info git ───────────────────────────────────────────────────── ⟨✕⟩ ─╮   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -3707,13 +3706,13 @@ exports[`the gallery draws filter at 80x24 1`] = `
  │                                                                            │ 
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: rip           ! Checked 5… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit 
 "
 `;
@@ -3783,13 +3782,13 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: zzz           ! Checked 5… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit 
 "
 `;
@@ -4268,12 +4267,12 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
  │                                                                            │ 
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE     Doctor     System     Settings     Help     ✕   
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -4649,13 +4648,13 @@ exports[`the gallery draws update running, window closed at 80x24 1`] = `
  │                                                                            │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update…     
+     Rescan      Search    Update all         Untrack     Update…     
   SHORTCUTS   tab Plugin  ↑↓ Move  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 4                ◐ 1/1 Updating typescript… │ │ 
-23       Rescan        Search      Update all…          Untrack       Update…      
+23       Rescan        Search      Update all           Untrack       Update…      
 24   SHORTCUTS    tab Plugin  ↑↓ Move  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
@@ -4729,12 +4728,12 @@ exports[`the gallery draws shortcuts off at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update   
+     Rescan      Search    Update all         Untrack     Update   
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-24       Rescan        Search      Update all…          Untrack       Update       
+24       Rescan        Search      Update all           Untrack       Update       
 "
 `;
 
@@ -4817,14 +4816,14 @@ exports[`the gallery draws quit while running, confirm at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update…     
+     Rescan      Search    Update all         Untrack     Update…     
   SHORTCUTS                           esc Cancel  enter Choose  y Quit  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 4                ◐ 1/1 Updating typescript… │ │ 
  9  │ ❯   typ╭─ Quit ─────────────────────────────────────────── ⟨✕⟩ ─╮ting…     │ 
-23       Rescan        Search      Update all…          Untrack       Update…      
+23       Rescan        Search      Update all           Untrack       Update…      
 24   SHORTCUTS                            esc Cancel  enter Choose  y Quit  q Quit 
 "
 `;
@@ -5068,12 +5067,12 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
  │                                                                            │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                      y Untrack  esc Cancel  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                       y Untrack  esc Cancel  q Quit 
 "
 `;
@@ -5142,14 +5141,14 @@ exports[`the gallery draws wizard, welcome at 80x24 1`] = `
  │                                                                            │ 
   6 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   q Skip setup                                         enter Start
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 2  All installed 12   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
 10  │ ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    q Skip setup                                         enter Start 
 "
 `;
@@ -5241,14 +5240,14 @@ exports[`the gallery draws wizard, plugins at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 2  All installed 12   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
  7  │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan 
 "
 `;
@@ -5351,14 +5350,14 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   space Accept or reject  esc Back  q Skip setup        enter Next
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 2  All installed 12   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
  7  │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    space Accept or reject  esc Back  q Skip setup        enter Next 
 "
 `;
@@ -5459,14 +5458,14 @@ exports[`the gallery draws wizard, bundles at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 2  All installed 12   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
  8  │ ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next 
 "
 `;
@@ -5568,13 +5567,13 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
  │                                                                            │ 
   1 more row the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   esc Back  q Skip setup                   enter Write and install
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  5  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮─╮ │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    esc Back  q Skip setup                   enter Write and install 
 "
 `;
@@ -5686,14 +5685,14 @@ exports[`the gallery draws refresh menu at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                              esc Close  ↑↓ Move  enter Run  q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 10  │     ripgrep         ╭─ Refresh ───────────── ⟨✕⟩ ─╮        ✔ Current       │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                               esc Close  ↑↓ Move  enter Run  q Quit 
 "
 `;
@@ -5795,14 +5794,14 @@ exports[`the gallery draws rescan window at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS   ↑↓ Move  space Accept or reject           enter Track  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17   ! Checked 5 plugins, 3 unavailable. 1… │ │ 
  8  │ ╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Accept or reject           enter Track  esc Close 
 "
 `;
@@ -5908,7 +5907,7 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                             y Skip setup  n Cancel
 
 mono:
@@ -5916,7 +5915,7 @@ mono:
  6  │ │   Tracked 2  All installed 12   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
  9  │ ❯   macOS Sequoi╭─ Skip setup ────────────────── ⟨✕⟩ ─╮    ↓ Outdated      │ 
 10  │ ╭─ Set up macup │  Skip setup?                        │────────── ⟨✕⟩ ─╮   │ 
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                              y Skip setup  n Cancel 
 "
 `;
@@ -6094,7 +6093,7 @@ high-contrast: title #ffff00, $ #ffffff, command #ffffff, ==> heading #ffff00, o
 mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  3    ╭─ Info git ───────────────────────────────────────────────────── ⟨✕⟩ ─╮│    
-23       Rescan        Search      Update all…          Untrack       Update       
+23       Rescan        Search      Update all           Untrack       Update       
 24   SHORTCUTS                                                           esc Close 
 "
 `;

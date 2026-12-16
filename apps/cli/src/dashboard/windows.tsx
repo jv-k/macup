@@ -432,11 +432,10 @@ function LinesWindow({
     windowTitleCells(title),
     ...lines.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
   );
-  // The rows between the folder tabs and the Actions row, the shadow's row
-  // off. A window taller than that, centred, would cover the tabs and cut
-  // their labels, so it first gives up its gaps, then its blank lines, then
-  // its section headings, and sits just under the tabs.
-  const room = screen.height - CLEAR_TOP - ACTIONS_ROWS - HINT_ROWS - SHADOW_OFFSET_ROWS;
+  // A window too tall for the room under the folder tabs first gives up its
+  // gaps, then its blank lines, then its section headings, and sits just
+  // under the tabs.
+  const room = roomUnderTabs(screen);
   const gap = lines.length + 2 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
   const filled = (ls: readonly ViewLine[]) =>
     ls.filter((line) => line.some((run) => run.text.trim() !== ''));
@@ -456,8 +455,7 @@ function LinesWindow({
     shown.length + 2 * gap,
     screen,
   );
-  const box =
-    centred.top < CLEAR_TOP && centred.height <= room ? { ...centred, top: CLEAR_TOP } : centred;
+  const box = underTabs(centred, room);
   return (
     <FloatingWindow box={box} screen={screen} title={title} colors={colors} onClose={onClose}>
       <box height={gap} flexShrink={0} />
@@ -513,6 +511,18 @@ export function SettingsWindow({
     <LinesWindow title="Settings" lines={lines} screen={screen} colors={colors} onClose={onClose} />
   );
 }
+
+/**
+ * The rows a small window has between the folder tabs and the Actions row,
+ * the shadow's row off. A window taller than that, centred, would cover the
+ * tabs and cut their labels.
+ */
+const roomUnderTabs = (screen: Screen): number =>
+  screen.height - CLEAR_TOP - ACTIONS_ROWS - HINT_ROWS - SHADOW_OFFSET_ROWS;
+
+/** `box`, moved down to sit just under the folder tabs where it would cover them and the room holds it. */
+const underTabs = (box: WindowBox, room: number): WindowBox =>
+  box.top < CLEAR_TOP && box.height <= room ? { ...box, top: CLEAR_TOP } : box;
 
 /** The width of the System and About windows on a screen `width` wide. */
 export const smallWindowWidth = (width: number): number => Math.min(SMALL_WINDOW_MAX_WIDTH, width);
@@ -591,35 +601,30 @@ export function AboutWindow({
     ['Licence', ABOUT.license],
   ];
   const labelCells = Math.max(...facts.map(([label]) => visualWidth(label))) + LABEL_GAP;
-  const rows =
-    wordmark().length +
-    WINDOW_BLOCK_GAP +
-    LINE_ROWS +
-    WINDOW_BLOCK_GAP +
-    description.length +
-    WINDOW_BLOCK_GAP +
-    facts.length +
-    WINDOW_BLOCK_GAP +
-    LINE_ROWS;
-  const box = centredBox(width, rows + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP, screen);
+  // The blocks, and the six gaps around and between them. A window too tall
+  // for the room under the folder tabs gives up its gaps and sits under them.
+  const blocks = wordmark().length + LINE_ROWS + description.length + facts.length + LINE_ROWS;
+  const room = roomUnderTabs(screen);
+  const gap = blocks + 6 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
+  const box = underTabs(centredBox(width, blocks + 6 * gap + WINDOW_BORDER, screen), room);
   return (
     <FloatingWindow box={box} screen={screen} title="About" colors={colors} onClose={onClose}>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {wordmark().map((cells, y) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
         <BrandRow key={y} cells={cells} colored={hasColour(colors)} />
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       <text wrapMode="none">
         <VersionTag colors={colors} />
       </text>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {description.map((line) => (
         <text key={line} wrapMode="none" fg={colors.muted}>
           {line}
         </text>
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {facts.map(([label, value]) => (
         <text key={label} wrapMode="none">
           <span fg={colors.accent}>{`${GLYPHS.bullet}${spaces(GLYPH_GAP)}`}</span>
@@ -629,7 +634,7 @@ export function AboutWindow({
           </span>
         </text>
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       <WindowButton label={STAR_LABEL} cap={cap} colors={colors} onPress={onStar} />
     </FloatingWindow>
   );

@@ -23,8 +23,18 @@ import { filledCells } from './run-queue';
 import { altCapCells } from './size';
 
 /**
+ * `label` in `body` cells: whole where it fits, else with the button's short
+ * label in place of its long one, and only then cut with an ellipsis.
+ */
+function fitLabel(button: ActionButton, label: string, body: number): string {
+  if (visualWidth(label) <= body || button.short === undefined) return clipToWidth(label, body);
+  return clipToWidth(label.replace(button.label, button.short), body);
+}
+
+/**
  * One button `cells` wide, its Alt key cap first while Alt is held, then its
- * label in the middle of its fill, cut to fit. A live button takes its kind's
+ * label in the middle of its fill, its short label where the label does not
+ * fit, cut to fit. A live button takes its kind's
  * fill, or the faint fill where its kind has none, and a dead one is faint on
  * the faint fill and takes no click. Its ends are round where the theme's
  * pills are round, and square elsewhere.
@@ -56,7 +66,7 @@ function ActionButtonView({
 }): ReactNode {
   const cap = alt ? button.key : undefined;
   const body = Math.max(0, cells - 2 * PILL_CAP - altCapCells(cap));
-  const text = clipToWidth(label, body);
+  const text = fitLabel(button, label, body);
   const room = body - visualWidth(text);
   const role = ACTION_FILLS[button.kind];
   const style: { fg?: ColorInput | undefined; bg?: ColorInput | undefined; attributes?: number } =

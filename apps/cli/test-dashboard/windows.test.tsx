@@ -369,6 +369,23 @@ describe('the floating windows', () => {
     }
   });
 
+  // Catches an About window too tall for 80x24 that covers the folder
+  // tabs and cuts their labels: it gives up its gaps and sits under them.
+  it('keeps About under the folder tabs at 80x24', async () => {
+    const view = await renderDashboard(80, 24);
+    try {
+      await view.answer();
+      const tabs = view.captureCharFrame().split('\n').slice(0, 3);
+      await pressAlt(view, 'A');
+      const frame = view.captureCharFrame();
+      expect(frame.split('\n').slice(0, 3)).toEqual(tabs);
+      expect(frame).toContain(titled('About'));
+      expect(frame).toContain(`${GLYPHS.star} Star on GitHub`);
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a Star on GitHub button drawn anywhere but last in About (#564),
   // and an s or a click on it that does not open the page.
   it('ends About with Star on GitHub, which s and a click both press', async () => {

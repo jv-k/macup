@@ -18,7 +18,7 @@ With no window, menu or overlay open, `hints()` in
 `apps/cli/src/dashboard/keymap.ts` leaves out each key in `CAPPED_KEYS`: the
 keys a held Alt shows as caps on a control. The bar keeps the keys that no
 control shows: the cursor and filter keys, `alt+c` Theme, `alt+s` Search,
-`alt+r` Check (Rescan has no cap), `alt+o` Output and `alt+q` Quit (the ✕
+`alt+r` Check (Rescan has no cap), `alt+o` Output and `alt+q` Quit (the close
 button has no cap). A window, menu or overlay keeps its full line, because it
 covers the controls.
 

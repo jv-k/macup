@@ -23,7 +23,7 @@ still settles as ADR 0081 says.
 ## Alternatives
 
 - **Keep the done line.** It says the same as the report under it.
-- **Shorten it to "✔ Done".** It still repeats the report, in fewer words.
+- **Shorten it to "Done".** It still repeats the report, in fewer words.
 - **Print the line only when the report is empty.** The empty report already
   has its own text, such as "Nothing tracked yet".
 

@@ -66,7 +66,8 @@ export async function withSpinner<T>(
   s.start(message);
   try {
     const result = await fn((m) => s.message(m));
-    s.stop(log.success(`${title} done.`));
+    // The output that follows shows the query is done, so the line goes.
+    s.stop('');
     return result;
   } catch (err) {
     s.stop(log.error(`${title} failed.`));

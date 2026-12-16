@@ -19,9 +19,10 @@
  * prints the mutation report (ADR 0056) for the session to scrollback through
  * `ui/log.ts`, and prints nothing when nothing changed.
  *
- * The search and track overlay searches a backend through the session too,
- * with the same context the verbs run with, and tracks its picks with the
- * track verb.
+ * The search overlay searches each of its targets through the session too,
+ * with the same context the verbs run with, all at once, and adds its picks
+ * with the track verb, or with install-track, which installs them first and
+ * tracks what installed (ADR 0107).
  *
  * The bundles tab's verbs call the bundle operations (#346, #351): install
  * and back-out plan first through {@link DashboardSession.planBundle}, and the
@@ -109,6 +110,7 @@ import {
   planInstall,
   pluginSetting,
   preferences,
+  refKey,
   resolveInfoCommand,
   runBatch,
   runInfoCommand,
@@ -218,11 +220,13 @@ export type VerbRequest =
       readonly composite?: boolean;
     }
   | {
-      /** Track names under one backend's applist key. */
-      readonly verb: 'track';
-      readonly backend: string;
-      readonly names: readonly string[];
-      readonly subtype?: string;
+      /**
+       * Track what the search found (ADR 0064), or, as `install-track`,
+       * install it and track what installed (ADR 0107). Each pick is one
+       * backend and subtype, so one applist key.
+       */
+      readonly verb: 'track' | 'install-track';
+      readonly picks: readonly SearchPick[];
     }
   | BundlePreview
   | {
@@ -265,6 +269,19 @@ export type BundlePreview =
 export type BundlePlanOutcome =
   | { readonly kind: 'ready'; readonly preview: BundlePreview }
   | { readonly kind: 'failed'; readonly reason: string };
+
+/**
+ * Names the search found under one backend and subtype, for the overlay's
+ * Track only or Install and track (ADR 0107). An App Store result carries
+ * its app id, so a new Mac can install it.
+ */
+export interface SearchPick {
+  readonly backend: string;
+  readonly subtype?: string;
+  readonly names: readonly string[];
+  /** The id the backend gave a name: an App Store app's (#730). */
+  readonly ids?: Readonly<Record<string, string>>;
+}
 
 /** What a search found: its results, or why it found none. */
 export type SearchOutcome =
@@ -428,6 +445,7 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'update-all': 'Updating',
   reinstall: 'Reinstalling',
   track: 'Tracking',
+  'install-track': 'Installing',
   untrack: 'Untracking',
   uninstall: 'Uninstalling',
   'bundle-install': 'Installing',
@@ -578,8 +596,8 @@ export class DashboardSession {
         return { kind: 'failed', reason: problemText(plugin, err, onPath, 'search') };
       }
     })();
-    this.inFlight = work;
-    return work;
+    // The ALL tab searches every backend at once, so each search is kept in flight.
+    return this.read(work);
   }
 
   /**
@@ -990,12 +1008,10 @@ export class DashboardSession {
           const groups = this.groups(untracked, checks).filter((g) => canTrack(g.plugin));
           return this.afterWrite(await this.write('track', groups));
         }
-        const plugin = this.plugin(request.backend);
-        const wrote =
-          plugin !== undefined &&
-          (await this.write('track', [{ plugin, subtype: request.subtype, names: request.names }]));
-        return this.afterWrite(wrote);
+        return this.afterWrite(await this.write('track', this.pickGroups(request.picks)));
       }
+      case 'install-track':
+        return this.installAndTrack(request.picks, listing, changing);
       case 'uninstall':
       case 'reinstall':
         return this.remove(request.verb, request.rows, listing, changing);
@@ -1012,6 +1028,65 @@ export class DashboardSession {
       case 'self-update':
         return this.selfUpdate();
     }
+  }
+
+  // The applist groups the search's picks name, each with the ids it found.
+  private pickGroups(picks: readonly SearchPick[]): ApplistGroup[] {
+    return picks.flatMap((pick): ApplistGroup[] => {
+      const plugin = this.plugin(pick.backend);
+      return plugin === undefined
+        ? []
+        : [{ plugin, subtype: pick.subtype, names: pick.names, ids: pick.ids }];
+    });
+  }
+
+  // Install what the search found, then track what installed, so the
+  // applist never names a package the install left off the Mac (ADR 0107).
+  // The refs install as named, with an App Store app's id, as Install does.
+  private async installAndTrack(
+    picks: readonly SearchPick[],
+    listing: (id: string) => readonly PackageStatus[],
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const groups = this.pickGroups(picks);
+    const refs = new Map<string, PackageRef[]>();
+    for (const { plugin, subtype, names, ids } of groups) {
+      const id = plugin.manifest.id;
+      const mine = names.map((name): PackageRef => {
+        const ref = explicitRef(plugin, name, subtype);
+        const appId = ids?.[name];
+        return appId === undefined ? ref : { ...ref, id: appId };
+      });
+      refs.set(id, [...(refs.get(id) ?? []), ...mine]);
+    }
+    const backends = this.backends(refs.keys());
+    const listings = new Map(backends.map((p) => [p.manifest.id, listing(p.manifest.id)]));
+    const plan = await planInstallRun(
+      backends,
+      { refs, listings },
+      { healthCheck: false },
+      this.planEnv(),
+    );
+    const before = this.runs.install.length;
+    const result = await this.apply(plan, changing);
+    const installed = new Set(
+      this.runs.install.slice(before).flatMap((run) => {
+        if (run.kind !== 'ran') return [];
+        const failed = new Set((run.failures ?? []).map((f) => refKey(f.ref)));
+        return run.refs
+          .filter((ref) => !failed.has(refKey(ref)))
+          .map((ref) => `${run.pluginId}\0${refKey(ref)}`);
+      }),
+    );
+    const done = groups.flatMap((group): ApplistGroup[] => {
+      const id = group.plugin.manifest.id;
+      const names = group.names.filter((name) =>
+        installed.has(`${id}\0${refKey(explicitRef(group.plugin, name, group.subtype))}`),
+      );
+      return names.length === 0 ? [] : [{ ...group, names }];
+    });
+    const tracked = await this.afterWrite(await this.write('track', done));
+    return { ...result, ...tracked, checks: result.checks };
   }
 
   // macup's own update (ADR 0098). The runner streams the manager's output

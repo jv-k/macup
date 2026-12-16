@@ -78,7 +78,7 @@ Developers who avoid `brew upgrade` because it once broke their setup. They want
 
 - **NG1** Cross-platform support (interface supports it; core doesn't ship linux/windows plugins)
 - **NG2** GUI application (TUI/terminal only)
-- **NG3** Package discovery/search as a primary workflow (delegated to native tools: `brew search`, `npm search`)
+- **NG3** A command-line package search, and search for pip and go. The Dashboard searches every other plugin and installs what it finds (ADR 0107).
 - **NG4** Dependency resolution across managers (each manager owns its dep graph)
 - **NG5** Third-party plugin ecosystem for v1.0 (interface is future-compatible, but the extension surface is not a v1 deliverable)
 
@@ -142,7 +142,7 @@ Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a ful
 2. **Table**: one full-width package table with name, installed, latest, pin and state, an activity line, and the Actions row of buttons under it. The dashboard drops columns, then the Actions row, then the tab badges as the terminal shrinks. Without the Actions row, Update and Update all sit in the Display row.
 3. **Checks**: tracked packages show at once from the applist, every backend is checked in parallel, and each shows a checking state until it answers.
 4. **Verbs**: mark rows, then update, install or untrack them, or update a whole tab. The verbs are the operations the command line runs (ADR 0054). Each verb's output streams into the run window, and the cursor follows the package being changed.
-5. **Search and track**: an overlay on a backend tab searches the registry and tracks the results.
+5. **Search**: an overlay searches the tab's plugins, or every plugin that can search on the `ALL` tab, and installs and tracks a result, or only tracks it (ADR 0107).
 6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
 7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.
 8. **First-run wizard**: when the default applist does not exist, the dashboard opens with a setup wizard in a floating window on top (ADR 0096, #673). Its steps are Welcome, Plugins, Scan, Bundles and Review. Plugins ticks each plugin that tracks packages and greys an unavailable one with its reason. Scan runs `init`'s detection over the ticked plugins, and the person takes or rejects each plugin's list whole. Bundles offers the starter bundles (section 5.8.4), with a preview of the one at the cursor. Review's `enter` writes the accepted lists into the applist, installs the ticked bundles in the run window, and shows the `ALL` tab. `q` asks before it skips, and a skip writes an empty applist, so the wizard opens once. A `--applist` that names a missing file stays an error (ADR 0044).

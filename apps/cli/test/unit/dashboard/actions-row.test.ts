@@ -23,6 +23,7 @@ const TAB: PackageTab = {
   outdated: 3,
   targets: [{ backend: 'brew', tracked: true, state: 'outdated' }],
   tracks: () => true,
+  searchable: true,
   running: false,
   busy: false,
 };
@@ -35,7 +36,7 @@ describe('the buttons each tab shows', () => {
     [
       'a tracked view',
       packageButtons(TAB),
-      ['Rescan', 'Update all 3 (U)', 'Untrack (t)', 'Update (u)'],
+      ['Rescan', 'Search (s)', 'Update all 3 (U)', 'Untrack (t)', 'Update (u)'],
     ],
     [
       'everything installed',
@@ -44,7 +45,7 @@ describe('the buttons each tab shows', () => {
         view: 'installed',
         targets: [{ backend: 'brew', tracked: false, state: 'outdated' }],
       }),
-      ['Rescan', 'Update all 3 (U)', 'Track (t)', 'Update (u)'],
+      ['Rescan', 'Search (s)', 'Update all 3 (U)', 'Track (t)', 'Update (u)'],
     ],
     [
       'BUNDLES',
@@ -69,6 +70,12 @@ describe('dead buttons', () => {
         targets: [{ backend: 'brew', tracked: true, state: 'current' }],
       }),
       'Track',
+    ],
+    // ADR 0107: pip, go, xcode and system have no search, so Search is dead there.
+    [
+      'Search, on a tab that cannot search',
+      packageButtons({ ...TAB, searchable: false }),
+      'Search',
     ],
     [
       'Back out, on a bundle not adopted',
@@ -126,7 +133,7 @@ describe('actionButtonCells', () => {
 });
 
 describe('showsRun', () => {
-  const update = packageButtons(TAB)[3] as ActionButton;
+  const update = packageButtons(TAB).find((b) => b.label === 'Update') as ActionButton;
   // Catches progress on a button while its window shows, or on a button
   // that does not stand for the running verb.
   it.each([
@@ -148,10 +155,10 @@ describe('middleCells', () => {
   // Catches a middle that overlaps a button, or that forgets the docked
   // card's width on the right.
   it.each([
-    // Two groups of two buttons of 10 and a gap, then a gap each side of the middle.
-    { side: undefined, middle: 100 - 21 - 21 - 2 },
-    // Two list buttons and a gap, the side card's 40, then the two gaps.
-    { side: 40, middle: 100 - 21 - 40 - 2 },
+    // Three list buttons of 10 with their gaps, two more and a gap, then a gap each side of the middle.
+    { side: undefined, middle: 100 - 32 - 21 - 2 },
+    // Three list buttons and their gaps, the side card's 40, then the two gaps.
+    { side: 40, middle: 100 - 32 - 40 - 2 },
   ])('leaves the middle $middle cells beside $side', ({ side, middle }) => {
     expect(middleCells(100, buttons, 10, side)).toBe(middle);
   });

@@ -61,8 +61,7 @@ it. A double click on the row installs it too. Install runs at once. A package
 tab has no Install button.
 
 Install acts only on tracked packages. To install a package you do not track
-yet, track it first, with [Search and track](#search-and-track), then install
-it.
+yet, find it with [Search](#search), and choose Install and track.
 
 ## Track and untrack
 
@@ -83,22 +82,40 @@ kind.
 
 Tracking never installs anything, and untracking never uninstalls anything.
 
-## Search and track
+## Search
 
-Press `alt+s` to open the search overlay. On the `ALL` tab, or on a plugin with
-subtypes such as Homebrew's formulas and casks, it first asks where to search.
-Type a name and press `enter`, and the results replace the table, each name
-with its description beside it, or `Tracked` when the applist already tracks
-it. `alt+I` shows what the plugin says about the highlighted result.
+Press `alt+s`, or the Search button in the Actions row, to search for a
+package to add. The tab decides where macup searches:
 
-Mark results with `space` and press `enter` to track them in `applist.yaml`,
-or press `enter` on one result to track only that one. This edits the applist
-only, and installs nothing. To install what you tracked, see
-[Install](#install).
+- On a plugin's tab, it searches that plugin. A plugin with subtypes searches
+  the one the Display card shows, or each of them under All, so the Homebrew
+  tab searches formulas, casks or both.
+- On the `ALL` tab, it searches every plugin that can search, all at once.
+  The results are grouped by plugin, with each plugin's name in its own
+  column. A plugin that finds nothing, or whose search fails, says so on its
+  own line under the results, and a slow plugin holds back no other.
 
-A tab with nothing to search, such as Xcode, says so on the activity line.
-A search that cannot run shows a Search failed card, which says why. `esc`
-closes the overlay at any step.
+Homebrew, npm, pnpm, cargo and the App Store can search. pip, go, Xcode and
+System cannot, so on their tabs the Search button is faint, and `alt+s` says
+so on the activity line.
+
+Type a name and press `enter`. The results replace the table, each name with
+its description beside it, or `Tracked` when the applist already tracks it.
+`alt+I` shows what the plugin says about the highlighted result. npm and pnpm
+search the same registry, so on the `ALL` tab a package can show under both.
+The group you choose it from decides which one installs it.
+
+Press `enter` on a result, or mark several with `space` first, and a small
+window asks what to do:
+
+- Install and track installs the package, in the run window as Install does,
+  then tracks it in `applist.yaml`. A package that fails to install is not
+  tracked.
+- Track only adds it to `applist.yaml` and installs nothing.
+
+An App Store result is tracked with its ID, so `macup all install` can install
+it on a new Mac. `esc` closes the window, and the results stay. `esc` again
+closes the search.
 
 ## Rescan for new packages
 

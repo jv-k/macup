@@ -1,4 +1,4 @@
-# ADR 0107: A spinner or step leaves no line when it succeeds
+# ADR 0108: A spinner or step leaves no line when it succeeds
 
 > Status: accepted · Date: 2026-12-16 · Deciders: John Valai
 

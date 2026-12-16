@@ -23,8 +23,8 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
-          Rescan            Update all 1                                   Track                Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
+         Rescan              Search           Update all 1                 Track              Update          
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -51,7 +51,7 @@ exports[`tracking from the full list filters the table at once as you type, show
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-          Rescan            Update all 5                                  Untrack               Update          
+         Rescan              Search           Update all 5                Untrack             Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme           alt+q Quit 
 "
 `;

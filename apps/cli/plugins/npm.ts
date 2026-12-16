@@ -7,7 +7,13 @@
 
 import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
+import {
+  filterOutdated,
+  mutateRefs,
+  registrySearchResults,
+  runUnlessDryRun,
+  safeParseJson,
+} from '../src/plugins/helpers';
 import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
@@ -133,16 +139,7 @@ const npm: Plugin = {
       signal: ctx.signal,
       kind: 'query',
     });
-    const parsed = safeParseJson<Array<{ name?: string; description?: string }>>(stdout);
-    if (!Array.isArray(parsed)) return [];
-    const results: SearchResult[] = [];
-    for (const hit of parsed) {
-      if (!hit || typeof hit.name !== 'string') continue;
-      results.push(
-        hit.description ? { name: hit.name, description: hit.description } : { name: hit.name },
-      );
-    }
-    return results;
+    return registrySearchResults(stdout);
   },
 
   async changes(

@@ -275,3 +275,14 @@ export class ErrInfoFailed extends MacupError {
   /** @see {@link MacupError.kind} */
   override readonly kind = 'info-failed';
 }
+
+/**
+ * A backend's search command failed, as when the registry cannot be reached
+ * (#778). Finding nothing is not this: a plugin returns no results for that.
+ * The Dashboard's search shows the message on its Search failed card, so the
+ * reader is never told there is no such package when the search did not run.
+ */
+export class ErrSearchFailed extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'search-failed';
+}

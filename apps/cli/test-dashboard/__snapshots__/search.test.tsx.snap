@@ -1,6 +1,6 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
+exports[`the search overlay searches the open tab’s plugin, and tracks the pick with Track only 1`] = `
 "  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                  ╭───────────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
@@ -28,7 +28,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 "
 `;
 
-exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
+exports[`the search overlay searches the open tab’s plugin, and tracks the pick with Track only 2`] = `
 "  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                       ╭───────────╮╭──────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                    │ + BUNDLES ││ INFO │    
@@ -52,23 +52,23 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                                   
-  SHORTCUTS   ↑↓ Move  space Mark  enter Track  alt+I Info                                                   esc Close 
+  SHORTCUTS   ↑↓ Move  space Mark  enter Add  alt+I Info                                                     esc Close 
 "
 `;
 
-exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
+exports[`the search overlay searches every plugin on the ALL tab, and groups what each found 1`] = `
 "  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
-    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮             ╭───────────╮    
-    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›          │ + BUNDLES │    
- ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ────┴───────────┴──╮ 
- │      SEARCH  Which plugin?                                                                                       │ 
- │ ❯   brew formulas                                                                                                  │ 
- │     brew casks                                                                                                     │ 
- │     npm                                                                                                            │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                 ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›              │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Search ────────┴───────────┴┴──────┴──╮ 
+ │      SEARCH ALL  iterm                                                                                           │ 
+ │ ❯   iterm2       brew casks     Tracked                                                                            │ 
+ │     iterm2@beta  brew casks                                                                                        │ 
+ │     brew formulas  No results                                                                                      │ 
+ │     npm            No results                                                                                      │ 
+ │     pnpm           No results                                                                                      │ 
+ │     cargo          No results                                                                                      │ 
+ │     appstore       No results                                                                                      │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -80,6 +80,6 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                                   
-  SHORTCUTS   ↑↓ Move  enter Choose                                                                          esc Close 
+  SHORTCUTS   ↑↓ Move  space Mark  enter Add  alt+I Info                                                     esc Close 
 "
 `;

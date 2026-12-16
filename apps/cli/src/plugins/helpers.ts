@@ -9,8 +9,15 @@
  * @module
  */
 
-import { ErrMutateFailed, type MutateFailure } from '../errors';
-import type { ExecResult, MutateOptions, PackageRef, PackageStatus, PluginContext } from './types';
+import { ErrMutateFailed, ErrSearchFailed, type MutateFailure } from '../errors';
+import type {
+  ExecResult,
+  MutateOptions,
+  PackageRef,
+  PackageStatus,
+  PluginContext,
+  SearchResult,
+} from './types';
 
 // Cap on a per-ref failure message, in ErrMutateFailed and in the run report.
 // Backend stderr can run to thousands of characters (a brew build log, say);
@@ -168,4 +175,31 @@ export async function runUnlessDryRun(
 /** The spelling of "would have run this" that `mutateRefs` and `runUnlessDryRun` share. */
 function dryRunLine([cmd, args]: Argv): string {
   return `[dry-run] ${cmd} ${args.join(' ')}`;
+}
+
+/**
+ * A search command's output, or {@link ErrSearchFailed} with what the backend
+ * said when it exited non-zero (#778). A plugin whose backend also exits
+ * non-zero for "no match" (mas) checks for that first.
+ * @throws ErrSearchFailed when the command exited non-zero.
+ */
+export function searchOutput(result: ExecResult): string {
+  if (result.exitCode !== 0) throw new ErrSearchFailed(boundedFailureMessage(result));
+  return result.stdout;
+}
+
+/**
+ * The hits of an npm-registry `search --json`, which npm and pnpm both print:
+ * one array of objects with a `name` and an optional `description`. Anything
+ * else, or an entry with no name, is skipped.
+ */
+export function registrySearchResults(stdout: string): SearchResult[] {
+  const parsed = safeParseJson<Array<{ name?: unknown; description?: unknown }>>(stdout);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.flatMap((hit): SearchResult[] => {
+    if (!hit || typeof hit.name !== 'string') return [];
+    return typeof hit.description === 'string' && hit.description !== ''
+      ? [{ name: hit.name, description: hit.description }]
+      : [{ name: hit.name }];
+  });
 }

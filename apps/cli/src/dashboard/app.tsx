@@ -23,7 +23,7 @@
  * which follows its output, and Alt with o opens it again once it is closed.
  * While a verb runs with its window closed, its button on the Actions row
  * shows the spinner. The cursor follows the package being changed, onto the
- * ALL tab when the open tab does not hold it. s opens the search and track
+ * ALL tab when the open tab does not hold it. alt+s opens the search
  * overlay in place of the table, and ? opens the Help window, which lists
  * every key.
  *
@@ -260,7 +260,7 @@ import {
 } from './run-queue';
 import { scrollTo, useMovableWindow } from './scroll';
 import { cursorInView, topForDrag } from './scrollbar';
-import { highlighted, searchTargets } from './search';
+import { SEARCH_CHOICES, highlighted, picked, searchTargets, searching } from './search';
 import { type MacupUpdate, SELF_UPDATE_LABEL } from './self-update';
 import {
   type DashboardSession,
@@ -455,6 +455,10 @@ const KEY_YES: WizardKey = { name: 'y' };
 const KEY_QUIT: WizardKey = { name: 'q' };
 const KEY_NO: WizardKey = { name: 'n' };
 
+/** The search's choice window's title: the one result's name, or how many are marked. */
+const searchChoiceTitle = (names: readonly string[]): string =>
+  names.length === 1 ? `Add: ${names[0]}` : `Add: ${names.length} marked results`;
+
 /** What the run window's title calls each verb once it ends: `Back out finished` (layout H). */
 const RUN_NOUNS: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Install',
@@ -462,6 +466,7 @@ const RUN_NOUNS: Readonly<Record<VerbRequest['verb'], string>> = {
   'update-all': 'Update',
   reinstall: 'Reinstall',
   track: 'Track',
+  'install-track': 'Install',
   untrack: 'Untrack',
   uninstall: 'Uninstall',
   'bundle-install': 'Install',
@@ -1088,22 +1093,15 @@ export function Dashboard({
   const content = cardInner(width);
   const search = useSearchOverlay(
     session,
-    plugins,
     tracked,
-    (target, names) =>
-      start({
-        verb: 'track',
-        backend: target.backend,
-        names,
-        ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
-      }),
+    (verb, picks) => start({ verb, picks }),
     overlayListRows(place),
   );
   // The spinner turns while anything runs: a verb, a search, a backend's check or the doctor.
   const checking = [...checks.values()].some((c) => c.state === 'checking');
   const spinner = useSpinner(
     running !== undefined ||
-      search.overlay?.step === 'searching' ||
+      (search.overlay !== undefined && searching(search.overlay)) ||
       checking ||
       doctor.state.step === 'running' ||
       bundleLoad.state.step === 'loading' ||
@@ -1117,8 +1115,6 @@ export function Dashboard({
   const tracks = (backend: string): boolean =>
     plugins.some((p) => p.manifest.id === backend && canTrack(p));
   const trackable = tabId === ALL_TAB ? plugins.some(canTrack) : tracks(tabId);
-  // s searches only where a backend on the tab can search and track what it finds.
-  const searchable = searchTargets(plugins, tabId).length > 0;
   const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
   // A plugin with subtypes shows all its rows, or one subtype's by the row's
   // subtype field (layout H). The ALL tab has no subtype control.
@@ -1132,6 +1128,10 @@ export function Dashboard({
     subtypes.findIndex((c) => c.id !== undefined && c.id === subtypeBy[tabId]),
   );
   const viewRows = ofSubtype(everyViewRow, subtypes[subtypeAt]?.id);
+  // alt+s searches what the tab shows: its plugin, in the Display card's
+  // subtype, or every plugin that can search on the ALL tab (ADR 0107).
+  const searchFrom = searchTargets(plugins, tabId, subtypes[subtypeAt]?.id);
+  const searchable = searchFrom.length > 0;
   // The chosen subtype's name when it has no rows and the plugin has others,
   // so the table names the subtype and not the whole plugin as empty.
   const subtypeEmpty =
@@ -1726,7 +1726,7 @@ export function Dashboard({
       case 'fix-ids':
         return offeredFix === undefined ? undefined : fix.run(offeredFix);
       case 'search':
-        return search.open(tabId);
+        return search.open(searchFrom);
       case 'no-search': {
         const label = (tabs[selected]?.label ?? tabId).toUpperCase();
         return setNotice(`${label} has no search. Search from a tab that tracks packages.`);
@@ -2173,6 +2173,7 @@ export function Dashboard({
         outdated: outdated.length,
         targets: targets(),
         tracks,
+        searchable,
         running: running !== undefined,
         busy,
       });
@@ -2715,6 +2716,21 @@ export function Dashboard({
         >
           {infoBody}
         </FloatingWindow>
+      ) : null}
+      {search.overlay?.step === 'results' && search.overlay.choosing !== undefined ? (
+        // What to do with the picked results (ADR 0107): install and track, or only track.
+        <ActionsMenu
+          title={searchChoiceTitle(
+            picked(search.overlay, search.marks.marked).map((h) => h.result.name),
+          )}
+          entries={SEARCH_CHOICES}
+          keyOf={() => ''}
+          cursor={search.overlay.choosing}
+          screen={screen}
+          colors={theme}
+          onRun={search.choose}
+          onClose={search.back}
+        />
       ) : null}
       {menu !== undefined ? (
         <ActionsMenu

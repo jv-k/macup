@@ -7,7 +7,14 @@
 
 import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
+import {
+  filterOutdated,
+  mutateRefs,
+  registrySearchResults,
+  runUnlessDryRun,
+  safeParseJson,
+  searchOutput,
+} from '../src/plugins/helpers';
 import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
@@ -18,6 +25,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  SearchResult,
   UninstallOptions,
 } from '../src/plugins/types';
 
@@ -94,6 +102,15 @@ const pnpm: Plugin = {
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);
+  },
+
+  /** The npm registry's hits, as `npm search` finds them (#778, ADR 0107). */
+  async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {
+    const result = await ctx.exec.run('pnpm', ['search', '--json', query], {
+      signal: ctx.signal,
+      kind: 'query',
+    });
+    return registrySearchResults(searchOutput(result));
   },
 
   async install(

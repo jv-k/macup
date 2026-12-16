@@ -172,7 +172,7 @@ describe('DashboardSession', () => {
     const untracked = await session.run({ verb: 'untrack', rows }, checks, () => {});
     // Tracked back, as the search and track overlay of slice 5 will.
     const tracked = await session.run(
-      { verb: 'track', backend: 'npm', names: ['typescript'] },
+      { verb: 'track', picks: [{ backend: 'npm', names: ['typescript'] }] },
       checks,
       () => {},
     );
@@ -474,6 +474,44 @@ describe('DashboardSession', () => {
 
         1 installed"
     `);
+  });
+
+  // ADR 0107: Install and track installs what the search found, then tracks
+  // only what installed, so the applist never names a package the Mac lacks.
+  it('installs the search picks, then tracks only the ones that installed', async () => {
+    const store = await applist.store('npm: [typescript]\n');
+    const plugin = fakePlugin({
+      verb: 'install',
+      installed: [],
+      failWith: { nope: () => new Error('No such package') },
+    });
+    const exec = new FixtureExecRunner({ fixtures: [] });
+    const signal = new AbortController().signal;
+    const check = (p: Plugin) => checkBackend(p, { exec, signal }, store);
+    const checks = new Map([['fake', await check(plugin)]]);
+    const session = new DashboardSession({
+      plugins: [plugin],
+      exec,
+      signal,
+      store,
+      check,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+
+    const result = await session.run(
+      { verb: 'install-track', picks: [{ backend: 'fake', names: ['jq', 'nope'] }] },
+      checks,
+      () => {},
+    );
+
+    expect(store.list('npm')).toEqual(['typescript', 'jq']);
+    expect(result.applist?.tracked.map((t) => t.name)).toEqual(['typescript', 'jq']);
+    const print = vi.fn();
+    session.printReport(false, print);
+    expect(print.mock.calls[0]?.[0]).toContain('✔ fake  jq    installed');
+    expect(print.mock.calls[0]?.[0]).toContain('✖ fake  nope  failed');
+    expect(print.mock.calls[0]?.[0]).toContain('Tracked: jq (npm)');
   });
 
   it.each([

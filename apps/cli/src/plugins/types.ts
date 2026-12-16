@@ -354,6 +354,11 @@ export interface SearchResult {
   readonly name: string;
   /** Short blurb when the backend provides one (npm does; brew search doesn't). */
   readonly description?: string;
+  /**
+   * The backend's own id for the package, when it installs by id: the App
+   * Store's app id (ADR 0090), so tracking a result writes `{ name, id }`.
+   */
+  readonly id?: string;
 }
 
 /**

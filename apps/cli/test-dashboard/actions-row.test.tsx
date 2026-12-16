@@ -162,8 +162,10 @@ describe('the Actions row (layout H)', () => {
   // while it is hidden, and a BUNDLES row that puts the hint where its
   // activity line goes.
   it('shows the hint to hold Alt while Shortcuts is off, and the activity line there on BUNDLES', async () => {
-    // Over the kitty protocol, where a held Alt shows the bar, so Shortcuts starts off.
-    const view = await renderDashboard(120, 40, { ...BUNDLED, kitty: true });
+    // Over the kitty protocol, where a held Alt shows the bar, so Shortcuts
+    // starts off. The row holds five buttons since Search joined it (ADR
+    // 0107), so the full hint fits from 140 columns, as the owner chose.
+    const view = await renderDashboard(140, 40, { ...BUNDLED, kitty: true });
     try {
       await view.answer();
       expect(actionsRow(view)).toContain('Hint: hold down alt');

@@ -6,14 +6,14 @@
  *                            streamed output, so an animated spinner
  *                            (`ui/spinner.ts`) is the feedback. It clears
  *                            on success and settles to a failed line on
- *                            failure (ADR 0107).
+ *                            failure (ADR 0108).
  *   - withUserActionSpinner: install/update stream their subprocess output as
  *                            gutter lines, so there is no animated spinner to
  *                            fight with. An activity header opens the section,
  *                            update() prints progress/counter lines, the sink
  *                            prints the streamed output. Only a failure
  *                            prints a closing line: the run's report names
- *                            each success (ADR 0107).
+ *                            each success (ADR 0108).
  *
  * Both fall through to plain await when the bar is suppressed (e.g. under
  * --debug, where the TracingExecRunner streams output to stderr line-by-line)
@@ -94,7 +94,7 @@ export async function withUserActionSpinner<T>(
   // the StreamSink prints the subprocess's own lines between them. All
   // through log.print, so the whole block is one append-only transcript.
   // A step that succeeds prints no closer: the run's report names each
-  // package's outcome (ADR 0107). A failure still says so where it happened.
+  // package's outcome (ADR 0108). A failure still says so where it happened.
   log.print(log.activity(message));
   try {
     const result = await fn((m) => log.print(m));

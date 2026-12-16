@@ -316,7 +316,7 @@ describe('the activity header with a nested counter', () => {
 describe('the closer under its activity header', () => {
   // #237: the closer trimmed the counter's two spaces, so its 3/12 sat two
   // cells left of the header's. A step that succeeds prints no closer (ADR
-  // 0107), so the failed closer is the one that lines up.
+  // 0108), so the failed closer is the one that lines up.
   it('puts its 3/12 at the column where the header put 3/12', async () => {
     const out: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((text: unknown) => {

@@ -62,8 +62,8 @@ describe('bundle install (#348)', () => {
   });
 
   it.each([
-    { effect: 'would track', argv: ['dev', '--dry-run'], line: /ℹ would track dev under bundles:/ },
-    { effect: 'tracked', argv: ['dev'], line: /ℹ tracked: dev is under bundles:/ },
+    { effect: 'would track', argv: ['dev', '--dry-run'], line: /ℹ would track dev(?!\S)/ },
+    { effect: 'tracked', argv: ['dev'], line: /ℹ tracked: dev(?!\S)/ },
     {
       effect: 'untracked',
       argv: ['./config/macup/bundles/dev.yaml'],

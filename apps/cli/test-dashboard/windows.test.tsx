@@ -401,7 +401,8 @@ describe('the floating windows', () => {
   // ALL (#547), one that shows only key caps at 120 columns, on the loading
   // card or after it, and a Doctor button that takes no click.
   it.each([
-    { width: 80, height: 24, words: [] },
+    // At 80 columns the bar drops buttons and keeps Doctor as a word.
+    { width: 80, height: 24, words: ['Doctor', 'System', 'Help'] },
     {
       width: 120,
       height: 40,
@@ -412,7 +413,7 @@ describe('the floating windows', () => {
     async ({ width, height, words }) => {
       const view = await renderDashboard(width, height);
       const bar = () => view.captureCharFrame().split('\n')[0] ?? '';
-      const doctor = words.length > 0 ? ' Doctor ' : ' D ';
+      const doctor = ' Doctor ';
       try {
         expect(view.captureCharFrame()).toContain(titled('Checking for updates'));
         for (const word of words) expect(bar()).toContain(` ${word} `);
@@ -481,7 +482,7 @@ describe('the Actions menu and the Update all dialog', () => {
         if (what === 'menu') await view.press(() => view.mockInput.pressEnter());
         else await pressAlt(view, 'U');
         const frame = view.captureCharFrame();
-        const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
+        const title = titled(what === 'menu' ? 'Actions for git' : 'Update all');
         // The table stays drawn under the window.
         expect(frame).toContain('All installed');
         expect(frame).toContain('Failed');

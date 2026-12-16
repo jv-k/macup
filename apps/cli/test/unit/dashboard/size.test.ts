@@ -307,6 +307,25 @@ describe('buttonsFit', () => {
     expect(fit.labels).toEqual(labels);
     expect(fit.shown).toEqual(shown);
   });
+
+  // Catches a bar that turns every button into a bare key such as `,` while
+  // four or more of them still fit as words: it drops the least kept first.
+  it('drops buttons before it shows bare keys while four words fit', () => {
+    const buttons = [
+      { label: 'Refresh', cap: 'R' },
+      { label: 'Doctor', cap: 'D' },
+      { label: 'Settings', cap: ',' },
+      { label: 'Help', cap: '?' },
+      { label: '✕', cap: '✕' },
+    ];
+    const keep = ['✕', 'Doctor', 'Help', 'Settings', 'Refresh'];
+    const all = buttonsFit(buttons, 200, { keep });
+    expect(all.labels).toEqual(['Refresh', 'Doctor', 'Settings', 'Help', '✕']);
+    // Refresh, kept least, goes first: the other four take 39 cells.
+    expect(buttonsFit(buttons, 45, { keep }).labels).toEqual(['Doctor', 'Settings', 'Help', '✕']);
+    // Below four words the bar shows keys.
+    expect(buttonsFit(buttons, 30, { keep }).labels.every((l) => l.length === 1)).toBe(true);
+  });
 });
 
 describe('bigWindowBox', () => {
@@ -347,7 +366,7 @@ describe('bigWindowBox', () => {
 describe('windowTitleCells', () => {
   // Catches a window as wide as its title alone, so the `✕` in its top edge
   // covers the title's end: `╭─ title ─  ✕  ─╮` must fit.
-  it.each(['Actions for: @typescript-eslint/eslint-plugin', 'Update all', 'Info git'])(
+  it.each(['Actions for @typescript-eslint/eslint-plugin', 'Update all', 'Info git'])(
     'leaves %s clear of the close button',
     (title) => {
       const box = contentBox(windowTitleCells(title), 1, { width: 200, height: 40 });

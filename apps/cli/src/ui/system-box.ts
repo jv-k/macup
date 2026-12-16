@@ -32,6 +32,11 @@ export interface SystemBoxOptions {
   readonly width?: number;
   /** The colours to draw with. Defaults to the live theme and colour decision. */
   readonly painter?: Painter;
+  /**
+   * Whether the box lists the plugins' versions. The doctor leaves them out,
+   * since its Plugins section names each version with its path.
+   */
+  readonly plugins?: boolean;
 }
 
 // Memory is counted in powers of two and disks in powers of ten, the way
@@ -117,7 +122,7 @@ function rows(info: SystemInfo, p: Painter): [string, string][] {
 /** Draw the system box from collected facts, as many lines as it needs, fitted to `width`. */
 export function renderSystemBox(info: SystemInfo, opts: SystemBoxOptions = {}): string {
   const p = opts.painter ?? paint();
-  const facts = rows(info, p);
+  const facts = rows(info, p).filter(([label]) => opts.plugins !== false || label !== 'Plugins');
   const labelCells = Math.max(...facts.map(([label]) => label.length));
   const valueColumn = labelCells + GAP;
   const natural = valueColumn + Math.max(...facts.map(([, v]) => visualWidth(v)));

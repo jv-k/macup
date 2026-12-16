@@ -26,7 +26,7 @@ describe('the search and track overlay', () => {
       await view.press(() => view.mockInput.pressEnter());
       await view.answer();
       // The track runs in the run window, which says what it did (layout H).
-      expect(view.captureCharFrame()).toContain('Tracked in npm: prettier');
+      expect(view.captureCharFrame()).toContain('Tracked: prettier (npm)');
       await view.pressEscape();
 
       expect(query).toMatchSnapshot();

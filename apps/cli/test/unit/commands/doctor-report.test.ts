@@ -60,11 +60,11 @@ describe('doctor report — renderText', () => {
       ]),
     ]);
     const text = renderText(report);
-    expect(text).toContain('ENVIRONMENT:');
-    expect(text).toContain('PLUGINS:');
+    expect(text).toMatch(/^ENVIRONMENT$/m);
+    expect(text).toMatch(/^PLUGINS$/m);
     expect(text).toContain('darwin 25.2.0 (arm64)');
     expect(text).toContain('install pnpm');
-    expect(text).toContain('SUMMARY: 1 ok, 1 warning, 0 errors');
+    expect(text).toMatch(/^ {2}1 passed, 1 warning$/m);
   });
 
   // Catches detail lines drawn after the hint, or on the check's own line.
@@ -98,6 +98,6 @@ describe('doctor report — renderText', () => {
         { level: 'error', label: 'd' },
       ]),
     ]);
-    expect(renderText(report)).toContain('SUMMARY: 0 ok, 2 warnings, 2 errors');
+    expect(renderText(report)).toMatch(/^ {2}0 passed, 2 warnings, 2 errors$/m);
   });
 });

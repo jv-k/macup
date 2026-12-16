@@ -76,25 +76,18 @@ const entry = (over: Partial<BundleEntry>): BundleEntry => ({
 
 describe('bundleRows', () => {
   it.each([
-    [
-      'realized',
-      entry({ packages: [formula('git'), formula('ripgrep')] }),
-      'Fully realized',
-      2,
-      2,
-      1,
-    ],
-    ['partial', entry({ packages: [formula('git'), formula('jq')] }), '1/2 installed', 1, 2, 1],
+    ['realized', entry({ packages: [formula('git'), formula('ripgrep')] }), 'Installed', 2, 2, 1],
+    ['partial', entry({ packages: [formula('git'), formula('jq')] }), 'Partly installed', 1, 2, 1],
     [
       // A target with no backend on this machine counts as not installed.
       'partial',
       entry({ packages: [tabPackage({ target: 'pip', name: 'httpie' })] }),
-      '0/1 installed',
+      'Partly installed',
       0,
       1,
       0,
     ],
-    ['not-adopted', entry({ adopted: false, packages: [formula('git')] }), 'Not adopted', 1, 1, 1],
+    ['not-adopted', entry({ adopted: false, packages: [formula('git')] }), 'Not tracked', 1, 1, 1],
     [
       'shadowed',
       entry({ adopted: false, shadowedBy: 'inline in ~/applist.yaml' }),
@@ -108,7 +101,7 @@ describe('bundleRows', () => {
       // state (ADR 0062, #400): the strip names the shadow instead.
       'realized',
       entry({ packages: [formula('ripgrep')], shadowedBy: 'inline in ~/applist.yaml' }),
-      'Fully realized',
+      'Installed',
       1,
       1,
       0,
@@ -119,7 +112,7 @@ describe('bundleRows', () => {
         packages: [formula('ripgrep'), formula('jq')],
         moved: { added: ['jq'], dropped: ['wget', 'fd'] },
       }),
-      'Moved +1 −2',
+      'Changed +1 −2',
       1,
       2,
       0,

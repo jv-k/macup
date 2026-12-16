@@ -360,15 +360,15 @@ export function activity(
       text: `Checking ${checking} of ${all.length} plugins${GLYPHS.ellipsis}`,
     };
   }
+  // The tabs' markers and Update all already count the outdated rows, so
+  // the line counts them only where nothing is: none is outdated.
   const outdated = rows.filter((r) => r.state === 'outdated').length;
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
   const timedOut = inState('timed-out').map(([id]) => id);
   const loaded = inState('loaded').length;
-  const counts = [
-    `Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`,
-    `${outdated} outdated`,
-  ];
+  const counts = [`Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`];
+  if (outdated === 0 && failed.length === 0 && timedOut.length === 0) counts.push('all up to date');
   if (unavailable > 0) counts.push(`${unavailable} unavailable`);
   // Each list of names is a sentence of its own, so one list never reads on into the next.
   const sentences = [counts.join(', ')];

@@ -30,7 +30,7 @@ describe('the first-run wizard (#673)', () => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
       await wizardSteps(view, 0);
-      expect(rowOf(view, 'Applist')).toContain('Applist  ~/applist.yaml');
+      expect(rowOf(view, 'Saves to')).toContain('Saves to  ~/applist.yaml');
 
       // Plugins: the available ones ticked, an unavailable one greyed with its reason.
       await wizardSteps(view, 1);
@@ -46,8 +46,8 @@ describe('the first-run wizard (#673)', () => {
       await view.press(() => view.mockInput.pressEnter());
       expect(rowOf(view, 'brew')).toContain('Scanning');
       await view.answer();
-      expect(rowOf(view, 'packages in brew.formulas')).toContain('● brew');
-      expect(rowOf(view, 'pnpm')).toContain('✖ Fixture miss');
+      expect(rowOf(view, 'formulas')).toContain('● brew');
+      expect(rowOf(view, '✖ Fixture miss')).toContain('pnpm');
 
       // Bundles: the detail line previews the bundle at the cursor.
       await wizardSteps(view, 1);
@@ -56,7 +56,7 @@ describe('the first-run wizard (#673)', () => {
 
       // Review: what will be written, by key, and the bundle.
       await view.press(() => view.mockInput.pressEnter());
-      expect(rowOf(view, 'brew.formulas')).toContain('git, ripgrep');
+      expect(rowOf(view, 'brew formulas')).toContain('git, ripgrep');
       expect(view.captureCharFrame()).toContain('Bundles  cli-essentials');
 
       await wizardSteps(view, 1);
@@ -83,7 +83,7 @@ describe('the first-run wizard (#673)', () => {
       await wizardSteps(view, 3);
       await view.pressEscape();
       expect(view.captureCharFrame()).toContain('Set up macup 3 / 5  Scan');
-      expect(rowOf(view, 'packages in brew.formulas')).toContain('● brew');
+      expect(rowOf(view, 'formulas')).toContain('● brew');
     } finally {
       await view.dispose();
     }

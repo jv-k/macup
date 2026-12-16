@@ -79,6 +79,7 @@ import {
   innerCells,
   pagerRows,
   windowInner,
+  windowTitleCells,
   windowTitleRoom,
 } from './size';
 import { type ViewLine, placeText, wrap } from './window-lines';
@@ -419,7 +420,10 @@ function LinesWindow({
   colors: Palette;
   onClose: () => void;
 }): ReactNode {
+  // Never narrower than its title, so a window with one short line, such as
+  // System while it waits, does not cut its own name.
   const widest = Math.max(
+    windowTitleCells(title),
     ...lines.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
   );
   const box = contentBox(

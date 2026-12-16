@@ -32,8 +32,8 @@ error: Invalid configuration at ~/.config/macup/applist.yaml: brew.formulas: Inv
 The first message is a YAML error: the file does not parse, and the message
 points at the line. The second is a schema error: the file parses, and a key
 holds the wrong kind of value. It names the key, here `brew.formulas`, which
-must be a list. `macup config` prints the same error on its `schema:` line,
-after `INVALID`.
+must be a list. `macup config` prints the same error on its `Valid` line,
+after `no:`.
 
 Fix the file at the place the message names. macup writes a backup before each
 change it makes to the applist. When a backup exists, the message ends with a
@@ -80,7 +80,7 @@ empty file to start a new applist:
 touch ~/lists/work.yaml
 ```
 
-`macup config` reports the missing file on its `exists:` line and does not
+`macup config` reports the missing file on its `Exists` line and does not
 stop. See [More than one applist](/docs/guides/configuration#more-than-one-applist).
 
 ## The applist key is unknown
@@ -182,13 +182,13 @@ When `~/.config/macup/applist.yaml` does not exist, macup uses
 place. It never moves the file. `macup config` says so:
 
 ```text
-applist:     ~/.config/macos-updatetool/applist.yaml
-source:      legacy-home
-exists:      yes
-schema:      valid (v1)
-pins:        0
-skip:        0
-backups dir: ~/.config/macos-updatetool/backups
+Applist    ~/.config/macos-updatetool/applist.yaml
+Chosen by  the old default location
+Exists     yes
+Valid      yes, version 1
+Pins       0
+Skipped    0
+Backups    ~/.config/macos-updatetool/backups
 
 legacy config location: ~/.config/macos-updatetool/applist.yaml
   → macup reads and writes it there; move it to ~/.config/macup/applist.yaml to adopt the current location

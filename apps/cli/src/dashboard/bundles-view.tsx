@@ -167,7 +167,7 @@ function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: strin
     case 'installed':
       return [`${row.installed}/${total}`, row.installed === total ? 'good' : 'text'];
     case 'outdated':
-      return row.outdated === 0 ? ['', 'muted'] : [`${GLYPHS.up}${row.outdated}`, 'accent'];
+      return row.outdated === 0 ? ['', 'muted'] : [`${GLYPHS.down}${row.outdated}`, 'accent'];
     case 'state':
       return [bundleStateText(row), BUNDLE_STATES[row.state][1]];
   }

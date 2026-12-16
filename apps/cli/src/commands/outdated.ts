@@ -28,6 +28,7 @@ import { probe } from '../plugins/probe';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { printDisabledNotice } from './disabled-notice';
 import { notifyIfAsked, outdatedNotificationText } from './notify';
 import { withSpinner } from './spinner';
@@ -279,6 +280,12 @@ export interface FormatOptions {
    * its title when the backend has no link (ADR 0083).
    */
   changes?: boolean;
+  /**
+   * The terminal's width. Each plugin's list of names stops where the next
+   * name would run past it, and ends in `+N`, so a line never wraps.
+   * Unbounded when absent, as under a pipe.
+   */
+  width?: number | undefined;
 }
 
 // The leading number of a version string: `10` for `10.2.0` and `v10.2`.
@@ -317,6 +324,19 @@ function changesRows(
     const row = `      ${e.ref.name.padEnd(nameWidth)}  ${(steps[i] as string).padEnd(stepWidth)}${mark}${link}`;
     return row.trimEnd();
   });
+}
+
+/**
+ * Up to `max` of `names`, joined by commas, then `+N` for the rest, in at
+ * most `room` cells. At least one name shows, cut to fit where it must.
+ */
+function nameList(names: readonly string[], max: number, room: number): string {
+  const more = (shown: number) => (names.length > shown ? ` +${names.length - shown}` : '');
+  let shown = Math.min(max, names.length);
+  const text = (n: number) => `${names.slice(0, n).join(', ')}${more(n)}`;
+  while (shown > 1 && visualWidth(text(shown)) > room) shown--;
+  const line = text(shown);
+  return visualWidth(line) <= room ? line : clipToWidth(line, Math.max(1, room));
 }
 
 /**
@@ -375,10 +395,14 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
       }
       continue;
     }
-    const names = p.outdated.slice(0, maxNames).map((s) => s.ref.name);
-    const more = p.outdated.length > maxNames ? ` +${p.outdated.length - maxNames}` : '';
-    const namesStr = `${names.join(', ')}${more}`;
     const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
+    // The glyph, the id and the count come first: the names take what is left.
+    const room = (opts.width ?? Number.POSITIVE_INFINITY) - (2 + 2 + idPad + 2 + countPad + 2);
+    const namesStr = nameList(
+      p.outdated.map((s) => s.ref.name),
+      maxNames,
+      room,
+    );
     lines.push(`  ${warning(log.GLYPHS.warning)} ${id}  ${accent(count)}  ${muted(namesStr)}`);
     if (opts.changes) lines.push(...changesRows(p.outdated, paint));
   }
@@ -469,7 +493,11 @@ export function buildOutdatedCommand(deps: CliDeps) {
       if (log.isJsonOutput()) log.printDocument(report);
       else
         log.print(
-          formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
+          formatOutdatedReport(report, {
+            color: deps.color,
+            changes: Boolean(args.changes),
+            width: log.terminalColumns(),
+          }),
         );
       await notify(report);
     },

@@ -115,13 +115,26 @@ case "$1" in
   --version) echo "Homebrew 4.5.13" ;;
   doctor) echo "Your system is ready to brew." ;;
   list)
+    # Versions only with --versions, as real brew prints them.
+    v() { [[ "$*" == *"--versions"* ]] && printf ' %s' "$1"; }
     if [[ "$*" == *"--cask"* ]]; then
-      echo "firefox 140.0.2"
+      echo "firefox$(v 140.0.2 "$@")"
     else
-      echo "curl 8.14.1"
-      if upgraded git; then echo "git 2.50.1"; else echo "git 2.49.0"; fi
-      if upgraded jq; then echo "jq 1.8.1"; else echo "jq 1.7.1"; fi
-      echo "wget 1.25.0"
+      echo "curl$(v 8.14.1 "$@")"
+      if upgraded git; then echo "git$(v 2.50.1 "$@")"; else echo "git$(v 2.49.0 "$@")"; fi
+      if upgraded jq; then echo "jq$(v 1.8.1 "$@")"; else echo "jq$(v 1.7.1 "$@")"; fi
+      echo "wget$(v 1.25.0 "$@")"
+    fi
+  ;;
+  leaves) printf '%s\n' curl git jq wget ;;
+  info)
+    name="${*: -1}"
+    if [[ "$*" == *"--json"* ]]; then
+      echo '{"formulae":[],"casks":[]}'
+    else
+      echo "==> $name: stable (bottled)"
+      echo "A command-line tool, installed by the fake brew for recordings."
+      echo "https://formulae.brew.sh/formula/$name"
     fi
   ;;
   outdated)

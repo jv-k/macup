@@ -129,7 +129,7 @@ describe('macup plugins disable and enable (ADR 0099)', () => {
     const run = await box.run(['disable', 'pip', 'go', '--dry-run']);
 
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain('[dry-run] would disable pip, go in ');
+    expect(run.stdout).toContain('[dry-run] would disable pip, go\n');
     expect(run.stdout).toContain('plugins.disabled: [pip, go]');
     expect(box.text()).toBe(APPLIST);
   });

@@ -103,7 +103,8 @@ export function packageButtons(tab: PackageTab): ActionButton[] {
   return [
     rescan(tab.busy),
     {
-      label: `Update all ${tab.outdated}`,
+      // A count of none says nothing the dimmed button does not.
+      label: tab.outdated > 0 ? `Update all ${tab.outdated}` : 'Update all',
       key: BUTTON_KEYS.updateAll,
       kind: 'bulk',
       live: idle && tab.outdated > 0,

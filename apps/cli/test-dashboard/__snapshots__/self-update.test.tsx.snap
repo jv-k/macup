@@ -1,0 +1,22 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`macup's own update shows no button when the Dashboard was given no check 1`] = `
+"monokai-modern: tab #ffd866, name #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
+monokai: tab #e6db74, name #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
+monokai-machine: tab #ffed72, name #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
+monokai-octagon: tab #ffd76d, name #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
+monokai-ristretto: tab #f9cc6c, name #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
+nord: tab #ebcb8b, name #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
+dracula: tab #f1fa8c, name #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
+tokyo-night: tab #e0af68, name #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
+one-dark: tab #e5c07b, name #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
+solarized-dark: tab #b58900, name #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
+basic: tab #808000, name #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
+high-contrast: tab #ffff00, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
+mono: tab #ffffff, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
+ 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17        ! Checked 5 plugins. 4… │ │ │                                               │ 
+39            Rescan              Update all 5                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+"
+`;

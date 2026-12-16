@@ -182,8 +182,8 @@ describe('DashboardSession', () => {
     expect(untracked.applist?.tracked).toEqual([]);
     expect(tracked.applist?.tracked.map((t) => t.name)).toEqual(['typescript']);
     expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
-      "  ✔ Untracked from npm: typescript
-        ✔ Tracked in npm: typescript
+      "  ✔ Untracked: typescript (npm)
+        ✔ Tracked: typescript (npm)
 
       UPDATE
         ✔ npm  typescript  updated
@@ -289,7 +289,7 @@ describe('DashboardSession', () => {
       },
     );
 
-    expect(warned).toEqual(['Excluded by skip.all: system']);
+    expect(warned).toEqual(['Left out of Update all: system']);
   });
 
   it("says each backend's withheld buckets in the run window", async () => {
@@ -863,8 +863,8 @@ describe('DashboardSession.resolveInfo (#497, ADR 0094)', () => {
         ['foo', verb === 'untrack'],
       ]);
       expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
-      expect(said.filter((t) => t.startsWith('Could not save the applist'))).toEqual([
-        'Could not save the applist: disk full',
+      expect(said.filter((t) => t.startsWith('Could not save the change'))).toEqual([
+        'Could not save the change: disk full',
       ]);
       expect(print).not.toHaveBeenCalled();
     },
@@ -894,6 +894,6 @@ describe('DashboardSession: the theme in the exit report', () => {
     session.printReport(false, print);
 
     expect(store.uiTheme()).toBe('dracula');
-    expect(print.mock.calls).toEqual([['  ✔ Set ui.theme to dracula']]);
+    expect(print.mock.calls).toEqual([['  ✔ Theme: dracula']]);
   });
 });

@@ -250,6 +250,7 @@ import {
   updateApplies,
 } from './rows';
 import {
+  QUEUE_ROWS,
   type QueueEntry,
   lastStep as lastStepOf,
   queueLines,
@@ -738,6 +739,10 @@ function ActivityLine({
   colors,
 }: { line: Activity; spinner: string | undefined; width: number; colors: Palette }): ReactNode {
   const [still, role] = ACTIVITY[line.tone];
+  // A line that only says all went well gives way where it would be cut:
+  // half a sentence reads worse than none. A warning or a check in progress
+  // still shows, cut to fit.
+  if (line.tone === 'good' && GLYPH_CELLS + visualWidth(line.text) > width) return null;
   return (
     <GlyphLine
       glyph={spinner ?? still}
@@ -1060,7 +1065,7 @@ export function Dashboard({
           setRunning(undefined);
           if (result.applist === undefined)
             setNotice(
-              'The applist was not written, so setup opens again next time. The output says why.',
+              'Setup could not save your list, so it opens again next time. The output says why.',
             );
         });
     },
@@ -1237,7 +1242,13 @@ export function Dashboard({
       : shownWindow === 'help'
         ? helpWindowLines(helpGroups(), pluginNames)
         : shownWindow === 'run'
-          ? updateWindowLines(runLog.said, runDone, (key) => versionsAtStart.current.get(key))
+          ? updateWindowLines(
+              runLog.said,
+              runDone,
+              (key) => versionsAtStart.current.get(key),
+              // A queue the window's top lists whole already says how each package went.
+              runHead.length === 0 || runQueue.length > QUEUE_ROWS,
+            )
           : [];
   const laidOut = layoutLines(windowLines, windowInner(bigBox), spinner);
   const lastWindowTop = Math.max(0, laidOut.length - pageRows);
@@ -1916,9 +1927,11 @@ export function Dashboard({
   const tableContent = content - sideRoom;
   const tableFit = docked ? fitView(width - sideRoom, height, shortcutsOn) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
-  // cells to the table while the sidebar is open.
+  // cells to the table while the sidebar is open. The Pin column shows only
+  // once a row in the view has a pin: an empty column says nothing.
+  const anyPin = rows.some((r) => r.pin !== undefined);
   const columns = tableFit.columns.filter(
-    (c) => c !== 'backend' || (tabId === ALL_TAB && !infoDocked),
+    (c) => (c !== 'backend' || (tabId === ALL_TAB && !infoDocked)) && (c !== 'pin' || anyPin),
   );
   const marksTracked = view === 'installed';
   const short = tableFit.shortState;
@@ -1954,6 +1967,8 @@ export function Dashboard({
     !overlay && onBundles && filter.value !== '' ? `Filter: ${filter.value}` : undefined;
   // The cursor's place in the list, in the package card's bottom edge.
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
+  const bigWindowShown =
+    shownWindow === 'doctor' || shownWindow === 'help' || shownWindow === 'run';
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
   const installedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'installed').length
@@ -2046,14 +2061,14 @@ export function Dashboard({
     ) : shownWindow === 'doctor' ? (
       pager(
         'Doctor',
-        doctorState.step === 'running'
-          ? { glyph: spinner, glyphColor: theme.accent, text: 'Checking' }
-          : {
-              text:
-                doctorState.step === 'done'
-                  ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
-                  : '',
-            },
+        // While the checks run, the window's own line says so with the
+        // spinner, so the bottom edge stays empty rather than say it twice.
+        {
+          text:
+            doctorState.step === 'done'
+              ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
+              : '',
+        },
         offeredFix === undefined
           ? undefined
           : {
@@ -2265,7 +2280,11 @@ export function Dashboard({
       />
       <Card
         openTop
-        place={table && counterText !== '' ? counterText : undefined}
+        place={
+          // A large window covers all but the counter's end, which would
+          // show as a stray digit beside its corner.
+          table && counterText !== '' && !bigWindowShown ? counterText : undefined
+        }
         // The cursor in the docked bundle card takes the focus from the list.
         focused={!(bundleDocked && bundleOpen)}
         rows={cardRows}
@@ -2471,14 +2490,16 @@ export function Dashboard({
   const cardBox = centredBox(
     cardWindowWidth,
     infoWindowRows(
-      bundleShown === undefined ? 0 : bundleCardLines(bundleShown, bundleInner),
+      bundleShown === undefined ? 0 : bundleCardLines(bundleShown, bundleInner, bundleDocked),
       height,
     ),
     screen,
   );
   const cardSize = bundleDocked ? cardRows : Math.max(0, cardBox.height - CARD_BORDER_ROWS);
   const cardPage =
-    bundleShown === undefined ? 0 : bundleCardPage(bundleShown, cardSize, bundleInner);
+    bundleShown === undefined
+      ? 0
+      : bundleCardPage(bundleShown, cardSize, bundleInner, bundleDocked);
   const [cardFirst] = useMovableWindow(
     bundleView.packageAt,
     cardPage,
@@ -2492,6 +2513,7 @@ export function Dashboard({
         first={cardFirst}
         rows={cardSize}
         width={bundleInner}
+        docked={bundleDocked}
         tracked={trackedKeys}
         colors={theme}
         onPress={bundleTab.placePackage}
@@ -2698,8 +2720,8 @@ export function Dashboard({
         <ActionsMenu
           title={
             marks.marked.size > 0 && !onBundles
-              ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
-              : `Actions for: ${targets()[0]?.name ?? ''}`
+              ? `Actions for ${marks.marked.size} ${marks.marked.size === 1 ? 'package' : 'packages'}`
+              : `Actions for ${targets()[0]?.name ?? ''}`
           }
           entries={entries}
           keyOf={(entry) => actionKey(entry.id)}

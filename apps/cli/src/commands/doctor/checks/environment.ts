@@ -3,7 +3,7 @@
  * platform, `$SHELL` set, and Node (error if < 20, matching the engines
  * field). The facts themselves (the macOS release, the shell, macup's own
  * version) are the system box's, drawn above the sections, so a row here
- * states only whether its check passed (#262).
+ * states only what its check found (#262).
  *
  * @module
  */
@@ -17,7 +17,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
   const results: CheckResult[] = [];
 
   if (deps.platform === 'darwin') {
-    results.push({ level: 'ok', label: 'macOS' });
+    results.push({ level: 'ok', label: 'macOS', detail: 'supported platform' });
   } else {
     results.push({
       level: 'warn',
@@ -28,7 +28,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
   }
 
   if (deps.env.SHELL) {
-    results.push({ level: 'ok', label: 'Shell' });
+    results.push({ level: 'ok', label: 'Shell', detail: '$SHELL is set' });
   } else {
     results.push({ level: 'warn', label: 'Shell', detail: '$SHELL is not set' });
   }

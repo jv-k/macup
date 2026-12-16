@@ -130,11 +130,11 @@ describe('formatConfigReport', () => {
       unknownKeys: [],
       backupDir: '/x/backups',
     });
-    expect(out).toContain('applist:');
+    expect(out).toMatch(/^Applist +/m);
     expect(out).toContain('/x/applist.yaml');
-    expect(out).toContain('pins:        3');
-    expect(out).toContain('skip:        1');
-    expect(out).toContain('schema:      valid');
+    expect(out).toMatch(/^Pins +3$/m);
+    expect(out).toMatch(/^Skipped +1$/m);
+    expect(out).toMatch(/^Valid +yes/m);
   });
 
   it('names the legacy location and says it is used in place, not migrated', () => {
@@ -171,8 +171,8 @@ describe('config — a missing explicit applist (#17)', () => {
     });
     const out = formatConfigReport(report);
     expect(out).toContain('/nope/work.yaml');
-    expect(out).not.toContain('will be created on first write');
-    expect(out).toMatch(/missing/i);
+    expect(out).not.toContain('will create it on first write');
+    expect(out).toMatch(/^Exists +no, and macup does not create/m);
   });
 
   it('still promises creation for the default applist', async () => {
@@ -183,6 +183,6 @@ describe('config — a missing explicit applist (#17)', () => {
       source: 'home-macup',
       explicit: false,
     });
-    expect(formatConfigReport(report)).toContain('will be created on first write');
+    expect(formatConfigReport(report)).toContain('will create it on first write');
   });
 });

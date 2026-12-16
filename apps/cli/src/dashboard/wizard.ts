@@ -515,8 +515,19 @@ function backendLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   });
 }
 
-/** One found list's count and key, as a scan row and the review say it. */
-const countText = (g: DetectedGroup): string => `${packages(g.names.length)} in ${g.key}`;
+/**
+ * One found list's count, as a scan row says it: `2 formulas`, `1 cask`, or
+ * `3 packages` where the plugin has one list. The list's key is the file's
+ * word, not the person's, so it stays out.
+ */
+const countText = (g: DetectedGroup): string => {
+  const sub = g.key.split('.')[1];
+  if (sub === undefined) return packages(g.names.length);
+  return `${g.names.length} ${g.names.length === 1 ? sub.replace(/s$/, '') : sub}`;
+};
+
+/** A list's name as the Review step says it: `brew formulas` for `brew.formulas`. */
+const listName = (key: string): string => key.replace('.', ' ');
 
 /** The Scan step's rows: each plugin's scan, its found lists ticked while accepted. */
 export function scanLines(w: ScanPick, input: Pick<WizardLineInput, 'spinner'>): ViewLine[] {
@@ -650,17 +661,14 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
           [
             {
               // Under `macup setup` the applist on disk stays as it is (#674).
-              text:
-                input.existing === true
-                  ? '  Nothing new to track.'
-                  : '  Nothing tracked yet: an empty applist.',
+              text: input.existing === true ? '  Nothing new to track.' : '  Nothing to track yet.',
               role: 'muted',
             },
           ],
         ]
       : groups.map(
           (g): ViewLine => [
-            { text: `  ${g.key.padEnd(NAME_CELLS)} `, role: 'text', bold: true },
+            { text: `  ${listName(g.key).padEnd(NAME_CELLS)} `, role: 'text', bold: true },
             { text: `${String(g.names.length).padStart(3)}  `, role: 'info' },
             { text: g.names.join(', '), role: 'muted' },
           ],
@@ -683,9 +691,9 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   ];
 }
 
-/** Where the applist is, as a fact: its label, then its path. */
+/** Where the list of tracked packages is saved, as a fact: its label, then its path. */
 const applistLine = (path: string): ViewLine => [
-  { text: `Applist${spaces(LABEL_GAP)}`, role: 'muted' },
+  { text: `Saves to${spaces(LABEL_GAP)}`, role: 'muted' },
   { text: path, role: 'info' },
 ];
 

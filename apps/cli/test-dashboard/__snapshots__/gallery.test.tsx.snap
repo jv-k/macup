@@ -3320,8 +3320,8 @@ exports[`the gallery draws run window, backed out at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   ✔ Removed: fd                                                                                          │    │ 
  │    │     Kept: curl                                                                                           │    │ 
- │    │     not installed by macup                                                                               │    │ 
- │    │     Kept: wget                                                                                           │led │ 
+ │    │     not installed by macup                                                                               │led │ 
+ │    │     Kept: wget                                                                                           │    │ 
  │    │     not installed by macup                                                                               │    │ 
  │    │                                                                                                          │    │ 
  │ ❯  │                                                                                                          │    │ 
@@ -3345,12 +3345,12 @@ exports[`the gallery draws run window, backed out at 200x60 1`] = `
     ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭──────────────╮                                                          
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  team │                                                          
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ────────────────────────────────────────────────────────────────────────────────  ✕  ─╮────────────────────────────────────────────╮ 
- │     Bundle                                 │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │                                            │ 
- │     base                                   │                                                                                                          │bundles/team.yaml                           │ 
- │     cli                                    │   ✔ Removed: fd                                                                                          │                                            │ 
- │     cli-essentials                         │     Kept: curl                                                                                           │  Target         Installed  Status          │ 
- │     design                                 │     not installed by macup                                                                               │  brew formulas  8.0.0      ✔ Current       │ 
- │     editors                                │     Kept: wget                                                                                           │  brew formulas             • Not installed │ 
+ │     Bundle                                 │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │bundles/team.yaml                           │ 
+ │     base                                   │                                                                                                          │                                            │ 
+ │     cli                                    │   ✔ Removed: fd                                                                                          │  Target         Installed  Status          │ 
+ │     cli-essentials                         │     Kept: curl                                                                                           │  brew formulas  8.0.0      ✔ Current       │ 
+ │     design                                 │     not installed by macup                                                                               │  brew formulas             • Not installed │ 
+ │     editors                                │     Kept: wget                                                                                           │                                            │ 
  │     editors                                │     not installed by macup                                                                               │                                            │ 
  │     stack                                  │                                                                                                          │                                            │ 
  │ ❯   team                                   │                                                                                                          │                                            │ 

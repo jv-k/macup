@@ -105,7 +105,9 @@ function factLines(row: BundleRow, width: number, docked: boolean): FactLine[] {
   const facts: (readonly [label: string, text: string, role: Role])[] = [
     ...(docked ? [] : ([['Status', `${glyph} ${stateLabel(row)}`, stateRole]] as const)),
     ...(docked || entry.source === undefined ? [] : ([['Source', entry.source, 'muted']] as const)),
-    ['Packages', counts, 'text'],
+    // Docked, the list's row counts the packages, so the card says only how
+    // many are outdated, and nothing where none is.
+    ...(docked && row.outdated === 0 ? [] : ([['Packages', counts, 'text']] as const)),
     ...(entry.source === 'built-in' ? [] : ([['Where', bundleWhere(entry), 'muted']] as const)),
   ];
   const valueCells = Math.max(1, width - ROW_MARKER - FACT_LABEL);

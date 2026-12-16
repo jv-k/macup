@@ -5,7 +5,7 @@
  * its settings, and can still be changed. The Appearance section holds the
  * theme and the pill style, and the Notifications section `notify`. Each of
  * the three shows the applist's value, or the default where the key is
- * absent, and says which. Where `--theme` or `MACUP_PILLS` holds the value
+ * absent, with no tag to tell them apart. Where `--theme` or `MACUP_PILLS` holds the value
  * for this run, a line under the row says so. Under the list, a status line
  * says that a change writes the applist at once, or why a setting cannot
  * change now, or why the last change did not save.
@@ -189,7 +189,6 @@ export function settingsLines(
         ...head(PREFERENCE_LABELS[key], rows.length + PREFERENCE_KEYS.indexOf(key) === cursor),
         ...preferenceChoices(key, preferences.values),
         // Only a value the person never chose says so: a chosen one shows by its mark.
-
       ],
       ...(note === undefined
         ? []

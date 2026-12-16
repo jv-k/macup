@@ -81,6 +81,9 @@ sleep 3
 key Tab
 key Tab
 key M-u
+# The update asks first: y confirms it.
+hold_on 10 "y Update" || exit 1
+key y
 hold_on 60 "Update finished" || exit 1
 
 key Escape

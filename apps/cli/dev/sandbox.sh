@@ -57,7 +57,9 @@ say() {
   printf '%s\n' "$*" >&2
 }
 
-SANDBOX_DIR="$(mktemp -d -t macup-sandbox.XXXXXX)"
+# Under /tmp, not $TMPDIR: the path shows in recordings (`macup config`),
+# and /var/folders/... is three times as long.
+SANDBOX_DIR="$(mktemp -d /tmp/macup-sandbox.XXXXXX)"
 
 cleanup() {
   local rc=$?
@@ -72,6 +74,13 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 export MACUP_CONFIG="${SANDBOX_DIR}/applist.yaml"
+# Bundles, state and cache stay in the sandbox too. Without these, an update
+# run in a recording writes its run record to the host's
+# ~/.local/state/macup/runs, where it becomes the run that `macup undo --run`
+# puts back, and the Bundles window shows the host's own bundle files.
+export XDG_CONFIG_HOME="${SANDBOX_DIR}/config"
+export XDG_STATE_HOME="${SANDBOX_DIR}/state"
+export XDG_CACHE_HOME="${SANDBOX_DIR}/cache"
 # Seed an empty-but-valid applist so the first mutation has a file to back up.
 : > "$MACUP_CONFIG"
 
@@ -166,11 +175,13 @@ if (( ${#PASSTHROUGH[@]} )); then
   say "sandbox: running macup ${PASSTHROUGH[*]}"
   say "---"
   (( QUIET )) && printf '\033[2J\033[H'
-  exec macup "${PASSTHROUGH[@]}"
+  # Not exec: the EXIT trap must run afterwards to remove the sandbox.
+  macup "${PASSTHROUGH[@]}"
+  exit
 fi
 
 # No args — drop into an interactive subshell so the user (or a vhs tape)
 # can type macup commands against the sandboxed config.
 say "sandbox: entering subshell — type 'macup …' or 'exit' to clean up"
 (( QUIET )) && printf '\033[2J\033[H'
-exec "${SHELL:-/bin/zsh}"
+"${SHELL:-/bin/zsh}"

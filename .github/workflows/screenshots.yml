@@ -47,9 +47,10 @@ jobs:
           persist-credentials: false
 
       # tmux carries the dashboard demo's Alt keys, which vhs cannot send.
+      # gifsicle merges the identical frames of a still screen (screenshots.sh).
       - name: Install vhs, tmux + JetBrains Mono font
         run: |
-          brew install vhs tmux
+          brew install vhs tmux gifsicle
           brew install --cask font-jetbrains-mono
 
       - uses: pnpm/action-setup@v4

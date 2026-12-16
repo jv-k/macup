@@ -49,16 +49,21 @@ clean() {
   for p in "$@"; do rm -rf -- "$p"; done
 }
 
-# vhs writes GIFs at ~2MB/s of content — a 20s demo lands north of 40MB.
-# ffmpeg with a custom palette + mild dithering gets it under 10MB with no
-# visible quality loss. Silent no-op if ffmpeg is missing.
+# vhs writes GIFs at ~2MB/s of content: a 30s dashboard demo lands near 60MB.
+# ffmpeg maps it to one palette with no dithering, so a still screen gives
+# identical frames, and gifsicle -O3 then merges those frames and stores only
+# the changed rectangle of the rest. Together they take the dashboard demo
+# under 1MB. Dithering would change pixels in every frame and defeat both.
+# Each step is skipped when its tool is missing.
 compress_gif() {
   local src="$1" dst
-  command -v ffmpeg >/dev/null 2>&1 || { echo "screenshots: ffmpeg not found — skipping compression"; return 0; }
+  command -v ffmpeg >/dev/null 2>&1 || { echo "screenshots: ffmpeg not found, skipping compression"; return 0; }
   dst="${src%.gif}.tmp.gif"
   ffmpeg -y -loglevel error -i "$src" \
-    -vf "fps=15,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5" \
+    -vf "fps=12,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=none:diff_mode=rectangle" \
     "$dst" && mv "$dst" "$src"
+  command -v gifsicle >/dev/null 2>&1 || { echo "screenshots: gifsicle not found, skipping frame optimisation"; return 0; }
+  gifsicle -O3 "$src" -o "$dst" && mv "$dst" "$src"
 }
 
 target="${1:-all}"

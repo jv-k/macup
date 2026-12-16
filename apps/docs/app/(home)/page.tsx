@@ -3,24 +3,24 @@ import Link from 'next/link';
 
 const nextSteps = [
   {
-    href: '/docs/getting-started/quick-start',
-    title: 'Quick start',
-    body: 'Open the dashboard and update safely in five minutes.',
+    href: '/docs/getting-started/set-up',
+    title: 'Set up macup',
+    body: 'From the Mac you have to a setup that stays current.',
   },
   {
-    href: '/docs/concepts/how-it-works',
-    title: 'How it works',
-    body: 'The host-plus-plugins model behind every command.',
+    href: '/docs/dashboard',
+    title: 'The Dashboard',
+    body: 'Every package you track, with the verbs one key away.',
   },
   {
     href: '/docs/guides/configuration',
     title: 'Configuration',
-    body: 'The applist.yaml manifest and the dotfiles workflow.',
+    body: 'The applist, and how to keep it in your dotfiles.',
   },
   {
     href: '/docs/reference/plugins',
     title: 'Reference',
-    body: 'Per-plugin commands, generated from the CLI.',
+    body: "Each plugin's commands and flags, generated from the CLI.",
   },
 ];
 
@@ -28,22 +28,22 @@ const pillars = [
   {
     href: '/docs/guides/checking-outdated',
     title: 'One outdated view',
-    body: 'Every plugin in a single command.',
+    body: 'Every plugin in one command.',
   },
   {
-    href: '/docs/guides/configuration',
-    title: 'Declarative manifest',
-    body: 'A YAML file you commit to dotfiles.',
+    href: '/docs/guides/bundles',
+    title: 'Bundles',
+    body: 'Named sets of packages across plugins.',
   },
   {
     href: '/docs/concepts/selective-updates',
     title: 'Pins and skips',
-    body: 'Hold or exclude any package.',
+    body: 'Hold back one package, not the whole run.',
   },
   {
     href: '/docs/guides/safe-updates',
-    title: 'Timestamped backups',
-    body: 'Recover your config after a change.',
+    title: 'Undo',
+    body: 'Put back the applist, or the last update run.',
   },
 ];
 
@@ -53,15 +53,16 @@ export default function HomePage() {
       <div className="flex flex-col items-center gap-5 text-center">
         <h1 className="font-mono text-5xl font-bold tracking-tight sm:text-6xl">macup</h1>
         <p className="max-w-2xl text-lg text-fd-muted-foreground">
-          See every outdated package across Homebrew, npm, pnpm, the App Store, Xcode, and system
-          updates, then update them safely from one YAML manifest you commit to your dotfiles.
+          Install bundles of apps and tools for your workflows, and keep every package and app on
+          your Mac up to date from one place: Homebrew, npm, pnpm, pip, Go, Cargo, the App Store,
+          Xcode and macOS updates.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/docs/getting-started/quick-start"
+            href="/docs/getting-started/set-up"
             className="rounded-lg bg-fd-primary px-5 py-2.5 font-medium text-fd-primary-foreground transition-opacity hover:opacity-90"
           >
-            Quick start
+            Set up macup
           </Link>
           <Link
             href="/docs/reference/plugins"
@@ -71,9 +72,9 @@ export default function HomePage() {
           </Link>
         </div>
         <pre className="rounded-lg border border-fd-border bg-fd-card px-4 py-3 text-sm">
-          <code>npm i -g macup</code>
+          <code>brew install jv-k/tap/macup</code>
         </pre>
-        <p className="text-sm text-fd-muted-foreground">macOS only.</p>
+        <p className="text-sm text-fd-muted-foreground">macOS 13 (Ventura) or later.</p>
       </div>
 
       <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
@@ -106,10 +107,10 @@ export default function HomePage() {
           own surface in both light and dark mode instead of glaring. */}
       <div className="w-full max-w-3xl rounded-xl border border-fd-border bg-fd-card p-3 shadow-lg sm:p-4">
         <Image
-          src="/screenshot.png"
-          alt="macup --help"
-          width={760}
-          height={460}
+          src="/dashboard/overview.png"
+          alt="The macup Dashboard on the Homebrew tab: four tracked formulas, two of them outdated, with the plugin tabs above and the actions below"
+          width={1200}
+          height={720}
           priority
           className="w-full rounded-lg"
         />

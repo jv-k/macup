@@ -16,7 +16,17 @@ import { ErrUsage } from '../errors';
 import { INSTALL_HINTS, unquoted, withHint } from '../plugins/install-hints';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
-import { GLYPHS, info, isJsonOutput, paint, print, printDocument, success, trace } from '../ui/log';
+import {
+  GLYPHS,
+  header,
+  info,
+  isJsonOutput,
+  paint,
+  print,
+  printDocument,
+  success,
+  trace,
+} from '../ui/log';
 import { withComposite } from './composite';
 
 /** One plugin's availability on this machine, with the resolved binary path when it has one. */
@@ -110,9 +120,9 @@ export interface FormatOptions {
 /**
  * Render a plugins report for TTY output. Layout:
  *
- *   plugins: 6 / 7 available
+ *    PLUGINS (7)   6 available
  *
- *     ✔ brew       Homebrew              list, install, update, track, untrack  [formulas|casks]
+ *     ✔ brew       Homebrew (formulas, casks)  list, install, update, track, untrack
  *     ✖ appstore   App Store (mas)       missing: mas (install with brew install mas)
  *     • pip        pip (global)          disabled
  *     ✔ all        All (composite)       list, install, update
@@ -122,11 +132,17 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
   const { good, bad, muted } = paint(color);
 
   const idPad = Math.max(4, ...report.statuses.map((s) => s.id.length));
-  const namePad = Math.max(4, ...report.statuses.map((s) => s.displayName.length));
+  // A plugin with subtypes names them after its name, so the row holds no
+  // bracketed list that would run past a narrow terminal.
+  const nameOf = (s: (typeof report.statuses)[number]): string =>
+    s.subtypes && s.subtypes.length > 1
+      ? `${s.displayName} (${s.subtypes.join(', ')})`
+      : s.displayName;
+  const namePad = Math.max(4, ...report.statuses.map((s) => nameOf(s).length));
 
   const lines: string[] = [];
   lines.push(
-    `plugins: ${report.available} / ${report.total} available  (platform: ${report.platform})`,
+    `  ${header('plugins', report.total, color)}  ${muted(`${report.available} available`)}`,
   );
   lines.push('');
 
@@ -137,7 +153,7 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
         ? muted(GLYPHS.bullet)
         : bad(GLYPHS.error);
     const id = s.id.padEnd(idPad);
-    const name = s.displayName.padEnd(namePad);
+    const name = nameOf(s).padEnd(namePad);
 
     let trailing: string;
     if (s.disabled) {
@@ -153,9 +169,6 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
       if (s.capabilities.track) cmds.push('track');
       if (s.capabilities.untrack) cmds.push('untrack');
       trailing = muted(cmds.join(', '));
-      if (s.subtypes && s.subtypes.length > 1) {
-        trailing += muted(`  [${s.subtypes.join('|')}]`);
-      }
     }
 
     lines.push(`  ${glyph} ${id}  ${name}  ${trailing}`);

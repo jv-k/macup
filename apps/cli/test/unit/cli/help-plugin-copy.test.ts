@@ -29,6 +29,6 @@ describe('help screen with a disabled plugin (ADR 0099)', () => {
     const pip = BUILTIN_PLUGINS.find((p) => p.manifest.id === 'pip');
     const registry = BUILTIN_PLUGINS.filter((p) => p !== pip);
     const deps = { registry, disabled: [pip], color: false } as unknown as CliDeps;
-    expect(buildHelp(deps)).toMatch(/\bpip\s+pip \(global\)\s+disabled\b/);
+    expect(buildHelp(deps)).toMatch(/\bpip\s+pip \(global\): disabled\b/);
   });
 });

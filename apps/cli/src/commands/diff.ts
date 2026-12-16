@@ -185,11 +185,17 @@ export function shellWord(word: string): string {
 }
 
 /**
- * `first` then `words`, joined by `join`, wrapped at `width` cells, each row
- * after the first under the first word. Unbounded where `width` is infinite.
+ * `first` then `words`, joined by `join`, wrapped at `width` cells. Each row
+ * after the first starts with `indent`, the first's width where none is
+ * given. Unbounded where `width` is infinite.
  */
-function hanging(first: string, words: readonly string[], width: number, join: string): string[] {
-  const indent = ' '.repeat(first.length);
+function hanging(
+  first: string,
+  words: readonly string[],
+  width: number,
+  join: string,
+  indent = ' '.repeat(first.length),
+): string[] {
   const rows: string[] = [];
   let row = first;
   let fresh = true;
@@ -209,13 +215,12 @@ function hanging(first: string, words: readonly string[], width: number, join: s
 
 /**
  * A command to copy, wrapped at `width` with a backslash at the end of each
- * row but the last, so it still pastes as one command.
+ * row but the last, so it still pastes as one command. The backslash's two
+ * cells come out of each row's room.
  */
 function commandLines(words: readonly string[], width: number): string[] {
-  const rows = hanging('        ', words, width - 2, ' ');
-  return rows
-    .map((row, i) => (i < rows.length - 1 ? `${row} \\` : row))
-    .map((row, i) => (i === 0 ? row : `  ${row}`));
+  const rows = hanging('        ', words, width - 2, ' ', ' '.repeat(10));
+  return rows.map((row, i) => (i < rows.length - 1 ? `${row} \\` : row));
 }
 
 // An untracked name has no claim, so each is tracked by its own package verb.

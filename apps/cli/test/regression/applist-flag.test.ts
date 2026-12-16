@@ -65,7 +65,7 @@ describe('--applist selects the active applist (#17)', () => {
 
     const { stdout } = await run(env, ['--applist', workPath, 'config']);
     expect(stdout).toContain(workPath);
-    expect(stdout).toContain('flag-applist');
+    expect(stdout).toMatch(/^Chosen by +--applist$/m);
   });
 
   it('errors with the resolved absolute path when the named applist is missing', async () => {

@@ -86,20 +86,22 @@ export function buildHelp(deps: CliDeps): string {
   const cols = (rows: readonly logui.ColumnRow[], descStyle?: (x: string) => string) =>
     logui.formatColumns(rows, { width, descStyle });
 
-  // Usage
+  // Usage: one row a form, as every other section lists its rows.
   say(logui.header('USAGE'));
   say(
-    `  ${s.bold('macup')} ${s.dim('Opens the dashboard: every tracked package, with the verbs one key away.')}`,
+    cols([
+      { label: s.bold('macup'), desc: 'Open the Dashboard: every tracked package, one key away' },
+      {
+        label: `${s.bold('macup')} ${s.dim('<plugin> <action> [packages...]')}`,
+        desc: 'Run one plugin action',
+      },
+      { label: `${s.bold('macup')} ${s.dim('<command>')}`, desc: 'Run a stand-alone command' },
+    ]),
   );
-  say('');
-  say(
-    `  ${s.bold('macup')} ${s.dim('<plugin>')} ${s.dim('<action>')} ${s.dim('[options] [packages...]')}`,
-  );
-  say(`  ${s.bold('macup')} ${s.dim('<command>')}`);
   say('');
 
   // Plugins
-  say(` ${logui.header('PLUGINS')} ${s.dim('Each plugin and the commands it offers')}`);
+  say(`${logui.header('PLUGINS')} ${s.dim('Each plugin and the commands it offers')}`);
   // `deps.registry` holds only real backends (ADR 0033, ADR 0053); the
   // composite `all` is appended from its own declaration so it keeps
   // appearing here exactly as it did when it lived in the registry.
@@ -110,7 +112,7 @@ export function buildHelp(deps: CliDeps): string {
   // (ADR 0099).
   const disabledRows: logui.ColumnRow[] = (deps.disabled ?? []).map((plugin) => ({
     label: s.dim(plugin.manifest.id),
-    desc: s.dim(`${plugin.manifest.displayName}  disabled`),
+    desc: s.dim(`${plugin.manifest.displayName}: disabled`),
   }));
   const enabledRows: logui.ColumnRow[] = withComposite(deps.registry).map((plugin) => {
     const m = plugin.manifest;
@@ -121,7 +123,9 @@ export function buildHelp(deps: CliDeps): string {
       m.subtypes && m.subtypes.length > 1
         ? ` [--subtype=${m.subtypes.map((s) => s.id).join('|')}]`
         : '';
-    return { label: s.bold(m.id), desc: `${m.displayName}  ${cmds.join(', ')}${subtypeHint}` };
+    // A colon parts the name from its commands, which wrapping would not
+    // keep apart with spaces alone.
+    return { label: s.bold(m.id), desc: `${m.displayName}: ${cmds.join(', ')}${subtypeHint}` };
   });
   say(cols([...enabledRows, ...disabledRows]));
   say('');

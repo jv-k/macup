@@ -75,7 +75,7 @@ describe('package table', () => {
         expect(frame).toContain('Checked 5 plugins.');
         // brew's own tab counts it neither.
         await tabTo(view, TAB.brew);
-        expect(view.captureCharFrame()).toContain('Update all 0');
+        expect(view.captureCharFrame()).toMatch(/Update all(?! \d)/);
       } finally {
         await view.dispose();
       }

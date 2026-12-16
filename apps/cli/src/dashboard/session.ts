@@ -1216,11 +1216,9 @@ export class DashboardSession {
     const store = this.tracked;
     return {
       ctx: () => this.ctx,
+      // No step for the open-apps check: the queue's spinner shows the run is
+      // busy, and a heading with nothing under it would stay in the window.
       openStore: async () => store,
-      onFindOpenApps: (find) => {
-        this.say('step', `Checking for open apps${log.GLYPHS.ellipsis}`);
-        return find();
-      },
     };
   }
 

@@ -23,7 +23,7 @@ exports[`package table draws the table checking 1`] = `
  │                 │                                                                             │                    │ 
  │                 ╰──────────────────────────────────────────────────────────────────  v1.0.0  ─╯                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;
@@ -79,7 +79,7 @@ exports[`package table draws the table failed 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;

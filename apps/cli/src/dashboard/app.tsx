@@ -2061,14 +2061,14 @@ export function Dashboard({
     ) : shownWindow === 'doctor' ? (
       pager(
         'Doctor',
-        doctorState.step === 'running'
-          ? { glyph: spinner, glyphColor: theme.accent, text: 'Checking' }
-          : {
-              text:
-                doctorState.step === 'done'
-                  ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
-                  : '',
-            },
+        // While the checks run, the window's own line says so with the
+        // spinner, so the bottom edge stays empty rather than say it twice.
+        {
+          text:
+            doctorState.step === 'done'
+              ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
+              : '',
+        },
         offeredFix === undefined
           ? undefined
           : {

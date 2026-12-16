@@ -6,16 +6,16 @@ exports[`bundles tab lists each bundle with its source, counts and status, besid
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  stack │                                                         
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯               ╰───────────────────────────────────────────────────────╮ 
  │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Packages  6, 3 outdated                                              │ 
- │     base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
- │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │                                                                          │ 
- │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Name              Target         Latest     Tracked  Status          │ 
- │     design                                                built-in  3         0/3                  ○ Not adopted      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
- │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     ripgrep           brew formulas                      ✔ Current       │ 
- │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │     jq                brew formulas                      ✔ Current       │ 
- │ ❯   stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
- │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │     prettier          npm                                • Not installed │ 
- │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
- │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │     base                                                  file      2         2/2        ↓1        ○ Not tracked      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
+ │     cli                                                   file      3         3/3        ↓1        ○ Not tracked      │ │                                                                          │ 
+ │     cli-essentials                                        built-in  10        3/10       ↓1        ○ Not tracked      │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     design                                                built-in  3         0/3                  ○ Not tracked      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     editors                                               inline    1         1/1                  ✔ Installed        │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     editors                                               file      1         1/1        ↓1        • Shadowed         │ │     jq                brew formulas                      ✔ Current       │ 
+ │ ❯   stack                                                 file      6         5/6        ↓3        ! Partly installed │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
+ │     team                                                  file      2         1/2                  ! Changed +1 −1    │ │     prettier          npm                                • Not installed │ 
+ │     web                                                   file      4         3/4        ↓2        ○ Not tracked      │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
+ │     web-dev                                               built-in  7         3/7        ↓2        ○ Not tracked      │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
@@ -40,16 +40,16 @@ exports[`bundles tab moves the cursor into the card on Enter, opens the Actions 
     │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  stack │                                   
  ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯               ╰─────────────────────────────────╮ 
  │     Bundle          Source    Installed  Status             │ │     Packages  6, 3 outdated                        │ 
- │     base            file      2/2        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
- │     cli             file      3/3        ○ Not adopted      │ │                                                    │ 
- │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Name                  Tracked  Status          │ 
- │     design          built-in  0/3        ○ Not adopted      │ │ ❯   git                   ✔        ↓ Outdated      │ 
- │     editors         inline    1/1        ✔ Fully realized   │ │     ripgrep                        ✔ Current       │ 
+ │     base            file      2/2        ○ Not tracked      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
+ │     cli             file      3/3        ○ Not tracked      │ │                                                    │ 
+ │     cli-essentials  built-in  3/10       ○ Not tracked      │ │     Name                  Tracked  Status          │ 
+ │     design          built-in  0/3        ○ Not tracked      │ │ ❯   git                   ✔        ↓ Outdated      │ 
+ │     editors         inline    1/1        ✔ Installed        │ │     ripgrep                        ✔ Current       │ 
  │     editors         file      1/1        • Shadowed         │ │     jq                             ✔ Current       │ 
- │ ❯   stack           file      5/6        ! 5/6 installed    │ │     typescript                     ↓ Outdated      │ 
- │     team            file      1/2        ! Moved +1 −1      │ │     prettier                       • Not installed │ 
- │     web             file      3/4        ○ Not adopted      │ │     eslint                         ↓ Outdated      │ 
- │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │ ❯   stack           file      5/6        ! Partly installed │ │     typescript                     ↓ Outdated      │ 
+ │     team            file      1/2        ! Changed +1 −1    │ │     prettier                       • Not installed │ 
+ │     web             file      3/4        ○ Not tracked      │ │     eslint                         ↓ Outdated      │ 
+ │     web-dev         built-in  3/7        ○ Not tracked      │ │                                                    │ 
  │                                                             │ │                                                    │ 
  │                                                             │ │                                                    │ 
  │                                                             │ │                                                    │ 

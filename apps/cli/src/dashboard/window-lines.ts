@@ -401,7 +401,10 @@ export function updateWindowLines(
     resulting = true;
     lines.push({ kind: 'result', tone, text: line.text });
   }
-  if (!done || !summary) return lines;
+  // Where the queue lists how each package went, a line that only says one
+  // went well repeats it; a warning or a failure says more, so it stays.
+  if (!summary) return trimBlanks(lines.filter((l) => !(l.kind === 'result' && l.tone === 'good')));
+  if (!done) return lines;
   const counts = new Map<string, { tone: Tone; count: number }>();
   for (const line of lines) {
     // `Updated: git` counts under `Updated`. A line with no package, such as
@@ -431,6 +434,13 @@ export function updateWindowLines(
           }),
         )),
   ];
+}
+
+/** `lines` without the blank lines at its end. */
+function trimBlanks(lines: WindowLine[]): WindowLine[] {
+  let end = lines.length;
+  while (end > 0 && lines[end - 1]?.kind === 'blank') end--;
+  return lines.slice(0, end);
 }
 
 /**

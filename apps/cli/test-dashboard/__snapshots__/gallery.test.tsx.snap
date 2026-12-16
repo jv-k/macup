@@ -23,13 +23,13 @@ exports[`the gallery draws loading card, checking at 80x24 1`] = `
  ╰──────────────────────────────────────────────────────────────  v1.0.0  ─╯  │ 
  │                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  3  ╭─ Checking for updates ──────────────────────────────────────────── ⟨✕⟩ ─╮    
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -69,14 +69,14 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
  │                                                                                                                    │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                   │ │ 
  9  │               ╭─ Checking for updates ───────────────────────────────────────────────────── ⟨✕⟩ ─╮                 │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
@@ -118,14 +118,14 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   15 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS                                                                                                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                                                                                   │ │ 
 19  │                                                       ╭─ Checking for updates ───────────────────────────────────────────────────── ⟨✕⟩ ─╮                                                         │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                                                   esc Close 
 "
 `;
@@ -1003,14 +1003,12 @@ exports[`the gallery draws update window, two queued at 80x24 1`] = `
  │   ◐ git         brew  2.40.0 → 2.43.0                                      │ 
  │   ○ typescript  npm   5.3.3 → 5.4.0                                        │ 
  │                                                                            │ 
- │  ── Checking for open apps… ─────────────────────────────────────────────  │ 
- │                                                                            │ 
  │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ───────────────── brew formula ──  │ 
  │                                                                            │ 
-  9 more rows the same as the one above
+  11 more rows the same as the one above
  │  ◐ 1 / 2 ────────────────── Update git                                     │ 
  │                                                                            │ 
- ╰─────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯ 
+ ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
 
 mono:
@@ -1028,15 +1026,15 @@ exports[`the gallery draws update window, two queued at 120x40 1`] = `
  │ ╭─ │   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──╮ │ 
  │ │ │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │  │ │ 
  │ ╰──│                                                                                                          │──╯ │ 
- │    │  ── Checking for open apps… ───────────────────────────────────────────────────────────────────────────  │    │ 
- │ ❯  │                                                                                                          │    │ 
  │    │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │    │ 
+ │ ❯  │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
  │    │                                                                                                          │led │ 
  │    │                                                                                                          │    │ 
   23 more rows the same as the one above
  │    │  ◐ 1 / 2 ──────────────────── Update git                                                                 │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯────╯ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
 
@@ -1057,9 +1055,9 @@ exports[`the gallery draws update window, two queued at 200x60 1`] = `
  │ ╭─ Display ────────────────────────────────│   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──────────────────────────────────────────╮ │ 
  │ │  Tracked 9  All installed 17           │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │                                          │ │ 
  │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
- │     Name                                   │  ── Checking for open apps… ───────────────────────────────────────────────────────────────────────────  │led              Latest     State           │ 
+ │     Name                                   │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │led              Latest     State           │ 
  │ ❯   git                                    │                                                                                                          │ →               2.43.0     ◐ Updating…     │ 
- │     ripgrep                                │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │                            ✔ Current       │ 
+ │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
  │     iterm2                                 │                                                                                                          │                            • Not installed │ 
  │     typescript                             │                                                                                                          │→                5.4.0      ↓ Outdated      │ 
  │     turbo                                  │                                                                                                          │                            ✖ Failed        │ 
@@ -1071,7 +1069,7 @@ exports[`the gallery draws update window, two queued at 200x60 1`] = `
   37 more rows the same as the one above
  │                                            │  ◐ 1 / 2 ──────────────────── Update git                                                                 │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────────────────────────────────────────────╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close
 
@@ -1475,13 +1473,13 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
  │                                                                            │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1499,13 +1497,13 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   27 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 1     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -1523,13 +1521,13 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   47 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 1                                                                     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -1552,13 +1550,13 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1580,13 +1578,13 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -1608,13 +1606,13 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -1637,13 +1635,13 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO        Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1665,13 +1663,13 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO            Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -1693,13 +1691,13 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO                                                                                            Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -1722,13 +1720,13 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO     Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1750,13 +1748,13 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -1778,13 +1776,13 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO                                                                                         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -1804,13 +1802,13 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE              Doctor     System     Help     ✕   
  6  │ │   Tracked 0  All installed 2      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1830,13 +1828,13 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE     Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 2                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -1856,13 +1854,13 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE                                                                                     Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 2                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -2017,9 +2015,9 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM │ 6›                 │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴────────┴┴──────┴─ Bundles ──────────╯           ╰──╮ 
  │     Bundle               Source    Packages  Installed  Status             │ 
- │ ❯   cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
- │     design               built-in  3         0/3        ○ Not adopted      │ 
- │     web-dev              built-in  7         3/7        ○ Not adopted      │ 
+ │ ❯   cli-essentials       built-in  10        3/10       ○ Not tracked      │ 
+ │     design               built-in  3         0/3        ○ Not tracked      │ 
+ │     web-dev              built-in  7         3/7        ○ Not tracked      │ 
  │                                                                            │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -2039,9 +2037,9 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
     │ ALL ↓5 ││ BREW ↓1 │ 8›                    │ + BUNDLES │       │ ✕ INFO  cli-essentials │                          
  ╭──┴────────┴┴─────────┴─ Bundles ─────────────╯           ╰──╮ ╭──╯                        ╰────────────────────────╮ 
  │     Bundle          Source    Installed  Status             │ │     Packages  10, 1 outdated                       │ 
- │ ❯   cli-essentials  built-in  3/10       ○ Not adopted      │ │                                                    │ 
- │     design          built-in  0/3        ○ Not adopted      │ │     Name                  Tracked  Status          │ 
- │     web-dev         built-in  3/7        ○ Not adopted      │ │     git                   ✔        ↓ Outdated      │ 
+ │ ❯   cli-essentials  built-in  3/10       ○ Not tracked      │ │                                                    │ 
+ │     design          built-in  0/3        ○ Not tracked      │ │     Name                  Tracked  Status          │ 
+ │     web-dev         built-in  3/7        ○ Not tracked      │ │     git                   ✔        ↓ Outdated      │ 
  │                                                             │ │     gh                             • Not installed │ 
  │                                                             │ │     jq                             ✔ Current       │ 
  │                                                             │ │     ripgrep               ✔        ✔ Current       │ 
@@ -2070,9 +2068,9 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │       │ ✕ INFO  cli-essentials │                                                
  ╭──┴────────┴┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ ╭──╯                        ╰──────────────────────────────────────────────╮ 
  │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Packages  10, 1 outdated                                             │ 
- │ ❯   cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │                                                                          │ 
- │     design                                                built-in  3         0/3                  ○ Not adopted      │ │     Name              Target         Latest     Tracked  Status          │ 
- │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │ ❯   cli-essentials                                        built-in  10        3/10       ↓1        ○ Not tracked      │ │                                                                          │ 
+ │     design                                                built-in  3         0/3                  ○ Not tracked      │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     web-dev                                               built-in  7         3/7        ↓2        ○ Not tracked      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
  │                                                                                                                       │ │     gh                brew formulas                      • Not installed │ 
  │                                                                                                                       │ │     jq                brew formulas                      ✔ Current       │ 
  │                                                                                                                       │ │     ripgrep           brew formulas             ✔        ✔ Current       │ 
@@ -2849,16 +2847,16 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
  │     Bundle               Source    Packages  Installed  Status             │ 
- │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
- │     cli                  file      3         3/3        ○ Not adopted      │ 
- │     cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
- │     design               built-in  3         0/3        ○ Not adopted      │ 
- │     editors              inline    1         1/1        ✔ Fully realized   │ 
+ │ ❯   base                 file      2         2/2        ○ Not tracked      │ 
+ │     cli                  file      3         3/3        ○ Not tracked      │ 
+ │     cli-essentials       built-in  10        3/10       ○ Not tracked      │ 
+ │     design               built-in  3         0/3        ○ Not tracked      │ 
+ │     editors              inline    1         1/1        ✔ Installed        │ 
  │     editors              file      1         1/1        • Shadowed         │ 
- │     stack                file      6         5/6        ! 5/6 installed    │ 
- │     team                 file      2         1/2        ! Moved +1 −1      │ 
- │     web                  file      4         3/4        ○ Not adopted      │ 
- │     web-dev              built-in  7         3/7        ○ Not adopted      │ 
+ │     stack                file      6         5/6        ! Partly installed │ 
+ │     team                 file      2         1/2        ! Changed +1 −1    │ 
+ │     web                  file      4         3/4        ○ Not tracked      │ 
+ │     web-dev              built-in  7         3/7        ○ Not tracked      │ 
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -2878,16 +2876,16 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  base │                                    
  ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯              ╰──────────────────────────────────╮ 
  │     Bundle          Source    Installed  Status             │ │     Packages  2, 1 outdated                        │ 
- │ ❯   base            file      2/2        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
- │     cli             file      3/3        ○ Not adopted      │ │                                                    │ 
- │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Name                  Tracked  Status          │ 
- │     design          built-in  0/3        ○ Not adopted      │ │     git                   ✔        ↓ Outdated      │ 
- │     editors         inline    1/1        ✔ Fully realized   │ │     ripgrep                        ✔ Current       │ 
+ │ ❯   base            file      2/2        ○ Not tracked      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
+ │     cli             file      3/3        ○ Not tracked      │ │                                                    │ 
+ │     cli-essentials  built-in  3/10       ○ Not tracked      │ │     Name                  Tracked  Status          │ 
+ │     design          built-in  0/3        ○ Not tracked      │ │     git                   ✔        ↓ Outdated      │ 
+ │     editors         inline    1/1        ✔ Installed        │ │     ripgrep                        ✔ Current       │ 
  │     editors         file      1/1        • Shadowed         │ │                                                    │ 
- │     stack           file      5/6        ! 5/6 installed    │ │                                                    │ 
- │     team            file      1/2        ! Moved +1 −1      │ │                                                    │ 
- │     web             file      3/4        ○ Not adopted      │ │                                                    │ 
- │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │     stack           file      5/6        ! Partly installed │ │                                                    │ 
+ │     team            file      1/2        ! Changed +1 −1    │ │                                                    │ 
+ │     web             file      3/4        ○ Not tracked      │ │                                                    │ 
+ │     web-dev         built-in  3/7        ○ Not tracked      │ │                                                    │ 
  │                                                             │ │                                                    │ 
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
@@ -2907,16 +2905,16 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  base │                                                          
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯              ╰────────────────────────────────────────────────────────╮ 
  │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Packages  2, 1 outdated                                              │ 
- │ ❯   base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
- │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │                                                                          │ 
- │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Name              Target         Latest     Tracked  Status          │ 
- │     design                                                built-in  3         0/3                  ○ Not adopted      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
- │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     ripgrep           brew formulas                      ✔ Current       │ 
- │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │                                                                          │ 
- │     stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │                                                                          │ 
- │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │                                                                          │ 
- │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │                                                                          │ 
- │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │ ❯   base                                                  file      2         2/2        ↓1        ○ Not tracked      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
+ │     cli                                                   file      3         3/3        ↓1        ○ Not tracked      │ │                                                                          │ 
+ │     cli-essentials                                        built-in  10        3/10       ↓1        ○ Not tracked      │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     design                                                built-in  3         0/3                  ○ Not tracked      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     editors                                               inline    1         1/1                  ✔ Installed        │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     editors                                               file      1         1/1        ↓1        • Shadowed         │ │                                                                          │ 
+ │     stack                                                 file      6         5/6        ↓3        ! Partly installed │ │                                                                          │ 
+ │     team                                                  file      2         1/2                  ! Changed +1 −1    │ │                                                                          │ 
+ │     web                                                   file      4         3/4        ↓2        ○ Not tracked      │ │                                                                          │ 
+ │     web-dev                                               built-in  7         3/7        ↓2        ○ Not tracked      │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
@@ -2936,13 +2934,13 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
  │ ╭─ Info stack ───────────────────────────────────────────────────  ✕  ─╮   │ 
- │ │      Status    ! 5/6 installed                                       │   │ 
+ │ │      Status    ! Partly installed                                    │   │ 
  │ │      Source    file                                                  │   │ 
  │ │      Packages  6, 5 installed, 3 outdated                            │   │ 
  │ │      Where     ~/config/macup/bundles/stack.yaml                     │   │ 
  │ │                                                                      │   │ 
  │ │      Name                       Latest     Tracked  Status           │   │ 
- │ │  ❯   git                        2.43.0     ✔        ↓ Outdated       │   │ 
+ │ │  ❯   git                        2.43.0     ✔        ↓ Outdated       │ed │ 
  │ │      ripgrep                                        ✔ Current        │   │ 
  │ │      jq                                             ✔ Current        │   │ 
  │ │      typescript                 5.4.0               ↓ Outdated       │   │ 
@@ -2969,16 +2967,16 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  stack │                                   
  ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯               ╰─────────────────────────────────╮ 
  │     Bundle          Source    Installed  Status             │ │     Packages  6, 3 outdated                        │ 
- │     base            file      2/2        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
- │     cli             file      3/3        ○ Not adopted      │ │                                                    │ 
- │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Name                  Tracked  Status          │ 
- │     design          built-in  0/3        ○ Not adopted      │ │ ❯   git                   ✔        ↓ Outdated      │ 
- │     editors         inline    1/1        ✔ Fully realized   │ │     ripgrep                        ✔ Current       │ 
+ │     base            file      2/2        ○ Not tracked      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
+ │     cli             file      3/3        ○ Not tracked      │ │                                                    │ 
+ │     cli-essentials  built-in  3/10       ○ Not tracked      │ │     Name                  Tracked  Status          │ 
+ │     design          built-in  0/3        ○ Not tracked      │ │ ❯   git                   ✔        ↓ Outdated      │ 
+ │     editors         inline    1/1        ✔ Installed        │ │     ripgrep                        ✔ Current       │ 
  │     editors         file      1/1        • Shadowed         │ │     jq                             ✔ Current       │ 
- │ ❯   stack           file      5/6        ! 5/6 installed    │ │     typescript                     ↓ Outdated      │ 
- │     team            file      1/2        ! Moved +1 −1      │ │     prettier                       • Not installed │ 
- │     web             file      3/4        ○ Not adopted      │ │     eslint                         ↓ Outdated      │ 
- │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │ ❯   stack           file      5/6        ! Partly installed │ │     typescript                     ↓ Outdated      │ 
+ │     team            file      1/2        ! Changed +1 −1    │ │     prettier                       • Not installed │ 
+ │     web             file      3/4        ○ Not tracked      │ │     eslint                         ↓ Outdated      │ 
+ │     web-dev         built-in  3/7        ○ Not tracked      │ │                                                    │ 
  │                                                             │ │                                                    │ 
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
@@ -2998,16 +2996,16 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  stack │                                                         
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯               ╰───────────────────────────────────────────────────────╮ 
  │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Packages  6, 3 outdated                                              │ 
- │     base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
- │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │                                                                          │ 
- │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Name              Target         Latest     Tracked  Status          │ 
- │     design                                                built-in  3         0/3                  ○ Not adopted      │ │ ❯   git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
- │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     ripgrep           brew formulas                      ✔ Current       │ 
- │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │     jq                brew formulas                      ✔ Current       │ 
- │ ❯   stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
- │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │     prettier          npm                                • Not installed │ 
- │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
- │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │     base                                                  file      2         2/2        ↓1        ○ Not tracked      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
+ │     cli                                                   file      3         3/3        ↓1        ○ Not tracked      │ │                                                                          │ 
+ │     cli-essentials                                        built-in  10        3/10       ↓1        ○ Not tracked      │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     design                                                built-in  3         0/3                  ○ Not tracked      │ │ ❯   git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     editors                                               inline    1         1/1                  ✔ Installed        │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     editors                                               file      1         1/1        ↓1        • Shadowed         │ │     jq                brew formulas                      ✔ Current       │ 
+ │ ❯   stack                                                 file      6         5/6        ↓3        ! Partly installed │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
+ │     team                                                  file      2         1/2                  ! Changed +1 −1    │ │     prettier          npm                                • Not installed │ 
+ │     web                                                   file      4         3/4        ↓2        ○ Not tracked      │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
+ │     web-dev                                               built-in  7         3/7        ↓2        ○ Not tracked      │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
@@ -3207,16 +3205,16 @@ exports[`the gallery draws BUNDLES, back-out refused at 80x24 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
  │     Bundle               Source    Packages  Installed  Status             │ 
- │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
- │     cli                  file      3         3/3        ○ Not adopted      │ 
- │     cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
- │     design               built-in  3         0/3        ○ Not adopted      │ 
- │     editors              inline    1         1/1        ✔ Fully realized   │ 
+ │ ❯   base                 file      2         2/2        ○ Not tracked      │ 
+ │     cli                  file      3         3/3        ○ Not tracked      │ 
+ │     cli-essentials       built-in  10        3/10       ○ Not tracked      │ 
+ │     design               built-in  3         0/3        ○ Not tracked      │ 
+ │     editors              inline    1         1/1        ✔ Installed        │ 
  │     editors              file      1         1/1        • Shadowed         │ 
- │     stack                file      6         5/6        ! 5/6 installed    │ 
- │     team                 file      2         1/2        ! Moved +1 −1      │ 
- │     web                  file      4         3/4        ○ Not adopted      │ 
- │     web-dev              built-in  7         3/7        ○ Not adopted      │ 
+ │     stack                file      6         5/6        ! Partly installed │ 
+ │     team                 file      2         1/2        ! Changed +1 −1    │ 
+ │     web                  file      4         3/4        ○ Not tracked      │ 
+ │     web-dev              built-in  7         3/7        ○ Not tracked      │ 
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -3236,16 +3234,16 @@ exports[`the gallery draws BUNDLES, back-out refused at 120x40 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  base │                                    
  ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯              ╰──────────────────────────────────╮ 
  │     Bundle          Source    Installed  Status             │ │     Packages  2, 1 outdated                        │ 
- │ ❯   base            file      2/2        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
- │     cli             file      3/3        ○ Not adopted      │ │                                                    │ 
- │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Name                  Tracked  Status          │ 
- │     design          built-in  0/3        ○ Not adopted      │ │     git                   ✔        ↓ Outdated      │ 
- │     editors         inline    1/1        ✔ Fully realized   │ │     ripgrep                        ✔ Current       │ 
+ │ ❯   base            file      2/2        ○ Not tracked      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
+ │     cli             file      3/3        ○ Not tracked      │ │                                                    │ 
+ │     cli-essentials  built-in  3/10       ○ Not tracked      │ │     Name                  Tracked  Status          │ 
+ │     design          built-in  0/3        ○ Not tracked      │ │     git                   ✔        ↓ Outdated      │ 
+ │     editors         inline    1/1        ✔ Installed        │ │     ripgrep                        ✔ Current       │ 
  │     editors         file      1/1        • Shadowed         │ │                                                    │ 
- │     stack           file      5/6        ! 5/6 installed    │ │                                                    │ 
- │     team            file      1/2        ! Moved +1 −1      │ │                                                    │ 
- │     web             file      3/4        ○ Not adopted      │ │                                                    │ 
- │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │     stack           file      5/6        ! Partly installed │ │                                                    │ 
+ │     team            file      1/2        ! Changed +1 −1    │ │                                                    │ 
+ │     web             file      3/4        ○ Not tracked      │ │                                                    │ 
+ │     web-dev         built-in  3/7        ○ Not tracked      │ │                                                    │ 
  │                                                             │ │                                                    │ 
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
@@ -3265,16 +3263,16 @@ exports[`the gallery draws BUNDLES, back-out refused at 200x60 1`] = `
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  base │                                                          
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯              ╰────────────────────────────────────────────────────────╮ 
  │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Packages  2, 1 outdated                                              │ 
- │ ❯   base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
- │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │                                                                          │ 
- │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Name              Target         Latest     Tracked  Status          │ 
- │     design                                                built-in  3         0/3                  ○ Not adopted      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
- │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     ripgrep           brew formulas                      ✔ Current       │ 
- │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │                                                                          │ 
- │     stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │                                                                          │ 
- │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │                                                                          │ 
- │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │                                                                          │ 
- │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │ ❯   base                                                  file      2         2/2        ↓1        ○ Not tracked      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
+ │     cli                                                   file      3         3/3        ↓1        ○ Not tracked      │ │                                                                          │ 
+ │     cli-essentials                                        built-in  10        3/10       ↓1        ○ Not tracked      │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     design                                                built-in  3         0/3                  ○ Not tracked      │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     editors                                               inline    1         1/1                  ✔ Installed        │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     editors                                               file      1         1/1        ↓1        • Shadowed         │ │                                                                          │ 
+ │     stack                                                 file      6         5/6        ↓3        ! Partly installed │ │                                                                          │ 
+ │     team                                                  file      2         1/2                  ! Changed +1 −1    │ │                                                                          │ 
+ │     web                                                   file      4         3/4        ↓2        ○ Not tracked      │ │                                                                          │ 
+ │     web-dev                                               built-in  7         3/7        ↓2        ○ Not tracked      │ │                                                                          │ 
  │                                                                                                                       │ │                                                                          │ 
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
@@ -3388,13 +3386,13 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 4      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -3414,13 +3412,13 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
  │                                                                                                                    │ 
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 4                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -3440,13 +3438,13 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 4                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;
@@ -3469,13 +3467,13 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0    ! Checked 4 plugins, 1 unavailable. 4… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -3497,13 +3495,13 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0               ! Checked 4 plugins, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -3525,13 +3523,13 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                               ! Checked 4 plugins, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;
@@ -3553,13 +3551,13 @@ exports[`the gallery draws timed out at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 4 plugins. 4 failed: pnpm… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -3581,13 +3579,13 @@ exports[`the gallery draws timed out at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0            ! Checked 4 plugins. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -3609,13 +3607,13 @@ exports[`the gallery draws timed out at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                            ! Checked 4 plugins. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
 "
 `;
@@ -3635,12 +3633,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
  │                                                                            │ 
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                 Doctor     System     Help     ✕   
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -3660,12 +3658,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
  │                                                                                                                    │ 
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit 
 "
 `;
@@ -3685,12 +3683,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                                                                                        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit 
 "
 `;
@@ -4920,7 +4918,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
  │    │                                                                                                          │    │ 
   24 more rows the same as the one above
  ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close
 
 mono:
@@ -4928,7 +4926,7 @@ mono:
  4  ╭────╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │     updated typescript                                                                                   │. │ │ 
 38  ╰────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────╯ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;
@@ -4949,7 +4947,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
   44 more rows the same as the one above
  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close
 
 mono:
@@ -4957,7 +4955,7 @@ mono:
  4  ╭──┴────────┴┴─────────┴╯       ╰┴──────┴┴───╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 1  All installed 4             │     updated typescript                                                                                   │ plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 58  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
 "
 `;
@@ -5918,13 +5916,13 @@ exports[`the gallery draws wizard, skipped at 80x24 1`] = `
  │                                                                            │ 
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-       Rescan       Update all 0          Untrack         Update        
+       Rescan        Update all           Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 10   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
-23         Rescan         Update all 0            Untrack           Update         
+23         Rescan          Update all             Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -5946,13 +5944,13 @@ exports[`the gallery draws wizard, skipped at 120x40 1`] = `
  │                                                                                                                    │ 
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+          Rescan             Update all                                   Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 10                              ! Checked 3 plugins, 5 unavailable. 1 failed: pnpm. │ │ 
-39            Rescan              Update all 0                                    Untrack                 Update           
+39            Rescan               Update all                                     Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -5974,35 +5972,14 @@ exports[`the gallery draws wizard, skipped at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan            Update all 0                                                                                                                  Untrack               Update          
+          Rescan             Update all                                                                                                                   Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 10                                                                                                              ! Checked 3 plugins, 5 unavailable. 1 failed: pnpm. │ │ 
-59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
+59            Rescan               Update all                                                                                                                     Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
-"
-`;
-
-exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 120x40 1`] = `
-"monokai-modern: title #ffd866, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
-monokai: title #e6db74, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
-monokai-machine: title #ffed72, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
-monokai-octagon: title #ffd76d, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
-monokai-ristretto: title #f9cc6c, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
-nord: title #ebcb8b, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
-dracula: title #f1fa8c, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
-tokyo-night: title #e0af68, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
-one-dark: title #e5c07b, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
-solarized-dark: title #b58900, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
-basic: title #808000, $ #808080, command #ffffff, ==> heading #808000, output #808080
-high-contrast: title #ffff00, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
-mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
- 3    ╭─ Info git ───────────────────────────────────────────────────── ⟨✕⟩ ─╮│    
-23         Rescan         Update all 5            Untrack           Update         
-24   SHORTCUTS                                                           esc Close 
 "
 `;
 
@@ -6024,6 +6001,27 @@ mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ff
  3    ╭─ Info git ───────────────────────────────────────────────────── ⟨✕⟩ ─╮│    
 23         Rescan         Update all 5            Untrack           Update         
 24   SHORTCUTS                                                           esc Close 
+"
+`;
+
+exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 120x40 1`] = `
+"monokai-modern: tab #ffd866, name #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
+monokai: tab #e6db74, name #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
+monokai-machine: tab #ffed72, name #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
+monokai-octagon: tab #ffd76d, name #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
+monokai-ristretto: tab #f9cc6c, name #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
+nord: tab #ebcb8b, name #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
+dracula: tab #f1fa8c, name #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
+tokyo-night: tab #e0af68, name #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
+one-dark: tab #e5c07b, name #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
+solarized-dark: tab #b58900, name #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
+basic: tab #808000, name #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
+high-contrast: tab #ffff00, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
+mono: tab #ffffff, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
+ 1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17        ! Checked 5 plugins. 4… │ │ │                                               │ 
+39            Rescan              Update all 5                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 

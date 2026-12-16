@@ -42,15 +42,15 @@ describe('bundles tab', () => {
       const rows = listLines(view);
       expect(rows[0]).toMatch(/Bundle +Source +Packages +Installed +Outdated +Status$/);
       expect(rows.find((l) => l.includes('stack'))).toMatch(
-        /stack +file +6 +5\/6 +↑3 +! 5\/6 installed/,
+        /stack +file +6 +5\/6 +↓3 +! Partly installed/,
       );
-      expect(rows.find((l) => l.includes('team'))).toMatch(/team +file +2 +1\/2 +! Moved \+1 −1/);
+      expect(rows.find((l) => l.includes('team'))).toMatch(/team +file +2 +1\/2 +! Changed \+1 −1/);
       expect(rows.filter((l) => l.includes('editors'))).toEqual([
-        expect.stringMatching(/editors +inline +1 +1\/1 +✔ Fully realized/),
-        expect.stringMatching(/editors +file +1 +1\/1 +↑1 +• Shadowed/),
+        expect.stringMatching(/editors +inline +1 +1\/1 +✔ Installed/),
+        expect.stringMatching(/editors +file +1 +1\/1 +↓1 +• Shadowed/),
       ]);
       expect(rows.find((l) => /^\W*base/.test(l))).toMatch(
-        /base +file +2 +2\/2 +↑1 +○ Not adopted/,
+        /base +file +2 +2\/2 +↓1 +○ Not tracked/,
       );
 
       // The card: the bundle's facts, then its packages with a Tracked column.
@@ -131,7 +131,7 @@ describe('bundles tab', () => {
         await view.press(() => view.mockInput.pressEnter());
         const frame = view.captureCharFrame();
         expect(frame).toContain('─ Info stack ─');
-        expect(frame).toMatch(/Status +! 5\/6 installed/);
+        expect(frame).toMatch(/Status +! Partly installed/);
         expect(frame).toMatch(/❯ +git /);
         // The Actions menu floats on the card's layer, so the card steps aside under it.
         await view.press(() => view.mockInput.pressEnter());
@@ -240,9 +240,9 @@ describe('bundles tab', () => {
       await view.answer();
       const rows = listLines(view).filter((l) => /built-in/.test(l));
       expect(rows).toEqual([
-        expect.stringMatching(/cli-essentials +built-in +10 .*○ Not adopted/),
-        expect.stringMatching(/design +built-in +3 .*○ Not adopted/),
-        expect.stringMatching(/web-dev +built-in +7 .*○ Not adopted/),
+        expect.stringMatching(/cli-essentials +built-in +10 .*○ Not tracked/),
+        expect.stringMatching(/design +built-in +3 .*○ Not tracked/),
+        expect.stringMatching(/web-dev +built-in +7 .*○ Not tracked/),
       ]);
     } finally {
       await view.dispose();

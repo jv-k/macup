@@ -29,6 +29,16 @@ describe('renderFormula', () => {
     expect(formula).toContain('generate_completions_from_executable(bin/"macup", "completions")');
   });
 
+  // The binary is a `bun build --compile` output, and it declares macOS 13.0
+  // (LC_BUILD_VERSION minos 13.0). On an older macOS, brew must refuse the
+  // install, not install a binary that fails at its first run.
+  it('requires macOS 13 (Ventura), the floor of the compiled binary', () => {
+    const formula = renderFormula({ version: '2.3.4', sha256Arm64: ARM, sha256X64: X64 });
+
+    expect(formula).toMatch(/^ {2}depends_on macos: :ventura$/m);
+    expect(formula).not.toMatch(/^ {2}depends_on :macos$/m);
+  });
+
   // An empty job output or a tag passed as the version must stop the release
   // before the tap, not write a formula that every install then rejects.
   it.each([

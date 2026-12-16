@@ -55,9 +55,11 @@ export interface AuthorizeOptions {
   readonly signal: AbortSignal;
 }
 
-// The first line sudo wrote, which carries its reason ("a password is
-// required", "Sorry, try again."), or the exit code when it wrote nothing.
-function refusalReason(r: ExecResult): string {
+/**
+ * The first line sudo wrote, which carries its reason ("a password is
+ * required", "Sorry, try again."), or the exit code when it wrote nothing.
+ */
+export function refusalReason(r: ExecResult): string {
   const line = r.stderr
     .split('\n')
     .map((l) => l.trim())

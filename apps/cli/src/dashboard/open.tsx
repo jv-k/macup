@@ -37,6 +37,7 @@ import type { LaunchOptions } from '../cli/launch-dashboard';
 import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import { type SelfUpdateOptions, runSelfUpdate, runningCopy } from '../commands/self-update';
+import { wantsGuiPrompt, writeAskpass } from '../exec/askpass';
 import { NoTerminalExecRunner } from '../exec/no-terminal';
 import { isOnPath } from '../exec/on-path';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
@@ -148,6 +149,8 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
       signal,
       // OpenTUI captures console.log while it runs, so the line goes past it.
       print: log.printDirect,
+      // A macOS dialog asks for the password, so the screen stays (ADR 0107).
+      ...(wantsGuiPrompt(deps.env) ? { askpass: () => writeAskpass() } : {}),
     });
   const session = new DashboardSession({
     plugins: deps.registry,

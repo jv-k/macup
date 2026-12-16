@@ -240,7 +240,7 @@ export function UpdateAllDialog({
       title="Update all"
       question={`Update ${rows.length} outdated ${noun} ${where}?`}
       lines={listed(rows, packageCells)}
-      yes={`Update ${rows.length} ${noun}`}
+      yes="Update"
       {...dialog}
     />
   );
@@ -263,7 +263,7 @@ export function UpdateSelectedDialog({
       title="Update"
       question={`Update ${rows.length} selected packages?`}
       lines={listed(rows, packageCells)}
-      yes={`Update ${rows.length} packages`}
+      yes="Update"
       {...dialog}
     />
   );
@@ -310,7 +310,7 @@ export function UninstallDialog({
       title="Uninstall"
       question={`Uninstall ${rows.length} ${noun}?`}
       lines={listed(rows, installedCells)}
-      yes={`Uninstall ${rows.length} ${noun}`}
+      yes="Uninstall"
       bad
       {...dialog}
     />

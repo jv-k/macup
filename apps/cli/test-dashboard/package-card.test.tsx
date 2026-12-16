@@ -37,7 +37,7 @@ const bottomEdge = (view: View): string =>
 
 describe('the package card (layout H)', () => {
   it.each([
-    { tab: 'brew', index: TAB.brew, subtypes: 'All 3  Formulas 2  Casks 1' },
+    { tab: 'brew', index: TAB.brew, subtypes: 'All  Formulas 2  Casks 1' },
     { tab: 'npm', index: TAB.npm, subtypes: undefined },
   ])(
     'draws the Display row on the $tab tab, its subtype control only where the plugin has subtypes',

@@ -655,13 +655,13 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
  │ │  Tracked 9  All installed 17    ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                   Plugin    Installed  Latest     State           │ 
- │ ❯   git               ╭─ Actions for git ──  ✕  ─╮43.0     ↓ Outdated      │ 
- │     ripgrep           │   Update 1 package       │         ✔ Current       │ 
- │     iterm2            │   Untrack 1 package      │         • Not installed │ 
- │     typescript        │   Show the info          │4.0      ↓ Outdated      │ 
- │     turbo             │  ──────────────────────  │         ✖ Failed        │ 
- │     Xcode             │   Uninstall 1 package…   │.4       ↓ Outdated      │ 
- │     Command Line Tools╰──────────────────────────╯         ✔ Current       │ 
+ │ ❯   git               ╭─ Actions for git ─  ✕  ─╮.43.0     ↓ Outdated      │ 
+ │     ripgrep           │   Update                │          ✔ Current       │ 
+ │     iterm2            │   Untrack               │          • Not installed │ 
+ │     typescript        │   Show the info         │.4.0      ↓ Outdated      │ 
+ │     turbo             │  ─────────────────────  │          ✖ Failed        │ 
+ │     Xcode             │   Uninstall…            │5.4       ↓ Outdated      │ 
+ │     Command Line Tools╰─────────────────────────╯          ✔ Current       │ 
  │     macOS Sequoia 15.4-2…  system                          ↓ Outdated      │ 
  │     Safari17.5-20H30Safa…  system                          ↓ Outdated      │ 
  │                                                                            │ 
@@ -673,7 +673,7 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
- 9  │ ❯   git               ╭─ Actions for git ── ⟨✕⟩ ─╮43.0     ↓ Outdated      │ 
+ 9  │ ❯   git               ╭─ Actions for git ─ ⟨✕⟩ ─╮.43.0     ↓ Outdated      │ 
 23       Rescan        Search      Update all…          Untrack       Update       
 24   SHORTCUTS                               esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -696,13 +696,13 @@ exports[`the gallery draws actions menu at 120x40 1`] = `
  │     Xcode                                              xcode     15.2 →                 15.4       ↓ Outdated      │ 
  │     Command Line Tools                                 xcode     15.0.0.0.1.1694021235             ✔ Current       │ 
  │     macOS Sequoia 15.4-24E5228e                        system                                      ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ──  ✕  ─╮                             ↓ Outdated      │ 
- │                                           │   Update 1 package       │                                             │ 
- │                                           │   Untrack 1 package      │                                             │ 
- │                                           │   Show the info          │                                             │ 
- │                                           │  ──────────────────────  │                                             │ 
- │                                           │   Uninstall 1 package…   │                                             │ 
- │                                           ╰──────────────────────────╯                                             │ 
+ │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ─  ✕  ─╮                              ↓ Outdated      │ 
+ │                                           │   Update                │                                              │ 
+ │                                           │   Untrack               │                                              │ 
+ │                                           │   Show the info         │                                              │ 
+ │                                           │  ─────────────────────  │                                              │ 
+ │                                           │   Uninstall…            │                                              │ 
+ │                                           ╰─────────────────────────╯                                              │ 
  │                                                                                                                    │ 
   13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -712,7 +712,7 @@ exports[`the gallery draws actions menu at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-17  │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ── ⟨✕⟩ ─╮                             ↓ Outdated      │ 
+17  │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ─ ⟨✕⟩ ─╮                              ↓ Outdated      │ 
 39           Rescan                Search             Update all 5                  Untrack               Update           
 40   SHORTCUTS                                                                       esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -738,13 +738,13 @@ exports[`the gallery draws actions menu at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1                                                                                                        system                                      ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   8 more rows the same as the one above
- │                                                                                   ╭─ Actions for git ──  ✕  ─╮                                                                                     │ 
- │                                                                                   │   Update 1 package       │                                                                                     │ 
- │                                                                                   │   Untrack 1 package      │                                                                                     │ 
- │                                                                                   │   Show the info          │                                                                                     │ 
- │                                                                                   │  ──────────────────────  │                                                                                     │ 
- │                                                                                   │   Uninstall 1 package…   │                                                                                     │ 
- │                                                                                   ╰──────────────────────────╯                                                                                     │ 
+ │                                                                                   ╭─ Actions for git ─  ✕  ─╮                                                                                      │ 
+ │                                                                                   │   Update                │                                                                                      │ 
+ │                                                                                   │   Untrack               │                                                                                      │ 
+ │                                                                                   │   Show the info         │                                                                                      │ 
+ │                                                                                   │  ─────────────────────  │                                                                                      │ 
+ │                                                                                   │   Uninstall…            │                                                                                      │ 
+ │                                                                                   ╰─────────────────────────╯                                                                                      │ 
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -754,7 +754,7 @@ exports[`the gallery draws actions menu at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-27  │                                                                                   ╭─ Actions for git ── ⟨✕⟩ ─╮                                                                                     │ 
+27  │                                                                                   ╭─ Actions for git ─ ⟨✕⟩ ─╮                                                                                      │ 
 59            Rescan                 Search              Update all 5                                                                                             Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                       esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -776,7 +776,7 @@ exports[`the gallery draws update all, confirm at 80x24 1`] = `
  │     tur│  macOS Sequoia 15.4-24E5228e  system                   │ed        │ 
  │     Xco│  Safari17.5-20H30SafariSeed1  system                   │ated      │ 
  │     Com│                                                        │ent       │ 
- │     mac│   Update 5 packages    Cancel                          │ated      │ 
+ │     mac│   Update    Cancel                                     │ated      │ 
  │     Saf╰────────────────────────────────────────────────────────╯ated      │ 
  │                                                                            │ 
   3 more rows the same as the one above
@@ -817,7 +817,7 @@ exports[`the gallery draws update all, confirm at 120x40 1`] = `
  │                            │  macOS Sequoia 15.4-24E5228e  system                   │                              │ 
  │                            │  Safari17.5-20H30SafariSeed1  system                   │                              │ 
  │                            │                                                        │                              │ 
- │                            │   Update 5 packages    Cancel                          │                              │ 
+ │                            │   Update    Cancel                                     │                              │ 
  │                            ╰────────────────────────────────────────────────────────╯                              │ 
  │                                                                                                                    │ 
   11 more rows the same as the one above
@@ -863,7 +863,7 @@ exports[`the gallery draws update all, confirm at 200x60 1`] = `
  │                                                                    │  macOS Sequoia 15.4-24E5228e  system                   │                                                                      │ 
  │                                                                    │  Safari17.5-20H30SafariSeed1  system                   │                                                                      │ 
  │                                                                    │                                                        │                                                                      │ 
- │                                                                    │   Update 5 packages    Cancel                          │                                                                      │ 
+ │                                                                    │   Update    Cancel                                     │                                                                      │ 
  │                                                                    ╰────────────────────────────────────────────────────────╯                                                                      │ 
  │                                                                                                                                                                                                    │ 
   21 more rows the same as the one above
@@ -894,7 +894,7 @@ exports[`the gallery draws update two marked, confirm at 80x24 1`] = `
  │     iterm2      │  git         brew  2.40.0 → 2.43.0  │    • Not installed │ 
  │   ◆ typescript  │  typescript  npm   5.3.3 → 5.4.0    │    ↓ Outdated      │ 
  │ ❯   turbo       │                                     │    ✖ Failed        │ 
- │     Xcode       │   Update 2 packages    Cancel       │    ↓ Outdated      │ 
+ │     Xcode       │   Update    Cancel                  │    ↓ Outdated      │ 
  │     Command Line╰─────────────────────────────────────╯    ✔ Current       │ 
  │     macOS Sequoia 15.4-2…  system                          ↓ Outdated      │ 
  │     Safari17.5-20H30Safa…  system                          ↓ Outdated      │ 
@@ -935,7 +935,7 @@ exports[`the gallery draws update two marked, confirm at 120x40 1`] = `
  │                                     │  git         brew  2.40.0 → 2.43.0  │                                        │ 
  │                                     │  typescript  npm   5.3.3 → 5.4.0    │                                        │ 
  │                                     │                                     │                                        │ 
- │                                     │   Update 2 packages    Cancel       │                                        │ 
+ │                                     │   Update    Cancel                  │                                        │ 
  │                                     ╰─────────────────────────────────────╯                                        │ 
  │                                                                                                                    │ 
   13 more rows the same as the one above
@@ -978,7 +978,7 @@ exports[`the gallery draws update two marked, confirm at 200x60 1`] = `
  │                                                                             │  git         brew  2.40.0 → 2.43.0  │                                                                                │ 
  │                                                                             │  typescript  npm   5.3.3 → 5.4.0    │                                                                                │ 
  │                                                                             │                                     │                                                                                │ 
- │                                                                             │   Update 2 packages    Cancel       │                                                                                │ 
+ │                                                                             │   Update    Cancel                  │                                                                                │ 
  │                                                                             ╰─────────────────────────────────────╯                                                                                │ 
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
@@ -1003,7 +1003,7 @@ exports[`the gallery draws update window, two queued at 80x24 1`] = `
  │   ◐ git         brew  2.40.0 → 2.43.0                                      │ 
  │   ○ typescript  npm   5.3.3 → 5.4.0                                        │ 
  │                                                                            │ 
- │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ───────────────── brew formula ──  │ 
+ │  ── 1 / 2   Update git ────────────────────────────────── brew formula ──  │ 
  │                                                                            │ 
   11 more rows the same as the one above
  │  ◐ 1 / 2 ────────────────── Update git                                     │ 
@@ -1026,7 +1026,7 @@ exports[`the gallery draws update window, two queued at 120x40 1`] = `
  │ ╭─ │   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──╮ │ 
  │ │ │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │  │ │ 
  │ ╰──│                                                                                                          │──╯ │ 
- │    │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │    │ 
+ │    │  ── 1 / 2   Update git ──────────────────────────────────────────────────────────────── brew formula ──  │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │led │ 
@@ -1055,7 +1055,7 @@ exports[`the gallery draws update window, two queued at 200x60 1`] = `
  │ ╭─ Display ────────────────────────────────│   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──────────────────────────────────────────╮ │ 
  │ │  Tracked 9  All installed 17           │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │                                          │ │ 
  │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
- │     Name                                   │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │led              Latest     State           │ 
+ │     Name                                   │  ── 1 / 2   Update git ──────────────────────────────────────────────────────────────── brew formula ──  │led              Latest     State           │ 
  │ ❯   git                                    │                                                                                                          │ →               2.43.0     ◐ Updating…     │ 
  │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
  │     iterm2                                 │                                                                                                          │                            • Not installed │ 
@@ -1091,13 +1091,13 @@ exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
  │ │  Tracked 9  All installed 17    ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                   Plugin    Installed  Latest     State           │ 
- │ ❯   git          ╭─ Uninstall ─────────────────  ✕  ─╮     ↓ Outdated      │ 
- │     ripgrep      │  Uninstall 1 package?             │     ✔ Current       │ 
- │     iterm2       │                                   │     • Not installed │ 
- │     typescript   │  git  brew  2.40.0                │     ↓ Outdated      │ 
- │     turbo        │                                   │     ✖ Failed        │ 
- │     Xcode        │   Uninstall 1 package    Cancel   │     ↓ Outdated      │ 
- │     Command Line ╰───────────────────────────────────╯     ✔ Current       │ 
+ │ ❯   git               ╭─ Uninstall ───────  ✕  ─╮.43.0     ↓ Outdated      │ 
+ │     ripgrep           │  Uninstall 1 package?   │          ✔ Current       │ 
+ │     iterm2            │                         │          • Not installed │ 
+ │     typescript        │  git  brew  2.40.0      │.4.0      ↓ Outdated      │ 
+ │     turbo             │                         │          ✖ Failed        │ 
+ │     Xcode             │   Uninstall    Cancel   │5.4       ↓ Outdated      │ 
+ │     Command Line Tools╰─────────────────────────╯          ✔ Current       │ 
  │     macOS Sequoia 15.4-2…  system                          ↓ Outdated      │ 
  │     Safari17.5-20H30Safa…  system                          ↓ Outdated      │ 
  │                                                                            │ 
@@ -1109,7 +1109,7 @@ exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
- 9  │ ❯   git          ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮     ↓ Outdated      │ 
+ 9  │ ❯   git               ╭─ Uninstall ─────── ⟨✕⟩ ─╮.43.0     ↓ Outdated      │ 
 23       Rescan        Search      Update all…          Untrack       Update       
 24   SHORTCUTS                       esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -1132,13 +1132,13 @@ exports[`the gallery draws uninstall, confirm at 120x40 1`] = `
  │     Xcode                                              xcode     15.2 →                 15.4       ↓ Outdated      │ 
  │     Command Line Tools                                 xcode     15.0.0.0.1.1694021235             ✔ Current       │ 
  │     macOS Sequoia 15.4-24E5228e                        system                                      ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1      ╭─ Uninstall ─────────────────  ✕  ─╮                         ↓ Outdated      │ 
- │                                      │  Uninstall 1 package?             │                                         │ 
- │                                      │                                   │                                         │ 
- │                                      │  git  brew  2.40.0                │                                         │ 
- │                                      │                                   │                                         │ 
- │                                      │   Uninstall 1 package    Cancel   │                                         │ 
- │                                      ╰───────────────────────────────────╯                                         │ 
+ │     Safari17.5-20H30SafariSeed1           ╭─ Uninstall ───────  ✕  ─╮                              ↓ Outdated      │ 
+ │                                           │  Uninstall 1 package?   │                                              │ 
+ │                                           │                         │                                              │ 
+ │                                           │  git  brew  2.40.0      │                                              │ 
+ │                                           │                         │                                              │ 
+ │                                           │   Uninstall    Cancel   │                                              │ 
+ │                                           ╰─────────────────────────╯                                              │ 
  │                                                                                                                    │ 
   13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -1148,7 +1148,7 @@ exports[`the gallery draws uninstall, confirm at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-17  │     Safari17.5-20H30SafariSeed1      ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮                         ↓ Outdated      │ 
+17  │     Safari17.5-20H30SafariSeed1           ╭─ Uninstall ─────── ⟨✕⟩ ─╮                              ↓ Outdated      │ 
 39           Rescan                Search             Update all 5                  Untrack               Update           
 40   SHORTCUTS                                                               esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -1174,13 +1174,13 @@ exports[`the gallery draws uninstall, confirm at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1                                                                                                        system                                      ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   8 more rows the same as the one above
- │                                                                              ╭─ Uninstall ─────────────────  ✕  ─╮                                                                                 │ 
- │                                                                              │  Uninstall 1 package?             │                                                                                 │ 
- │                                                                              │                                   │                                                                                 │ 
- │                                                                              │  git  brew  2.40.0                │                                                                                 │ 
- │                                                                              │                                   │                                                                                 │ 
- │                                                                              │   Uninstall 1 package    Cancel   │                                                                                 │ 
- │                                                                              ╰───────────────────────────────────╯                                                                                 │ 
+ │                                                                                   ╭─ Uninstall ───────  ✕  ─╮                                                                                      │ 
+ │                                                                                   │  Uninstall 1 package?   │                                                                                      │ 
+ │                                                                                   │                         │                                                                                      │ 
+ │                                                                                   │  git  brew  2.40.0      │                                                                                      │ 
+ │                                                                                   │                         │                                                                                      │ 
+ │                                                                                   │   Uninstall    Cancel   │                                                                                      │ 
+ │                                                                                   ╰─────────────────────────╯                                                                                      │ 
  │                                                                                                                                                                                                    │ 
   23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -1190,7 +1190,7 @@ exports[`the gallery draws uninstall, confirm at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-27  │                                                                              ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮                                                                                 │ 
+27  │                                                                                   ╭─ Uninstall ─────── ⟨✕⟩ ─╮                                                                                      │ 
 59            Rescan                 Search              Update all 5                                                                                             Untrack                 Update           
 60   SHORTCUTS                                                                                                                                               esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -1316,7 +1316,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO │ 4›   │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴──────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1  ! Check… │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 2  Casks 1  ! Checked… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                             Installed  Latest     State           │ 
  │ ❯   git                              2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -1330,7 +1330,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
- 6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1   ! Check… │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 2  Casks 1   ! Checked… │ │ 
 23       Rescan        Search      Update all…          Untrack       Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
@@ -1342,7 +1342,7 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1     ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 2  Casks 1       ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                     Installed  Latest     State           │ 
  │ ❯   git                                                                      2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -1356,7 +1356,7 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1      ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 2  Casks 1        ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
 39           Rescan                Search             Update all 1                  Untrack               Update           
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
@@ -1368,7 +1368,7 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──┴────────┴╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 2  Casks 1                                                                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                                     Installed  Latest     State           │ 
  │ ❯   git                                                                                                                                                      2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -1382,7 +1382,7 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1                                                                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 2  Casks 1                                                                                 ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan                 Search              Update all 1                                                                                             Untrack                 Update           
 60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
@@ -2099,7 +2099,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO │ 4›   │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴──────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 6  Formulas 4  Casks 2  ! Check… │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 4  Casks 2  ! Checked… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │       Name                           Installed  Latest     State           │ 
  │ ❯   • git                            2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -2116,7 +2116,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
- 6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2   ! Check… │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 4  Casks 2   ! Checked… │ │ 
 23       Rescan        Search      Update all…           Track        Update       
 24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
@@ -2128,7 +2128,7 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 6  Formulas 4  Casks 2     ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 4  Casks 2       ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │       Name                                                                   Installed  Latest     State           │ 
  │ ❯   • git                                                                    2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -2145,7 +2145,7 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2      ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 4  Casks 2        ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
 39           Rescan                Search             Update all 1                   Track                Update           
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
@@ -2157,7 +2157,7 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──┴────────┴╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 6  Formulas 4  Casks 2                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 4  Casks 2                                                                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │       Name                                                                                                                                                   Installed  Latest     State           │ 
  │ ❯   • git                                                                                                                                                    2.40.0 →   2.43.0     ↓ Outdated      │ 
@@ -2174,7 +2174,7 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
- 6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2                                                                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 3  All installed 6     All  Formulas 4  Casks 2                                                                                 ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan                 Search              Update all 1                                                                                              Track                  Update           
 60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "

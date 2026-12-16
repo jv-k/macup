@@ -489,14 +489,7 @@ describe('the Actions menu and the Update all dialog', () => {
         // The menu's rule, which spans the window, reads as one cell of it.
         const said =
           what === 'menu'
-            ? [
-                '',
-                'Update 1 package',
-                'Untrack 1 package',
-                'Show the info',
-                GLYPHS.rule,
-                `Uninstall 1 package${GLYPHS.ellipsis}`,
-              ]
+            ? ['', 'Update', 'Untrack', 'Show the info', GLYPHS.rule, `Uninstall${GLYPHS.ellipsis}`]
             : [
                 '',
                 'Update 5 outdated packages in every plugin?',
@@ -506,7 +499,7 @@ describe('the Actions menu and the Update all dialog', () => {
                 `Xcode                        xcode   15.2 ${GLYPHS.arrow} 15.4`,
                 'macOS Sequoia 15.4-24E5228e  system',
                 'Safari17.5-20H30SafariSeed1  system',
-                'Update 5 packages    Cancel',
+                'Update    Cancel',
               ];
         // Table rows lay where the window is, and inside it each row is the
         // window's own words or blank: no row text shows through.
@@ -532,18 +525,18 @@ describe('the Actions menu and the Update all dialog', () => {
       const dashboard = view.captureCharFrame();
       await view.press(() => view.mockInput.pressEnter());
       const menu = view.captureCharFrame().split('\n');
-      const at = menu.findIndex((line) => line.includes(`Uninstall 1 package${GLYPHS.ellipsis}`));
+      const at = menu.findIndex((line) => line.includes(`Uninstall${GLYPHS.ellipsis}`));
       expect(menu[at - 1]).toMatch(/│ *─+ *│/);
       // The theme's bad colour: Monokai Modern's red.
       const bad = '#ff6188';
-      expect(view.styleOf('Uninstall 1 package')[0]?.fg).toBe(bad);
+      expect(view.styleOf(`Uninstall${GLYPHS.ellipsis}`)[0]?.fg).toBe(bad);
 
       await pressKey(view, 'd');
       const asked = view.captureCharFrame();
       expect(asked).toContain(titled('Uninstall'));
       expect(asked).toContain('Uninstall 1 package?');
       expect(asked).toContain('git  brew  2.40.0');
-      expect(view.styleOf(' Uninstall 1 package ')[0]?.fg).toBe(bad);
+      expect(view.styleOf(' Uninstall    ')[0]?.fg).toBe(bad);
       // Cancel has the focus, so enter closes the dialog with nothing run.
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).toBe(dashboard);
@@ -613,7 +606,7 @@ describe('the Actions menu and the Update all dialog', () => {
     try {
       await openTab(view, TAB.xcode);
       await view.press(() => view.mockInput.pressEnter());
-      const faint = `Uninstall 1 package${GLYPHS.ellipsis}`;
+      const faint = `Uninstall${GLYPHS.ellipsis}`;
       const menu = view.captureCharFrame();
       expect(menu).toContain(faint);
       expect(view.styleOf(faint)[0]?.fg).not.toBe('#ff6188');

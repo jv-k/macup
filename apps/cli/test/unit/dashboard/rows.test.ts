@@ -250,11 +250,11 @@ describe('subtypeChoices', () => {
     }) as Row;
   const rows = [row('git', 'formulas'), row('iterm2', 'casks'), row('jq', 'formulas')];
 
-  it('offers All, then each subtype by its display name with its count, and keeps only its rows', () => {
+  it('offers All with no count, then each subtype by its display name with its count, and keeps only its rows', () => {
     const choices = subtypeChoices(brewPlugin.manifest.subtypes, rows);
 
     expect(choices.map(({ id, label, count }) => [id, label, count])).toEqual([
-      [undefined, 'All', 3],
+      [undefined, 'All', undefined],
       ['formulas', 'Formulas', 2],
       ['casks', 'Casks', 1],
     ]);

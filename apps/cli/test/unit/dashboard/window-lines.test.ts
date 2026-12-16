@@ -208,6 +208,20 @@ describe('updateWindowLines', () => {
     });
   });
 
+  // Catches a heading that repeats the versions the queue above already
+  // gives, and a good result that repeats the queue's tick (#446 follow-up).
+  it('leaves the versions and the good results to the queue when it lists every package', () => {
+    const lines = updateWindowLines(said, true, () => '2.40.0 → 2.43.0', false);
+    expect(lines).toEqual([
+      { kind: 'head', place: { index: 1, total: 2 }, title: 'Update git', right: 'brew formula' },
+      { kind: 'out', text: '==> Upgrading git' },
+      { kind: 'blank' },
+      { kind: 'head', place: { index: 2, total: 2 }, title: 'Update fd', right: 'brew formula' },
+      { kind: 'blank' },
+      { kind: 'result', tone: 'bad', text: 'Failed: fd' },
+    ]);
+  });
+
   // Catches a finished run with no results that ends on an empty Summary.
   it('says Nothing changed when the run had no results', () => {
     expect(updateWindowLines([step(1, 'git')], true, () => undefined).slice(-1)).toEqual([

@@ -344,9 +344,10 @@ function nameList(names: readonly string[], max: number, room: number): string {
  *
  *     ! brew      8  deno, gh, netlify-cli, pipenv +4
  *     ! npm       3  bun, eslint, prettier
- *     ✔ pnpm      up to date
- *     ? appstore  unavailable: `mas` not on PATH (install with `brew install mas`)
- *     - system    excluded (skip.all)
+ *     ✔ pnpm         up to date
+ *     ? go        4  uncheckable
+ *     ? appstore     unavailable: `mas` not on PATH (install with `brew install mas`)
+ *     - system       excluded (skip.all)
  *
  *     Held back
  *       npm       typescript (pinned ≤ 5.3.9), nodemon (skipped)
@@ -363,33 +364,50 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
   // The OUTDATED heading says what the count counts, so a row gives the
-  // number alone, right-aligned so the package-name lists start in one column.
-  const countPad = Math.max(
-    0,
-    ...report.plugins.map((p) => (p.outdated.length > 0 ? String(p.outdated.length).length : 0)),
-  );
+  // number alone, right-aligned. An uncheckable count takes the same column.
+  const counted = (p: OutdatedPluginSummary): number | undefined =>
+    p.excluded || !p.available
+      ? undefined
+      : p.outdated.length > 0
+        ? p.outdated.length
+        : p.uncheckable.length > 0
+          ? p.uncheckable.length
+          : undefined;
+  const countPad = Math.max(0, ...report.plugins.map((p) => String(counted(p) ?? '').length));
+  // Every row's words start in one column, after the count column where
+  // any row has a count, so `up to date` lines up with the package names.
+  const row = (glyph: string, id: string, count: string | undefined, words: string): string =>
+    countPad === 0
+      ? `  ${glyph} ${id}  ${words}`
+      : `  ${glyph} ${id}  ${count ?? ' '.repeat(countPad)}  ${words}`;
 
   const lines: string[] = [];
   for (const p of report.plugins) {
     const id = p.pluginId.padEnd(idPad);
     if (p.excluded) {
-      lines.push(`  ${muted(log.GLYPHS.excluded)} ${id}  ${muted(p.reason ?? EXCLUDED_REASON)}`);
+      lines.push(
+        row(muted(log.GLYPHS.excluded), id, undefined, muted(p.reason ?? EXCLUDED_REASON)),
+      );
       continue;
     }
     if (!p.available) {
       lines.push(
-        `  ${muted(log.GLYPHS.question)} ${id}  ${muted(`unavailable: ${p.reason ?? 'unknown'}`)}`,
+        row(
+          muted(log.GLYPHS.question),
+          id,
+          undefined,
+          muted(`unavailable: ${p.reason ?? 'unknown'}`),
+        ),
       );
       continue;
     }
     if (p.outdated.length === 0) {
       // Don't claim "up to date" when currency couldn't be verified (ADR 0036).
       if (p.uncheckable.length > 0) {
-        lines.push(
-          `  ${accent(log.GLYPHS.question)} ${id}  ${muted(`${p.uncheckable.length} uncheckable`)}`,
-        );
+        const count = String(p.uncheckable.length).padStart(countPad);
+        lines.push(row(accent(log.GLYPHS.question), id, accent(count), muted('uncheckable')));
       } else {
-        lines.push(`  ${good(log.GLYPHS.success)} ${id}  ${muted('up to date')}`);
+        lines.push(row(good(log.GLYPHS.success), id, undefined, muted('up to date')));
       }
       continue;
     }
@@ -401,7 +419,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
       maxNames,
       room,
     );
-    lines.push(`  ${warning(log.GLYPHS.warning)} ${id}  ${accent(count)}  ${muted(namesStr)}`);
+    lines.push(row(warning(log.GLYPHS.warning), id, accent(count), muted(namesStr)));
     if (opts.changes) lines.push(...changesRows(p.outdated, paint));
   }
 

@@ -298,9 +298,11 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   // The Logger writes through the theme's print seams, like every other
   // line (ADR 0033). The seam puts info on stderr under --json, so stdout
-  // holds one document whatever the plugin says (ADR 0086).
+  // holds one document whatever the plugin says (ADR 0086). A plugin's info,
+  // such as a `[dry-run]` line, is detail of the step that runs it, so it
+  // hangs under the step as the tool's own output does.
   const log = {
-    info: (m: string) => logui.print(m),
+    info: (m: string) => logui.print(logui.streamLine(m)),
     warn: (m: string) => console.warn(m),
     error: (m: string) => logui.printErr(m),
     debug: () => {},

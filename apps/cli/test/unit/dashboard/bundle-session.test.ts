@@ -187,7 +187,11 @@ describe('DashboardSession bundle verbs (#351)', () => {
     const machine = new MachineRunner({ formulas: ['jq', 'wget'] });
     const { session } = await bundleSession(box, machine, { bundles: ['a'] });
 
-    await session.run({ verb: 'track', backend: 'brew', names: ['wget'] }, new Map(), () => {});
+    await session.run(
+      { verb: 'track', picks: [{ backend: 'brew', names: ['wget'] }] },
+      new Map(),
+      () => {},
+    );
     const preview = await requestFor(session, 'bundle-uninstall', 'a');
 
     const plan = preview.verb === 'bundle-uninstall' ? preview.plan : undefined;

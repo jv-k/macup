@@ -327,10 +327,14 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
-    name: 'search, pick a backend',
+    name: 'search, every plugin',
     steps: async (view) => {
       await view.answer();
       await pressAlt(view, 's');
+      await typeText(view, 'iterm');
+      view.hold();
+      await view.press(() => view.mockInput.pressEnter());
+      await view.answer();
     },
   },
   {
@@ -342,6 +346,13 @@ const SCENES: readonly Scene[] = [
     },
   },
   { name: 'search, results', steps: (view) => searchNpm(view, 'prettier') },
+  {
+    name: 'search, choose',
+    steps: async (view) => {
+      await searchNpm(view, 'prettier');
+      await view.press(() => view.mockInput.pressEnter());
+    },
+  },
   { name: 'search, no results', steps: (view) => searchNpm(view, 'nothing') },
   { name: 'search, failed', steps: (view) => searchNpm(view, 'zzz') },
   {

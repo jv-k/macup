@@ -29,7 +29,7 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
  │                         ╰───────────────────────────────────────────────────────────────────────  v1.0.0  ─╯                           │ 
  │                                                                                                                                        │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0                                                      Untrack               Update          
+          Rescan               Search            Update all 0                               Untrack               Update          
   SHORTCUTS                                                                                                                      esc Close 
 "
 `;
@@ -73,7 +73,7 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+         Rescan              Search           Update all 0                Untrack             Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;
@@ -101,7 +101,7 @@ exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
  ╰──────────────────────────────────────────────────────────────  v1.0.0  ─╯  │ 
  │                                                                            │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-       Rescan       Update all 0          Untrack         Update        
+     Rescan      Search    Update all…        Untrack     Update      
   SHORTCUTS                                                          esc Close 
 "
 `;
@@ -135,7 +135,7 @@ exports[`folder tabs draws the tabs in a short terminal (120x14) 1`] = `
  │     ripgrep                    │  ◐ xcode      Checking                         │                  ◐ Checking      ┃ 
  │     iterm2                     │  ◐ system     Checking                         │                  ◐ Checking      │ 
  ╰────────────────────────────────╰─────────────────────────────────────  v1.0.0  ─╯───────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0                                  Untrack               Update          
+         Rescan              Search           Update all 0                Untrack             Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;

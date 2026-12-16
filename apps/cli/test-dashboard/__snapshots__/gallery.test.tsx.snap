@@ -290,13 +290,13 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
        Rescan       Update all 5          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan         Update all 5            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -322,13 +322,13 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
   19 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -354,13 +354,13 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
   39 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -386,13 +386,13 @@ exports[`the gallery draws ALL, held back at 80x24 1`] = `
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
        Rescan       Update all 3          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan         Update all 3            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -418,13 +418,13 @@ exports[`the gallery draws ALL, held back at 120x40 1`] = `
   19 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 3                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 3                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -450,13 +450,13 @@ exports[`the gallery draws ALL, held back at 200x60 1`] = `
   39 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 3                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 3                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -481,12 +481,12 @@ exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
  │                                                                            │ 
   4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL          D   Doctor    S   System    ?   Help     ✕   
  6  │ │  a   Tracked 9  All installed 17        ! Checked 5 plugins. 4 failed… │ │ 
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -511,12 +511,12 @@ exports[`the gallery draws ALL, Alt held at 120x40 1`] = `
  │                                                                                                                    │ 
   20 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL      R   Refresh    D   Doctor    S   System    ,   Settings    ?   Help    A   About     ✕   
  6  │ │  a   Tracked 9  All installed 17                          ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -541,12 +541,12 @@ exports[`the gallery draws ALL, Alt held at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   40 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                         Shortcuts    R   Refresh    D   Doctor    S   System    ,   Settings    ?   Help    A   About     ✕   
  6  │ │  a   Tracked 9  All installed 17                                                                                                          ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -572,13 +572,13 @@ exports[`the gallery draws ALL, two marked at 80x24 1`] = `
   3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
        Rescan       Update all 5          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ 2 selected    ! Checked 5 plugins… │ │ 
 23         Rescan         Update all 5            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -604,13 +604,13 @@ exports[`the gallery draws ALL, two marked at 120x40 1`] = `
   19 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ 2 selected            ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -636,13 +636,13 @@ exports[`the gallery draws ALL, two marked at 200x60 1`] = `
   39 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ 2 selected                                                                                            ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -1220,13 +1220,13 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
  │       GarageBand           appstore  10.4.11               ✔ Current       │ 
  ╰────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
        Rescan       Update all 5           Track          Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan         Update all 5             Track            Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1260,13 +1260,13 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
   11 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
           Rescan            Update all 5                                   Track                Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 5                                     Track                  Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -1300,13 +1300,13 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
   31 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
           Rescan            Update all 5                                                                                                                   Track                Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View  alt+, Settings      alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                     Track                  Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View  alt+, Settings      alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -1326,13 +1326,13 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
   9 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
        Rescan       Update all 1          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1   ! Check… │ │ 
 23         Rescan         Update all 1            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1352,13 +1352,13 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
   25 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1      ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
 39            Rescan              Update all 1                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -1378,13 +1378,13 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
   45 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+e Subtype  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 3  All installed 6     All 3  Formulas 2  Casks 1                                                                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 1                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+e Subtype  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -1402,13 +1402,13 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
        Rescan       Update all 1          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 4      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan         Update all 1            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1426,13 +1426,13 @@ exports[`the gallery draws NPM, tracked at 120x40 1`] = `
   27 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 1                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -1450,13 +1450,13 @@ exports[`the gallery draws NPM, tracked at 200x60 1`] = `
   47 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 1                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -1474,13 +1474,13 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1498,13 +1498,13 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
   27 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 1     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1522,13 +1522,13 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
   47 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PNPM                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 1                                                                     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1551,13 +1551,13 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1579,13 +1579,13 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1607,13 +1607,13 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   PIP                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1636,13 +1636,13 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO        Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1664,13 +1664,13 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO            Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1692,13 +1692,13 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   GO                                                                                            Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1721,13 +1721,13 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO     Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1749,13 +1749,13 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1777,13 +1777,13 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   CARGO                                                                                         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1803,13 +1803,13 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE              Doctor     System     Help     ✕   
  6  │ │   Tracked 0  All installed 2      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1829,13 +1829,13 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE     Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 2                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1855,13 +1855,13 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   APP STORE                                                                                     Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 2                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+, Settings       alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1880,12 +1880,12 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 1          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE     Doctor     System     Settings     Help     ✕   
 23         Rescan         Update all 1            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1904,12 +1904,12 @@ exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
   26 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan              Update all 1                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -1928,12 +1928,12 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
   46 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE                                                                                         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan              Update all 1                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -1952,12 +1952,12 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                 Doctor     System     Help     ✕   
 23         Rescan         Update all 2            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -1976,12 +1976,12 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
   26 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan              Update all 2                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -2000,12 +2000,12 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
   46 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                                                                                        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -2022,12 +2022,12 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
           Rescan        ! Ch…   ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit
 
 mono:
  1   MACUP   3 BUNDLES             Doctor     System     Settings     Help     ✕   
 23            Rescan         ! Ch…    ↓ Install bundle          ↩ Back out         
-24   SHORTCUTS    alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit 
 "
 `;
 
@@ -2053,12 +2053,12 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
   19 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit
 
 mono:
  1   MACUP   3 BUNDLES                 Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan           ! Checked 5 plugins. 4 failed: pnpm…           ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit 
 "
 `;
 
@@ -2084,12 +2084,12 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
   39 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit
 
 mono:
  1   MACUP   3 BUNDLES                                                                                                 Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                      ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit 
 "
 `;
 
@@ -2112,13 +2112,13 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
   6 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
        Rescan       Update all 1           Track          Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2   ! Check… │ │ 
 23         Rescan         Update all 1             Track            Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -2141,13 +2141,13 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
   22 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
           Rescan            Update all 1                                   Track                Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2      ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
 39            Rescan              Update all 1                                     Track                  Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -2170,13 +2170,13 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
   42 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
           Rescan            Update all 1                                                                                                                   Track                Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View  alt+e Subtype  alt+, Settings      alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   BREW                                                                                          Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 3  All installed 6     All 6  Formulas 4  Casks 2                                                                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 1                                                                                                                     Track                  Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View  alt+e Subtype  alt+, Settings      alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -2697,13 +2697,13 @@ exports[`the gallery draws info sidebar at 120x40 1`] = `
   13 more rows the same as the one above
  ╰───────────────────────────────────────────────────────── 1 / 9 ──╯ ╰───────────────────────────────────────────────╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17        ! Checked 5 plugins. 4… │ │ │                                               │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -2734,13 +2734,13 @@ exports[`the gallery draws info sidebar at 200x60 1`] = `
   34 more rows the same as the one above
  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ ╰────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                  ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ │                                                        │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -2799,13 +2799,13 @@ exports[`the gallery draws info sidebar, running at 120x40 1`] = `
   19 more rows the same as the one above
  ╰───────────────────────────────────────────────────────── 1 / 9 ──╯ ╰───────────────────────────────────────────────╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17        ! Checked 5 plugins. 4… │ │ │                                               │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -2831,13 +2831,13 @@ exports[`the gallery draws info sidebar, running at 200x60 1`] = `
   39 more rows the same as the one above
  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ ╰────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                  ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ │                                                        │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -2861,12 +2861,12 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
           Rescan        ! Ch…   ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES            Doctor     System     Settings     Help     ✕   
 23            Rescan         ! Ch…    ↓ Install bundle          ↩ Back out         
-24   SHORTCUTS    alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit 
 "
 `;
 
@@ -2890,12 +2890,12 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan           ! Checked 5 plugins. 4 failed: pnpm…           ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit 
 "
 `;
 
@@ -2919,12 +2919,12 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                      ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit 
 "
 `;
 
@@ -2951,13 +2951,13 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
   2 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
           Rescan        ! Ch…   ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   alt+c Theme  esc Back  enter Actions      alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  enter Actions      alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES            Doctor     System     Settings     Help     ✕   
  5  │ ╭─ Info stack ─────────────────────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23            Rescan         ! Ch…    ↓ Install bundle          ↩ Back out         
-24   SHORTCUTS    alt+c Theme  esc Back  enter Actions      alt+? Help  alt+q Quit 
+24   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  enter Actions      alt+q Quit 
 "
 `;
 
@@ -2981,12 +2981,12 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+, Settings         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+r Check           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan           ! Checked 5 plugins. 4 failed: pnpm…           ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+, Settings         alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+r Check           alt+q Quit 
 "
 `;
 
@@ -3010,12 +3010,12 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+r Check                                                                           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                      ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+r Check                                                                           alt+q Quit 
 "
 `;
 
@@ -3219,12 +3219,12 @@ exports[`the gallery draws BUNDLES, back-out refused at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
           Rescan        ! Bu…   ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES            Doctor     System     Settings     Help     ✕   
 23            Rescan         ! Bu…    ↓ Install bundle          ↩ Back out         
-24   SHORTCUTS    alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  enter Open  type Filter         alt+q Quit 
 "
 `;
 
@@ -3248,12 +3248,12 @@ exports[`the gallery draws BUNDLES, back-out refused at 120x40 1`] = `
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan         ! Bundle "base" is not tracked on this…        ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan          ! Bundle "base" is not tracked on this…         ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+, Settings         alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check           alt+q Quit 
 "
 `;
 
@@ -3277,12 +3277,12 @@ exports[`the gallery draws BUNDLES, back-out refused at 200x60 1`] = `
   41 more rows the same as the one above
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan               ! Bundle "base" is not tracked on this Mac, and macup has no record of installing it.                                    ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan                ! Bundle "base" is not tracked on this Mac, and macup has no record of installing it.                                     ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit 
 "
 `;
 
@@ -3387,13 +3387,13 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 4      ! Checked 5 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -3413,13 +3413,13 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 4                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -3439,13 +3439,13 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 4                                                                                                              ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -3468,13 +3468,13 @@ exports[`the gallery draws not available at 80x24 1`] = `
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0    ! Checked 4 plugins, 1 unavailable. 4… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -3496,13 +3496,13 @@ exports[`the gallery draws not available at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0               ! Checked 4 plugins, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -3524,13 +3524,13 @@ exports[`the gallery draws not available at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                               ! Checked 4 plugins, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -3552,13 +3552,13 @@ exports[`the gallery draws timed out at 80x24 1`] = `
   4 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 0      ! Checked 4 plugins. 4 failed: pnpm… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -3580,13 +3580,13 @@ exports[`the gallery draws timed out at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0            ! Checked 4 plugins. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -3608,13 +3608,13 @@ exports[`the gallery draws timed out at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                            ! Checked 4 plugins. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -3634,12 +3634,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                 Doctor     System     Help     ✕   
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -3659,12 +3659,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -3684,12 +3684,12 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   SYSTEM                                                                                        Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -3708,13 +3708,13 @@ exports[`the gallery draws filter at 80x24 1`] = `
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 5          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: rip           ! Checked 5… │ │ 
 23         Rescan         Update all 5            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit 
 "
 `;
 
@@ -3733,13 +3733,13 @@ exports[`the gallery draws filter at 120x40 1`] = `
   26 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: rip           ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme           alt+q Quit 
 "
 `;
 
@@ -3758,13 +3758,13 @@ exports[`the gallery draws filter at 200x60 1`] = `
   46 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                   alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: rip                                                                                           ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                   alt+q Quit 
 "
 `;
 
@@ -3784,13 +3784,13 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
   5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 5          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: zzz           ! Checked 5… │ │ 
 23         Rescan         Update all 5            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear           alt+q Quit 
 "
 `;
 
@@ -3810,13 +3810,13 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme           alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: zzz           ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme           alt+q Quit 
 "
 `;
 
@@ -3836,13 +3836,13 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
   23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                   alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17     ✕ Filter: zzz                                                                                           ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  esc Clear  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                   alt+q Quit 
 "
 `;
 
@@ -4174,12 +4174,12 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
   10 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 1          Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE     Doctor     System     Settings     Help     ✕   
 23         Rescan         Update all 1            Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -4198,12 +4198,12 @@ exports[`the gallery draws search, no target at 120x40 1`] = `
   26 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 39            Rescan              Update all 1                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+, Settings       alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;
 
@@ -4222,12 +4222,12 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
   46 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   XCODE                                                                                         Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
 59            Rescan              Update all 1                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+I Info  alt+D Doctor  alt+, Settings        alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit 
 "
 `;
 
@@ -4555,13 +4555,13 @@ exports[`the gallery draws update running, window closed at 80x24 1`] = `
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
        Rescan       Update all 1          Untrack         Update…       
-  SHORTCUTS   ↑↓ Move  type Filter  alt+c Theme         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 1  All installed 4                ◐ 1/1 Updating typescript… │ │ 
 23         Rescan         Update all 1            Untrack           Update…        
-24   SHORTCUTS    ↑↓ Move  type Filter  alt+c Theme         alt+? Help  alt+q Quit 
+24   SHORTCUTS    tab Plugin  ↑↓ Move  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -4579,13 +4579,13 @@ exports[`the gallery draws update running, window closed at 120x40 1`] = `
   27 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan            Update all 1                                  Untrack              Update…          
-  SHORTCUTS   tab Plugin  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+, Settings         alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+o Output      alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                                                        ◐ 1/1 Updating typescript… │ │ 
 39            Rescan              Update all 1                                    Untrack                Update…           
-40   SHORTCUTS    tab Plugin  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+, Settings         alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+o Output      alt+q Quit 
 "
 `;
 
@@ -4603,13 +4603,13 @@ exports[`the gallery draws update running, window closed at 200x60 1`] = `
   47 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack              Update…          
-  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+o Output  alt+I Info  alt+D Doctor  alt+S System  alt+, Settings      alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+o Output                                                                                      alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                                                                                                                                        ◐ 1/1 Updating typescript… │ │ 
 59            Rescan              Update all 1                                                                                                                    Untrack                Update…           
-60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+o Output  alt+I Info  alt+D Doctor  alt+S System  alt+, Settings      alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  type Filter  alt+c Theme  alt+o Output                                                                                      alt+q Quit 
 "
 `;
 
@@ -5917,13 +5917,13 @@ exports[`the gallery draws wizard, skipped at 80x24 1`] = `
   3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan        Update all           Untrack         Update        
-  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 0  All installed 10   ! Checked 3 plugins, 5 unavailable. 1… │ │ 
 23         Rescan          Update all             Untrack           Update         
-24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit 
 "
 `;
 
@@ -5945,13 +5945,13 @@ exports[`the gallery draws wizard, skipped at 120x40 1`] = `
   12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 10                              ! Checked 3 plugins, 5 unavailable. 1 failed: pnpm. │ │ 
 39            Rescan               Update all                                     Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -5973,13 +5973,13 @@ exports[`the gallery draws wizard, skipped at 200x60 1`] = `
   22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan             Update all                                                                                                                   Untrack               Update          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 0  All installed 10                                                                                                              ! Checked 3 plugins, 5 unavailable. 1 failed: pnpm. │ │ 
 59            Rescan               Update all                                                                                                                     Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;
 
@@ -6021,7 +6021,7 @@ mono: tab #ffffff, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17        ! Checked 5 plugins. 4… │ │ │                                               │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -6042,6 +6042,6 @@ mono: tab #ffffff, name #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                  ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ │                                                        │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search  alt+r Check                                              alt+q Quit 
 "
 `;

@@ -52,7 +52,7 @@ exports[`package table draws the table loaded 1`] = `
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+s Search        alt+q Quit 
 "
 `;
 
@@ -80,6 +80,6 @@ exports[`package table draws the table failed 1`] = `
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
           Rescan             Update all                                   Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit 
 "
 `;

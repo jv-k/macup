@@ -348,7 +348,7 @@ export function trackedLegend(): string {
 
 /**
  * `3/12 Updating ripgrep`: per-item progress during a bulk run. A body for
- * {@link activity} and for the `done.` closer, never printed alone, so it
+ * {@link activity} and for the `failed.` closer, never printed alone, so it
  * composes the text and leaves the wrap to the formatter that prints it.
  */
 export function counter(idx: number, total: number, action: string, name: string): string {

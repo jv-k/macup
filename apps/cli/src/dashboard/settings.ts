@@ -189,7 +189,7 @@ export function settingsLines(
         ...head(PREFERENCE_LABELS[key], rows.length + PREFERENCE_KEYS.indexOf(key) === cursor),
         ...preferenceChoices(key, preferences.values),
         // Only a value the person never chose says so: a chosen one shows by its mark.
-        ...(preferences.values[key].set ? [] : [gap, { text: 'default', role: 'muted' as const }]),
+
       ],
       ...(note === undefined
         ? []

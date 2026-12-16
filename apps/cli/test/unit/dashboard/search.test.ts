@@ -5,18 +5,20 @@
 import { describe, expect, it } from 'vitest';
 import appstore from '../../../plugins/appstore';
 import brew from '../../../plugins/brew';
+import go from '../../../plugins/go';
 import npm from '../../../plugins/npm';
 import { type Overlay, highlighted, searchTargets } from '../../../src/dashboard/search';
 
-const PLUGINS = [brew, npm, appstore];
+const PLUGINS = [brew, npm, appstore, go];
 
 describe('searchTargets', () => {
   it.each([
-    ['all', ['brew formulas', 'brew casks', 'npm']],
+    ['all', ['brew formulas', 'brew casks', 'npm', 'appstore']],
     ['brew', ['brew formulas', 'brew casks']],
     ['npm', ['npm']],
-    // The App Store cannot search, so its tab offers nothing.
-    ['appstore', []],
+    ['appstore', ['appstore']],
+    // go has no search (ADR 0107), so its tab offers nothing.
+    ['go', []],
   ])('offers on the %s tab: %j', (tab, labels) => {
     expect(searchTargets(PLUGINS, tab).map((t) => t.label)).toEqual(labels);
   });

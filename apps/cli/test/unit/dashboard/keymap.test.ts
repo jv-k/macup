@@ -545,6 +545,8 @@ describe('hints', () => {
       ['esc Cancel -', 'enter Choose 20', 'y Quit 20'],
     ],
     ['the help', win({ id: 'help' }), ['esc Close -', ...PAGER('G End 3')]],
+    // Every line in view: the scroll keys move nothing, so the bar leaves them out.
+    ['a help that fits', win({ id: 'help', overflows: false }), ['esc Close -']],
     ['the doctor at rest', DOCTOR, ['esc Close -', 'r Run again 6', ...PAGER('G End 3')]],
     ['the doctor checking', CHECKING, ['esc Close -', ...PAGER('G End 3')]],
     [

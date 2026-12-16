@@ -1615,6 +1615,8 @@ export function Dashboard({
                   checking: doctorState.step === 'running',
                   done: runDone,
                   fixable: offeredFix !== undefined,
+                  // While every line is in view, the scroll keys move nothing and the bar leaves them out.
+                  overflows: lastWindowTop > 0,
                 },
               }
             : search.overlay !== undefined

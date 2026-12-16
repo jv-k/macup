@@ -201,6 +201,8 @@ export interface OpenWindow {
   readonly done?: boolean;
   /** Whether the doctor's report has a fix that f runs: App Store apps with no ID (#730). */
   readonly fixable?: boolean;
+  /** Whether its lines run past its rows, so the scroll keys move them. Unset, they do. */
+  readonly overflows?: boolean;
 }
 
 /** The keys of the Settings window (ADR 0099): move between its plugins, and step a plugin's setting. */
@@ -452,9 +454,11 @@ const following = (mode: Mode): boolean =>
   openWindow(mode)?.id === 'run' && openWindow(mode)?.done !== true;
 /** Whether the window on top is Settings (ADR 0099). */
 const settingsOpen = (mode: Mode): boolean => openWindow(mode)?.id === 'settings';
-/** Whether the window on top pages its lines: Doctor, Help and the run window. */
-const pages = (mode: Mode): boolean =>
-  ['doctor', 'help', 'run'].includes(openWindow(mode)?.id ?? '');
+/** Whether the window on top pages its lines: Doctor, Help and the run window, while they run past it. */
+const pages = (mode: Mode): boolean => {
+  const window = openWindow(mode);
+  return ['doctor', 'help', 'run'].includes(window?.id ?? '') && window?.overflows !== false;
+};
 
 /**
  * The help's rows, in the order it lists them in each group. A binding names

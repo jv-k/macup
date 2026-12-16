@@ -1009,12 +1009,12 @@ exports[`the gallery draws update window, two queued at 80x24 1`] = `
  │  ◐ 1 / 2 ────────────────── Update git                                     │ 
  │                                                                            │ 
  ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
+  SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  4  ╭─ Updating 2 packages ──────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-24   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close 
+24   SHORTCUTS                                                           esc Close 
 "
 `;
 
@@ -1036,14 +1036,14 @@ exports[`the gallery draws update window, two queued at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
+  SHORTCUTS                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯ ╭─ Updating 2 packages ────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │  │ │ 
 39           Rescan                Search             Update all 5                  Untrack               Update           
-40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close 
+40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
 
@@ -1071,14 +1071,14 @@ exports[`the gallery draws update window, two queued at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close
+  SHORTCUTS                                                                                                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Updating 2 packages ────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 9  All installed 17            │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │                                          │ │ 
 59            Rescan                 Search              Update all 5                                                                                             Untrack                 Update           
-60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close 
+60   SHORTCUTS                                                                                                                                                                                   esc Close 
 "
 `;
 
@@ -2245,14 +2245,14 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
-  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
+  SHORTCUTS   r Run again                                                                                    esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯ ╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │                                                                                                          │. │ │ 
 39           Rescan                Search             Update all 5                  Untrack               Update           
-40   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close 
+40   SHORTCUTS    r Run again                                                                                    esc Close 
 "
 `;
 
@@ -2288,14 +2288,14 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
-  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
+  SHORTCUTS   r Run again                                                                                                                                                                    esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 9  All installed 17            │                                                                                                          │ plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan                 Search              Update all 5                                                                                             Untrack                 Update           
-60   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close 
+60   SHORTCUTS    r Run again                                                                                                                                                                    esc Close 
 "
 `;
 
@@ -2309,12 +2309,12 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  │                                                                            │ 
   15 more rows the same as the one above
  ╰────────────────────────────────────────────────────────── Lines 1 → 2 / 2 ─╯ 
-  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
+  SHORTCUTS   r Run again                                            esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  4  ╭─ Doctor ───────────────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-24   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close 
+24   SHORTCUTS    r Run again                                            esc Close 
 "
 `;
 
@@ -2334,14 +2334,14 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
   25 more rows the same as the one above
  ╰────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
-  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
+  SHORTCUTS   r Run again                                                                                    esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯ ╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │                                                                                                          │. │ │ 
 39           Rescan                Search             Update all 5                  Untrack               Update           
-40   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close 
+40   SHORTCUTS    r Run again                                                                                    esc Close 
 "
 `;
 
@@ -2367,14 +2367,14 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
   39 more rows the same as the one above
  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
-  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
+  SHORTCUTS   r Run again                                                                                                                                                                    esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 9  All installed 17            │                                                                                                          │ plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan                 Search              Update all 5                                                                                             Untrack                 Update           
-60   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close 
+60   SHORTCUTS    r Run again                                                                                                                                                                    esc Close 
 "
 `;
 
@@ -3300,13 +3300,13 @@ exports[`the gallery draws run window, backed out at 80x24 1`] = `
  │                                                                            │ 
   10 more rows the same as the one above
  ╰──────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯ 
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close
+  SHORTCUTS   y Copy                                                 esc Close
 
 mono:
  1   MACUP   10 BUNDLES            Doctor     System     Settings     Help     ✕   
  4  ╭─ Back out finished ────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
 23  ╰────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯ 
-24   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close 
+24   SHORTCUTS    y Copy                                                 esc Close 
 "
 `;
 
@@ -3328,14 +3328,14 @@ exports[`the gallery draws run window, backed out at 120x40 1`] = `
   23 more rows the same as the one above
  ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close
+  SHORTCUTS   y Copy                                                                                         esc Close
 
 mono:
  1   MACUP   10 BUNDLES                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴─╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────╮ 
 38  ╰────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯────╯ 
 39            Rescan           ! Checked 5 plugins. 4 failed: pnpm…           ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
+40   SHORTCUTS    y Copy                                                                                         esc Close 
 "
 `;
 
@@ -3359,14 +3359,14 @@ exports[`the gallery draws run window, backed out at 200x60 1`] = `
   41 more rows the same as the one above
  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close
+  SHORTCUTS   y Copy                                                                                                                                                                         esc Close
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────────────────────────────────────────────╮ 
 58  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯────────────────────────────────────────────╯ 
 59            Rescan                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                      ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
+60   SHORTCUTS    y Copy                                                                                                                                                                         esc Close 
 "
 `;
 
@@ -4907,12 +4907,12 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
  │  ◐ 1 / 1 ────────────────── Update typescript                              │ 
  │                                                                            │ 
  ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
+  SHORTCUTS                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  4  ╭─ Updating ─────────────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-24   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close 
+24   SHORTCUTS                                                           esc Close 
 "
 `;
 
@@ -4932,14 +4932,14 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────╯ 
          Rescan              Search           Update all 1                Untrack             Update          
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
+  SHORTCUTS                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭────╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │                                                                                                          │  │ │ 
 39           Rescan                Search             Update all 1                  Untrack               Update           
-40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close 
+40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
 
@@ -4959,14 +4959,14 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 1                                                                                           Untrack               Update          
-  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close
+  SHORTCUTS                                                                                                                                                                                  esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴────────┴┴─────────┴╯        ╰┴──────┴┴──╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 1  All installed 4             │                                                                                                          │                                          │ │ 
 59            Rescan                 Search              Update all 1                                                                                             Untrack                 Update           
-60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close 
+60   SHORTCUTS                                                                                                                                                                                   esc Close 
 "
 `;
 
@@ -4986,13 +4986,13 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
  │                                                                            │ 
   9 more rows the same as the one above
  ╰──────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯ 
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close
+  SHORTCUTS   y Copy                                                 esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Doctor     System     Settings     Help     ✕   
  4  ╭─ Update finished ──────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
 23  ╰────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯ 
-24   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close 
+24   SHORTCUTS    y Copy                                                 esc Close 
 "
 `;
 
@@ -5013,7 +5013,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
   24 more rows the same as the one above
  ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────╯ 
          Rescan              Search            Update all                 Untrack             Update          
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close
+  SHORTCUTS   y Copy                                                                                         esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
@@ -5021,7 +5021,7 @@ mono:
  6  │ │  │     updated typescript                                                                                   │. │ │ 
 38  ╰────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────╯ 
 39           Rescan                Search              Update all                   Untrack               Update           
-40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
+40   SHORTCUTS    y Copy                                                                                         esc Close 
 "
 `;
 
@@ -5042,7 +5042,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
   44 more rows the same as the one above
  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
           Rescan               Search             Update all                                                                                            Untrack               Update          
-  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close
+  SHORTCUTS   y Copy                                                                                                                                                                         esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
@@ -5050,7 +5050,7 @@ mono:
  6  │ │   Tracked 1  All installed 4             │     updated typescript                                                                                   │ plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
 58  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
 59            Rescan                 Search               Update all                                                                                              Untrack                 Update           
-60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
+60   SHORTCUTS    y Copy                                                                                                                                                                         esc Close 
 "
 `;
 

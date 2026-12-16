@@ -68,7 +68,9 @@ export function spinner(io: TerminalIO = {}): Spinner {
       clearInterval(timer);
       signals.off('exit', showCursor);
       // An empty line clears the spinner and leaves nothing in its place.
-      output.write(line === '' ? `${CLEAR_LINE}${SHOW_CURSOR}` : `${CLEAR_LINE}${line}\n${SHOW_CURSOR}`);
+      output.write(
+        line === '' ? `${CLEAR_LINE}${SHOW_CURSOR}` : `${CLEAR_LINE}${line}\n${SHOW_CURSOR}`,
+      );
     },
   };
 }

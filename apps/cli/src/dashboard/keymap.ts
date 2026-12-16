@@ -1529,6 +1529,18 @@ export function hints(mode: Mode): readonly KeyHint[] {
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   );
   const shown = new Set<string>(own.map((h) => h.key));
+  // With no window or menu open, a key that a button in the Actions row or
+  // the top bar shows is left out, so the bar names only what nothing else does.
+  if (mode.modal === undefined)
+    for (const k of [
+      ...Object.values(BUTTON_KEYS),
+      ...Object.values(WINDOW_KEYS),
+      INFO_KEY,
+      BUNDLES_KEY,
+      'r',
+      'q',
+    ])
+      shown.add(altCap(k));
   return [
     ...own,
     ...hinted.flatMap(({ hint }) => {

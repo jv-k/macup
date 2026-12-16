@@ -361,7 +361,7 @@ export async function planBackout(
   if (bundle === undefined) {
     if (unresolved !== undefined) throw unresolved;
     throw new ErrUsage(
-      `bundle "${ref}" is not adopted here: it is not under bundles: in the applist, and state.yaml has no last-known set for it.`,
+      `bundle "${ref}" is not tracked on this Mac, and macup has no record of installing it.`,
     );
   }
   const lastKnown = known?.lastKnown.packages ?? [];

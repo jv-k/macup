@@ -264,8 +264,8 @@ export async function runPluginsToggle(
     const shown = changed.join(', ');
     print(
       dryRun
-        ? info(`[dry-run] would ${verb} ${shown} in ${applistPath}`)
-        : success(`${verb === 'disable' ? 'Disabled' : 'Enabled'} ${shown} in ${applistPath}`),
+        ? info(`[dry-run] would ${verb} ${shown}`)
+        : success(`${verb === 'disable' ? 'Disabled' : 'Enabled'} ${shown}`),
     );
     print(
       trace(`plugins.disabled: ${disabled.length > 0 ? `[${disabled.join(', ')}]` : '(none)'}`),

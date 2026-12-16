@@ -115,11 +115,13 @@ function renderCatalog(entries: readonly CatalogEntry[], color: boolean): string
   const sourceW = Math.max(6, ...entries.map((e) => sourceLabel(e.source).length)) + 2;
   const lines = [
     `  ${logui.header('bundles', entries.length, color)}`,
-    p.muted(`    ${pad('bundle', nameW)}${pad('source', sourceW)}applist`),
+    p.muted(`    ${pad('Bundle', nameW)}${pad('Source', sourceW)}Status`),
   ];
   for (const [i, e] of entries.entries()) {
     const name = e.shadowed ? p.muted(pad(e.name, nameW)) : pad(e.name, nameW);
-    const state = e.adopted ? p.good(`${logui.GLYPHS.success} adopted`) : p.muted('-');
+    const state = e.adopted
+      ? p.good(`${logui.GLYPHS.success} Tracked`)
+      : p.muted(`${logui.GLYPHS.unmarked} Not tracked`);
     lines.push(`    ${name}${p.muted(pad(sourceLabel(e.source), sourceW))}${state}`);
     if (e.shadowed) {
       const winner = entries.slice(0, i).find((w) => w.name === e.name && !w.shadowed);
@@ -133,7 +135,14 @@ function renderCatalog(entries: readonly CatalogEntry[], color: boolean): string
   const shadowed = entries.filter((e) => e.shadowed).length;
   lines.push('');
   lines.push(
-    `  ${p.bold(plural(entries.length, 'bundle'))}, ${adopted} adopted, ${shadowed} shadowed`,
+    // A zero count says nothing, so only the counts that hold a bundle show.
+    [
+      p.bold(plural(entries.length, 'bundle')),
+      ...(adopted > 0 ? [`${adopted} tracked`] : []),
+      ...(shadowed > 0 ? [`${shadowed} shadowed`] : []),
+    ]
+      .join(', ')
+      .replace(/^/, '  '),
   );
   return lines.join('\n');
 }

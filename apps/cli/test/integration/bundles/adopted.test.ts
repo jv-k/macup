@@ -202,7 +202,7 @@ describe('openAdoptedSet', () => {
 
     expect(
       ['jq', 'git', 'curl', 'wget'].map((name) => keepReasonOf(others, formula(name))),
-    ).toEqual(['tracked in the applist', 'claimed by b', 'not installed by macup', undefined]);
+    ).toEqual(['tracked', 'claimed by b', 'not installed by macup', undefined]);
   });
 
   it('finds the last-known set and the adopted entry by the first spelling that has one', async () => {

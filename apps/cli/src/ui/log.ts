@@ -341,7 +341,7 @@ export const capital = (text: string): string => `${text.charAt(0).toUpperCase()
 
 /** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
 export function trackedLegend(): string {
-  return `  ${paint().muted(`${GLYPHS.bullet} Tracked in applist.yaml`)}`;
+  return `  ${paint().muted(`${GLYPHS.bullet} Tracked`)}`;
 }
 
 // ── Per-package progress counter ────────────────────────────────

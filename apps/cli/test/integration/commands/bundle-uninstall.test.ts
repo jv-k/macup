@@ -104,7 +104,7 @@ describe('bundle uninstall (#348)', () => {
 
     expect(r.code).toBe(0);
     expect(r.stdout).toContain('  ℹ brew      iterm2 (cask)   planned');
-    expect(r.stdout).toMatch(/• brew {6}wget \(formula\) {2}kept\n\s+→ tracked in the applist/);
+    expect(r.stdout).toMatch(/• brew {6}wget \(formula\) {2}kept\n\s+→ tracked$/m);
     expect(r.stdout).toContain('appstore uninstall would run each command above as root');
     expect(machine.calls.filter((c) => c.startsWith('sudo'))).toEqual([]);
     expect(await cli.stateOnDisk()).toEqual(before);

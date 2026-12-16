@@ -93,17 +93,16 @@ export function applistEffect(
 ): string {
   if (plan.source.kind === 'path') {
     return logui.warning(
-      `untracked: ${plan.ref} is a local path, so the applist does not adopt it. Name the bundle by name, URL or GitHub spec to track it.`,
+      `untracked: ${plan.ref} is a local path, so macup does not track it. Name the bundle by name, URL or GitHub spec to track it.`,
     );
   }
   if (!plan.track || plan.portable === undefined) {
-    return logui.info(`untracked: --no-track leaves bundles: in ${applistPath} as it is`);
+    return logui.info('untracked: --no-track leaves your tracked bundles as they are');
   }
-  if (plan.dryRun)
-    return logui.info(`would track ${plan.portable} under bundles: in ${applistPath}`);
+  if (plan.dryRun) return logui.info(`would track ${plan.portable}`);
   return adopted
-    ? logui.info(`tracked: ${plan.portable} is under bundles: in ${applistPath}`)
-    : logui.info(`untracked: ${plan.portable} is not under bundles: in ${applistPath}`);
+    ? logui.info(`tracked: ${plan.portable}`)
+    : logui.info(`untracked: ${plan.portable} is not one of your tracked bundles`);
 }
 
 /** A package's name, with its kind for a plugin with subtypes: `iterm2 (cask)`. */

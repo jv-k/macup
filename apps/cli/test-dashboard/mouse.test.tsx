@@ -65,10 +65,10 @@ describe('the mouse', () => {
     }
   });
 
-  it("runs a hint's key on a click, and closes the help on a click outside it", async () => {
+  it('opens the help from the top bar on a click, and closes it on a click outside it', async () => {
     const view = await onBrew();
     try {
-      const help = locate(view, '? Help');
+      const help = locate(view, 'Help');
       await gesture(view, (m) => m.click(help.x, help.y));
       // The help takes the package card, and its title says so.
       expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);

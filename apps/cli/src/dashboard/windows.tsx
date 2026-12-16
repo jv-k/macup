@@ -434,13 +434,22 @@ function LinesWindow({
   );
   // The rows between the folder tabs and the Actions row, the shadow's row
   // off. A window taller than that, centred, would cover the tabs and cut
-  // their labels, so it first gives up its gaps, then its blank lines, and
-  // then sits just under the tabs.
+  // their labels, so it first gives up its gaps, then its blank lines, then
+  // its section headings, and sits just under the tabs.
   const room = screen.height - CLEAR_TOP - ACTIONS_ROWS - HINT_ROWS - SHADOW_OFFSET_ROWS;
   const gap = lines.length + 2 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
+  const filled = (ls: readonly ViewLine[]) =>
+    ls.filter((line) => line.some((run) => run.text.trim() !== ''));
+  // Still too tall, it drops its section headings too: each row still names
+  // what it sets, such as a plugin or Theme.
+  const unheaded = (ls: readonly ViewLine[]) =>
+    ls.filter((line) => !(line.length === 1 && line[0]?.role === 'section'));
+  const compact = filled(lines);
   const shown =
     gap === 0 && lines.length + WINDOW_BORDER > room
-      ? lines.filter((line) => line.some((run) => run.text.trim() !== ''))
+      ? compact.length + WINDOW_BORDER > room
+        ? unheaded(compact)
+        : compact
       : lines;
   const centred = contentBox(
     Math.min(innerCells(smallWindowWidth(screen.width)), widest),

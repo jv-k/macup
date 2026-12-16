@@ -30,7 +30,7 @@ exports[`bundles tab lists each bundle with its source, counts and status, besid
  │                                                                                                                       │ │                                                                          │ 
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+r Check                                                                           alt+q Quit 
 "
 `;
 
@@ -64,6 +64,6 @@ exports[`bundles tab moves the cursor into the card on Enter, opens the Actions 
  │                                                             │ │                                                    │ 
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+, Settings         alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+r Check           alt+q Quit 
 "
 `;

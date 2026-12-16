@@ -56,7 +56,8 @@ describe('the Settings window', () => {
     const view = await renderDashboard(140, 40);
     try {
       await view.answer();
-      expect(hintLine(view)).toContain('alt+, Settings');
+      // The top bar's Settings button names the window, so the bar does not.
+      expect(hintLine(view)).not.toContain('alt+, Settings');
       await settingsOnPip(view);
       expect(frame(view)).toContain('─ Settings ─');
       expect(settingOf(view, 'pip')).toContain(`${GLYPHS.cursor} pip`);
@@ -196,7 +197,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
     const view = await renderDashboard(140, 40);
     try {
       await settingsOnPreference(view, 1);
-      expect(rowOf(view, 'Pill style')).toMatch(/● auto .*default/);
+      expect(rowOf(view, 'Pill style')).toMatch(/● auto +○ round +○ square *$/);
       expect(frame(view)).toContain(GLYPHS.pillLeft);
 
       await stepRight(view);
@@ -206,7 +207,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
       expect(frame(view)).not.toContain(GLYPHS.pillLeft);
 
       await view.press(() => view.mockInput.pressArrow('down'));
-      expect(rowOf(view, 'Notify')).toMatch(/● Off .*default/);
+      expect(rowOf(view, 'Notify')).toMatch(/○ On +● Off *$/);
       await stepRight(view);
       expect(rowOf(view, 'Notify')).toMatch(/● On +○ Off *$/);
       expect(parse(await view.applist())).toMatchObject({ notify: true });
@@ -221,7 +222,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
     const view = await renderDashboard(140, 40);
     try {
       await settingsOnPreference(view, 0);
-      expect(rowOf(view, 'Theme')).toContain('Monokai Modern →  default');
+      expect(rowOf(view, 'Theme')).toMatch(/Monokai Modern → *$/);
 
       await stepRight(view);
       expect(rowOf(view, 'Theme')).toMatch(/Monokai Classic → *$/);
@@ -279,11 +280,11 @@ describe('the Appearance and Notifications sections (#698)', () => {
   // Catches a failed write that the window shows as done, or a theme left
   // on screen that the applist does not hold.
   it.each([
-    { row: 0, label: 'Theme', before: 'Monokai Modern →  default', options: {} },
+    { row: 0, label: 'Theme', before: 'Monokai Modern →', options: {} },
     {
       row: 0,
       label: 'Theme',
-      before: 'Monokai Modern →  default',
+      before: 'Monokai Modern →',
       options: { themeFromFlag: true },
     },
     { row: 1, label: 'Pill style', before: '● auto', options: {} },

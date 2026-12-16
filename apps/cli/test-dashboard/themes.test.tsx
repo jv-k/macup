@@ -9,8 +9,8 @@ import { parse } from 'yaml';
 import { THEME_FLASH_MS } from '../src/dashboard/layout';
 import { APPLIST, type View, pressAlt, renderDashboard } from './harness';
 
-/** The colour the hint line draws q's key in, which follows the theme. */
-const keyInk = (view: View): string | undefined => view.styleOf('q Quit')[0]?.fg;
+/** The colour the hint line draws c's key in, which follows the theme. */
+const keyInk = (view: View): string | undefined => view.styleOf('c Theme')[0]?.fg;
 
 /** What the applist says once every save has landed: its `ui.theme`, or the text untouched. */
 async function saved(view: View): Promise<string> {

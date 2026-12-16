@@ -8,7 +8,14 @@
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
-import { BUNDLED, type RenderOptions, gesture, locate, renderDashboard } from './harness';
+import {
+  BUNDLED,
+  type RenderOptions,
+  type View,
+  gesture,
+  locate,
+  renderDashboard,
+} from './harness';
 
 /** One flow: what it starts from, the text clicked at each step, and what shows it worked. */
 interface Flow {
@@ -24,19 +31,19 @@ interface Flow {
 const FLOWS: readonly Flow[] = [
   {
     name: 'finds an outdated package and updates it',
-    clicks: ['typescript', 'alt+u Update'],
+    clicks: ['typescript', 'button:Update'],
     shows: /✔ Updated: typescript/,
   },
   {
     name: 'tracks a package from the full list',
-    clicks: ['All installed', 'jq', 'alt+t Track'],
+    clicks: ['All installed', 'jq', 'button:Track'],
     // The run window says what the track did (layout H).
     shows: /✔ Tracked: jq \(brew formulas\)/,
     applist: 'formulas: [ git, ripgrep, jq ]',
   },
   {
     name: 'untracks one',
-    clicks: ['ripgrep', 'alt+t Untrack', 'y Untrack'],
+    clicks: ['ripgrep', 'button:Untrack', 'y Untrack'],
     shows: /─ Untrack finished ─/,
     applist: 'formulas: [ git ]',
   },
@@ -59,13 +66,29 @@ const FLOWS: readonly Flow[] = [
   },
 ];
 
+/**
+ * The cell where the Actions row's button `label` starts: the row above the
+ * shortcuts bar, where a label stands alone between runs of spaces, so
+ * Update does not match Update all.
+ */
+function button(view: View, label: string): { x: number; y: number } {
+  const lines = view
+    .captureCharFrame()
+    .split('\n')
+    .filter((line) => line.trim() !== '');
+  const y = lines.length - 2;
+  const at = new RegExp(`(?<= {2})${label}(?= {2}|$)`).exec(lines[y] ?? '');
+  if (at === null) throw new Error(`The Actions row has no ${label} button`);
+  return { x: at.index, y };
+}
+
 describe('the flows, from the screen alone', () => {
   it.each(FLOWS)('$name', async ({ options, clicks, shows, applist }) => {
     const view = await renderDashboard(120, 40, options);
     try {
       await view.answer();
       for (const text of clicks) {
-        const at = locate(view, text);
+        const at = text.startsWith('button:') ? button(view, text.slice(7)) : locate(view, text);
         await gesture(view, (m) => m.click(at.x, at.y));
         await view.answer();
       }

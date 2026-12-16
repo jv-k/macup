@@ -657,6 +657,25 @@ export const INFO_KEY = 'I';
 /** The key that opens the BUNDLES tab with Alt (layout H). */
 export const BUNDLES_KEY = 'b';
 
+/**
+ * The keys a held Alt shows as caps on the screen: the Actions row's buttons,
+ * the Display card's controls, the top bar's windows and the INFO and BUNDLES
+ * tabs. Rescan, Refresh's menu, Search, Output and Quit have no cap, so the
+ * shortcuts bar keeps theirs.
+ */
+const CAPPED_KEYS: readonly string[] = [
+  BUTTON_KEYS.update,
+  BUTTON_KEYS.updateAll,
+  BUTTON_KEYS.track,
+  BUTTON_KEYS.install,
+  BUTTON_KEYS.backOut,
+  BUTTON_KEYS.view,
+  BUTTON_KEYS.subtype,
+  ...Object.values(WINDOW_KEYS),
+  INFO_KEY,
+  BUNDLES_KEY,
+];
+
 /** The keys that open a tab by its place in the bar with Alt, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -1529,6 +1548,10 @@ export function hints(mode: Mode): readonly KeyHint[] {
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   );
   const shown = new Set<string>(own.map((h) => h.key));
+  // With no window or menu open, the bar leaves out each key that a button,
+  // tab or control shows as a cap while Alt is held, so it names only what
+  // nothing else on the screen does.
+  if (mode.modal === undefined) for (const k of CAPPED_KEYS) shown.add(altCap(k));
   return [
     ...own,
     ...hinted.flatMap(({ hint }) => {

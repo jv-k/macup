@@ -64,14 +64,14 @@ describe('the package card (layout H)', () => {
 
   // Catches alt+e that steps nothing, a subtype told by the row's key rather
   // than its field, a step that drops the filter or leaves the cursor where
-  // it was, and a key the hint line does not name.
+  // it was, and a hint that repeats the key the control shows with Alt held.
   it('steps the subtype control on alt+e, keeps the filter and puts the cursor on the first row', async () => {
     const view = await renderDashboard(200, 30);
     try {
       await openTab(view, TAB.brew);
       await typeText(view, 'i');
       await view.press(() => view.mockInput.pressArrow('down'));
-      expect(view.captureCharFrame()).toContain('alt+e Subtype');
+      expect(view.captureCharFrame()).not.toContain('alt+e Subtype');
 
       await pressAlt(view, 'e');
       expect(bottomEdge(view)).toContain(' 1 / 2 ');

@@ -134,3 +134,5 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0104](0104-a-plugin-may-clean-its-caches-after-an-update-behind-one-setting.md) | A plugin may clean its caches after an update, behind one setting | accepted |
 | [0105](0105-macup-remnants-moves-app-remnants-to-the-trash.md) | `macup remnants` moves app remnants to the Trash | accepted |
 | [0106](0106-a-dry-run-store-writes-nothing.md) | A dry-run store writes nothing | accepted |
+| [0107](0107-a-query-spinner-leaves-no-line-when-it-succeeds.md) | A query spinner leaves no line when it succeeds | accepted |
+| [0108](0108-the-shortcuts-bar-leaves-out-keys-a-cap-shows.md) | The shortcuts bar leaves out keys a cap shows | accepted |

@@ -97,7 +97,7 @@ describe('bundles tab', () => {
       await view.press(() => view.mockInput.pressArrow('down'));
       await view.press(() => view.mockInput.pressEnter());
       const menu = view.captureCharFrame();
-      expect(menu).toContain('Actions for: ripgrep');
+      expect(menu).toContain('Actions for ripgrep');
       expect(menu).toContain('Reinstall');
       expect(menu).not.toMatch(/│ +Info +│/);
       await view.pressEscape();
@@ -135,7 +135,7 @@ describe('bundles tab', () => {
         expect(frame).toMatch(/❯ +git /);
         // The Actions menu floats on the card's layer, so the card steps aside under it.
         await view.press(() => view.mockInput.pressEnter());
-        expect(view.captureCharFrame()).toContain('Actions for: git');
+        expect(view.captureCharFrame()).toContain('Actions for git');
         expect(view.captureCharFrame()).not.toContain('─ Info stack ─');
         await view.pressEscape();
         expect(view.captureCharFrame()).toBe(frame);

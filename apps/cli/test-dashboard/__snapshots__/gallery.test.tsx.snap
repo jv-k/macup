@@ -655,7 +655,7 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
  │ │  Tracked 9  All installed 17    ! Checked 5 plugins. 4 failed: pnpm… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                   Plugin    Installed  Latest     State           │ 
- │ ❯   git               ╭─ Actions for: git ─  ✕  ─╮43.0     ↓ Outdated      │ 
+ │ ❯   git               ╭─ Actions for git ──  ✕  ─╮43.0     ↓ Outdated      │ 
  │     ripgrep           │   Update 1 package       │         ✔ Current       │ 
  │     iterm2            │   Untrack 1 package      │         • Not installed │ 
  │     typescript        │   Show the info          │4.0      ↓ Outdated      │ 
@@ -673,7 +673,7 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Doctor     System     Settings     Help     ✕   
  6  │ │   Tracked 9  All installed 17     ! Checked 5 plugins. 4 failed: pnpm… │ │ 
- 9  │ ❯   git               ╭─ Actions for: git ─ ⟨✕⟩ ─╮43.0     ↓ Outdated      │ 
+ 9  │ ❯   git               ╭─ Actions for git ── ⟨✕⟩ ─╮43.0     ↓ Outdated      │ 
 23         Rescan         Update all 5            Untrack           Update         
 24   SHORTCUTS                               esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -696,7 +696,7 @@ exports[`the gallery draws actions menu at 120x40 1`] = `
  │     Xcode                                              xcode     15.2 →                 15.4       ↓ Outdated      │ 
  │     Command Line Tools                                 xcode     15.0.0.0.1.1694021235             ✔ Current       │ 
  │     macOS Sequoia 15.4-24E5228e                        system                                      ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1           ╭─ Actions for: git ─  ✕  ─╮                             ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ──  ✕  ─╮                             ↓ Outdated      │ 
  │                                           │   Update 1 package       │                                             │ 
  │                                           │   Untrack 1 package      │                                             │ 
  │                                           │   Show the info          │                                             │ 
@@ -712,7 +712,7 @@ exports[`the gallery draws actions menu at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-17  │     Safari17.5-20H30SafariSeed1           ╭─ Actions for: git ─ ⟨✕⟩ ─╮                             ↓ Outdated      │ 
+17  │     Safari17.5-20H30SafariSeed1           ╭─ Actions for git ── ⟨✕⟩ ─╮                             ↓ Outdated      │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS                                                                       esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -738,7 +738,7 @@ exports[`the gallery draws actions menu at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1                                                                                                        system                                      ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   8 more rows the same as the one above
- │                                                                                   ╭─ Actions for: git ─  ✕  ─╮                                                                                     │ 
+ │                                                                                   ╭─ Actions for git ──  ✕  ─╮                                                                                     │ 
  │                                                                                   │   Update 1 package       │                                                                                     │ 
  │                                                                                   │   Untrack 1 package      │                                                                                     │ 
  │                                                                                   │   Show the info          │                                                                                     │ 
@@ -754,7 +754,7 @@ exports[`the gallery draws actions menu at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                           Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                             ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-27  │                                                                                   ╭─ Actions for: git ─ ⟨✕⟩ ─╮                                                                                     │ 
+27  │                                                                                   ╭─ Actions for git ── ⟨✕⟩ ─╮                                                                                     │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                       esc Close  ↑↓ Move  enter Run  q Quit 
 "
@@ -3348,9 +3348,9 @@ exports[`the gallery draws run window, backed out at 200x60 1`] = `
  │     Bundle                                 │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │                                            │ 
  │     base                                   │                                                                                                          │bundles/team.yaml                           │ 
  │     cli                                    │   ✔ Removed: fd                                                                                          │                                            │ 
- │     cli-essentials                         │     Kept: curl                                                                                           │        Latest     Tracked  Status          │ 
- │     design                                 │     not installed by macup                                                                               │rmulas                      ✔ Current       │ 
- │     editors                                │     Kept: wget                                                                                           │rmulas                      • Not installed │ 
+ │     cli-essentials                         │     Kept: curl                                                                                           │  Target         Installed  Status          │ 
+ │     design                                 │     not installed by macup                                                                               │  brew formulas  8.0.0      ✔ Current       │ 
+ │     editors                                │     Kept: wget                                                                                           │  brew formulas             • Not installed │ 
  │     editors                                │     not installed by macup                                                                               │                                            │ 
  │     stack                                  │                                                                                                          │                                            │ 
  │ ❯   team                                   │                                                                                                          │                                            │ 

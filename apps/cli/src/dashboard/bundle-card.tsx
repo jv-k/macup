@@ -170,7 +170,15 @@ export function BundleCard({
 }): ReactNode {
   const facts = factLines(row, width, docked);
   const page = bundleCardPage(row, rows, width, docked);
-  const columns = fitColumns(PACKAGE_COLUMNS, PACKAGE_DROP, width);
+  // A column with nothing in it for any package, such as Latest before a
+  // bundle is installed, is left out, so the card shows only what it knows.
+  const filled = PACKAGE_COLUMNS.filter(
+    (c) =>
+      c.id === 'name' ||
+      c.id === 'state' ||
+      row.packages.some((pkg) => packageCell(pkg, tracked.has(pkg.key), c.id)[0] !== ''),
+  );
+  const columns = fitColumns(filled, PACKAGE_DROP, width);
   return (
     <box width={width} height={rows} flexDirection="column" flexShrink={0}>
       {facts.slice(0, rows).map((fact, i) => (

@@ -482,7 +482,7 @@ describe('the Actions menu and the Update all dialog', () => {
         if (what === 'menu') await view.press(() => view.mockInput.pressEnter());
         else await pressAlt(view, 'U');
         const frame = view.captureCharFrame();
-        const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
+        const title = titled(what === 'menu' ? 'Actions for git' : 'Update all');
         // The table stays drawn under the window.
         expect(frame).toContain('All installed');
         expect(frame).toContain('Failed');

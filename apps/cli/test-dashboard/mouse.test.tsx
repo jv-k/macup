@@ -172,13 +172,13 @@ describe('the mouse', () => {
       await view.answer();
       await view.press(() => view.mockInput.pressEnter());
       const menu = view.captureCharFrame();
-      expect(menu).toContain('Actions for: git');
+      expect(menu).toContain('Actions for git');
       expect(menu).toContain('Update 1 package');
 
       // A click on the menu's own border keeps it open.
-      const title = locate(view, 'Actions for: git');
+      const title = locate(view, 'Actions for git');
       await gesture(view, (m) => m.click(title.x, title.y));
-      expect(view.captureCharFrame()).toContain('Actions for: git');
+      expect(view.captureCharFrame()).toContain('Actions for git');
 
       // A click on Untrack asks first, as t does.
       const untrack = locate(view, 'Untrack 1 package');

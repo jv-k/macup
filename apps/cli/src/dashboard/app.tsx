@@ -2720,8 +2720,8 @@ export function Dashboard({
         <ActionsMenu
           title={
             marks.marked.size > 0 && !onBundles
-              ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
-              : `Actions for: ${targets()[0]?.name ?? ''}`
+              ? `Actions for ${marks.marked.size} ${marks.marked.size === 1 ? 'package' : 'packages'}`
+              : `Actions for ${targets()[0]?.name ?? ''}`
           }
           entries={entries}
           keyOf={(entry) => actionKey(entry.id)}

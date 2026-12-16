@@ -366,7 +366,7 @@ describe('bigWindowBox', () => {
 describe('windowTitleCells', () => {
   // Catches a window as wide as its title alone, so the `✕` in its top edge
   // covers the title's end: `╭─ title ─  ✕  ─╮` must fit.
-  it.each(['Actions for: @typescript-eslint/eslint-plugin', 'Update all', 'Info git'])(
+  it.each(['Actions for @typescript-eslint/eslint-plugin', 'Update all', 'Info git'])(
     'leaves %s clear of the close button',
     (title) => {
       const box = contentBox(windowTitleCells(title), 1, { width: 200, height: 40 });

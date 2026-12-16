@@ -99,11 +99,13 @@ export async function runDoctor(deps: CliDeps): Promise<void> {
   const report = await runDoctorChecks(buildCheckDeps(deps));
   // A pipe has no width of its own (nor does a disabled wrap dial), so the
   // box fits a classic 80 columns there rather than run one row out across
-  // every backend.
-  const width = terminalColumns() || PIPED_COLUMNS;
+  // every backend. The details wrap only in a terminal: piped, a path stays
+  // whole on its line for a script to read.
+  const columns = terminalColumns();
+  const width = columns || PIPED_COLUMNS;
   // The document is the report as it stands, stable enough to assert on in a script.
   if (isJsonOutput()) printDocument(report);
-  else print(renderText(report, { width }));
+  else print(renderText(report, { width, ...(columns ? { wrap: columns } : {}) }));
   process.exitCode = exitCodeFor(report);
 }
 

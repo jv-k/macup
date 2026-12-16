@@ -144,6 +144,8 @@ const MIN_DETAIL_CELLS = 24;
 export interface RenderTextOptions {
   /** The terminal's columns, which the system box fits. Omitted, the box takes its natural width. */
   readonly width?: number;
+  /** The terminal's columns, which a long detail wraps to. Omitted, as in a pipe, each detail stays on one line, so a script reads a path whole. */
+  readonly wrap?: number;
 }
 
 /** The human report: the system box, when the report has its facts, then the sections and the summary. */
@@ -163,7 +165,7 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
       if (!r.detail) {
         lines.push(head.trimEnd());
       } else {
-        const room = opts.width === undefined ? Number.POSITIVE_INFINITY : opts.width - lead;
+        const room = opts.wrap === undefined ? Number.POSITIVE_INFINITY : opts.wrap - lead;
         const [first = '', ...more] =
           room >= MIN_DETAIL_CELLS && visualWidth(r.detail) > room
             ? wrapAnsiToWidth(r.detail, room, { hard: true })

@@ -7,7 +7,7 @@
 
 import semver from 'semver';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs, searchOutput } from '../src/plugins/helpers';
 import { INSTALL_HINTS } from '../src/plugins/install-hints';
 import type {
   InfoCommand,
@@ -17,6 +17,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  SearchResult,
   UninstallOptions,
 } from '../src/plugins/types';
 
@@ -149,6 +150,12 @@ function cargoInstallArgs(ref: PackageRef): readonly [string, readonly string[]]
   return [CARGO, ['install', ref.name]];
 }
 
+/** How many crates a search asks crates.io for, which allows at most 100. */
+const SEARCH_LIMIT = 20;
+
+/** One crate in `cargo search` output: `name = "version"`, then `# description` when it has one. */
+const CRATE_LINE = /^([A-Za-z0-9_-]+) = "[^"]*"(?:\s+#\s*(.*\S))?$/;
+
 const cargo: Plugin = {
   manifest: {
     id: 'cargo',
@@ -172,6 +179,26 @@ const cargo: Plugin = {
 
   async list(ctx: PluginContext, opts: ListOptions): Promise<PackageStatus[]> {
     return fetchStatus(ctx, opts.onlyOutdated ?? false);
+  },
+
+  /**
+   * crates.io's hits (#778, ADR 0107). `cargo search` has no JSON, so each
+   * `name = "version"    # description` line is one crate, and any other line,
+   * such as the closing `... and 412 crates more`, is not.
+   */
+  async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {
+    const result = await ctx.exec.run('cargo', ['search', query, '--limit', String(SEARCH_LIMIT)], {
+      signal: ctx.signal,
+      kind: 'query',
+    });
+    return searchOutput(result)
+      .split('\n')
+      .flatMap((line): SearchResult[] => {
+        const hit = CRATE_LINE.exec(line.trim());
+        if (hit === null) return [];
+        const [, name = '', description] = hit;
+        return description ? [{ name, description }] : [{ name }];
+      });
   },
 
   async install(

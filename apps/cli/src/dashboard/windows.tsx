@@ -289,6 +289,7 @@ export function PagerWindow({
   following,
   status,
   button,
+  counted = true,
   colors,
   onClose,
   onScroll,
@@ -298,6 +299,8 @@ export function PagerWindow({
   screen: Screen;
   title: string;
   head?: readonly ViewLine[];
+  /** Whether the bottom edge says where the view is: not while the lines are still loading. */
+  counted?: boolean;
   lines: readonly ViewLine[];
   top: number;
   following: boolean;
@@ -315,7 +318,7 @@ export function PagerWindow({
   const last = Math.max(0, lines.length - rows);
   const first = following ? last : Math.min(top, last);
   const buttonCells = button === undefined ? 0 : button.cells + CONTROL_GAP;
-  const place = placeText(first, rows, lines.length, inner - buttonCells, following);
+  const place = counted ? placeText(first, rows, lines.length, inner - buttonCells, following) : '';
   const lead = status.glyph === undefined ? '' : `${status.glyph}${spaces(GLYPH_GAP)}`;
   const at = status.lead === undefined ? '' : `${status.lead}${spaces(CONTROL_GAP)}`;
   const barCells = status.progress === undefined ? 0 : progressCells(inner);

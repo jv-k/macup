@@ -2040,6 +2040,8 @@ export function Dashboard({
       following={following && !runDone}
       status={status}
       button={button}
+      // The Doctor's one Checking line is no page to count yet.
+      counted={!(shownWindow === 'doctor' && doctorState.step === 'running')}
       colors={theme}
       onClose={closeWindow}
       {...pagerMouse}

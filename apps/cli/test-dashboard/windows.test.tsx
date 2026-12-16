@@ -132,7 +132,8 @@ describe('the floating windows', () => {
 
   // Catches checks that lose their group or their fix, a detail line drawn
   // anywhere but between the message and the fix under the message's column,
-  // and an r that does not run them again.
+  // an r that does not run them again, and a Checking line counted as a
+  // page or offered scroll keys while nothing scrolls.
   it('groups the doctor checks under a rule that counts them, and r runs them again', async () => {
     const view = await renderDashboard(120, 40);
     try {
@@ -160,7 +161,11 @@ describe('the floating windows', () => {
 
       view.hold();
       await pressKey(view, 'r');
-      expect(view.captureCharFrame()).toMatch(/◐ Checking/);
+      const checking = view.captureCharFrame();
+      expect(checking).toMatch(/◐ Checking/);
+      // One Checking line is no page to count, and nothing to scroll.
+      expect(checking).not.toContain('Lines 1');
+      expect(checking).not.toContain('Scroll');
       await view.answer();
       expect(view.captureCharFrame()).toBe(report);
     } finally {

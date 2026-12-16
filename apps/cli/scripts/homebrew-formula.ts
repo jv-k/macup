@@ -9,6 +9,11 @@
 // version from the GitHub release URL, and `brew audit --strict` calls a
 // `version` line redundant, so the formula has none.
 //
+// `depends_on macos: :ventura` is the binary's own floor: `bun build --compile`
+// declares macOS 13.0 (LC_BUILD_VERSION minos 13.0), so brew refuses an older
+// macOS rather than install a binary that fails at its first run. It moves when
+// the Bun that CI builds with moves its floor.
+//
 // This file is the formula's source of truth. The release workflow renders it
 // with the release's version and checksums and writes the result to
 // `Formula/macup.rb` in jv-k/homebrew-tap, so a release needs no hand edit.
@@ -62,7 +67,7 @@ class Macup < Formula
     sha256 "${sha256X64}"
   end
 
-  depends_on :macos
+  depends_on macos: :ventura
 
   def install
     bin.install Dir["macup-darwin-*"].first => "macup"

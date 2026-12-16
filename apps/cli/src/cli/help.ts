@@ -36,12 +36,16 @@ export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
   { label: 'macup brew skip legacy-dep', desc: 'Skip from future updates' },
 ];
 
+/** What macup is, as `--help` and `--version` both say it. */
+const DESCRIPTION =
+  'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.';
+
 /** `--version`: the version with the logo, rather than citty's bare unstyled default. */
 export function printVersionSplash(deps: CliDeps): void {
   logui.print(
     logui.splashBlock({
       version: getVersionLabel(),
-      description: 'A CLI tool for tracking and updating apps + packages on macOS.',
+      description: DESCRIPTION,
       author: 'John Valai <git@jvk.to>',
       homepage: 'https://github.com/jv-k/macup',
       color: deps.color,
@@ -64,8 +68,7 @@ export function buildHelp(deps: CliDeps): string {
   say(
     logui.splashBlock({
       version: getVersionLabel(),
-      description:
-        'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.',
+      description: DESCRIPTION,
       author: 'John Valai <git@jvk.to>',
       homepage: 'https://github.com/jv-k/macup',
       color,

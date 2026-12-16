@@ -27,8 +27,9 @@ import type { CommandDef } from 'citty';
 import { renderUsage, runCommand } from 'citty';
 import consola from 'consola';
 import { MacupError } from '../errors';
-import { print, printErr } from '../ui/log';
+import { print, printErr, terminalColumns } from '../ui/log';
 import { paint } from '../ui/theme';
+import { visualWidth, wrapAnsiToWidth } from '../ui/width';
 import { reportMacupError } from './error-boundary';
 
 type Resolvable<T> = T | Promise<T> | (() => T) | (() => Promise<T>);
@@ -110,7 +111,30 @@ async function printUsage(cmd: CommandDef, rawArgs: readonly string[]): Promise<
   const text = usage
     .replace(/[ \t]+$/gm, '')
     .replace(/`([^`]+)`/g, (_, code: string) => accent(code));
-  print(`${text}\n`);
+  const width = terminalColumns();
+  const lines = width === undefined ? [text] : text.split('\n').map((l) => fitUsageLine(l, width));
+  print(`${lines.join('\n')}\n`);
+}
+
+/** The fewest cells a usage line's text wraps into: narrower, the terminal wraps it. */
+const MIN_USAGE_CELLS = 24;
+
+/**
+ * One line of citty's usage, wrapped at `width` so no word breaks at the
+ * terminal's edge. A row of a label then its text, two spaces or more
+ * apart, hangs its text under itself; any other line under its own indent.
+ */
+export function fitUsageLine(line: string, width: number): string {
+  if (visualWidth(line) <= width) return line;
+  const row = /^(\s*\S.*?\S {2,})(\S.*)$/.exec(line);
+  const head = row?.[1] ?? /^\s*/.exec(line)?.[0] ?? '';
+  const body = row?.[2] ?? line.slice(head.length);
+  const room = width - visualWidth(head);
+  if (room < MIN_USAGE_CELLS) return line;
+  const indent = ' '.repeat(visualWidth(head));
+  return wrapAnsiToWidth(body, room)
+    .map((part, i) => `${i === 0 ? head : indent}${part.trimEnd()}`)
+    .join('\n');
 }
 
 /**

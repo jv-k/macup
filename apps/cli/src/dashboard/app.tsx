@@ -2576,8 +2576,8 @@ export function Dashboard({
                   },
                 ]
               : [
-                  { text: `${plugins.length} PLUGINS`, fill: theme.muted },
-                  { text: label, fill: theme.pillSelected ?? theme.selection },
+                  // The folder tab under it names the plugin, so the crumb stops here.
+                  { text: `${plugins.length} PLUGINS`, fill: theme.pillSelected ?? theme.selection },
                 ]),
           ]}
           buttons={WINDOW_BUTTONS.filter(

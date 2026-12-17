@@ -26,19 +26,22 @@ const hintLine = (frame: string): string => {
 };
 
 describe('the key hints', () => {
-  // The pill gives way at 25 columns, where it would crowd out alt+? Help and alt+q Quit.
+  // alt+q Quit ends the line, since the ✕ button shows no cap. Help stays
+  // off it: the top bar's Help button shows ? as a cap while Alt is held.
+  // The pill gives way at 25 columns, where it would crowd out Quit.
   it.each([
     [25, 12, false],
     [80, 24, true],
     [120, 24, true],
     [200, 24, true],
   ])(
-    'fits the hint line to %i columns, ending with alt+? Help and alt+q Quit',
+    'fits the hint line to %i columns, ending with alt+q Quit and leaving Help to the top bar',
     async (width, height, pill) => {
       const view = await holdingAlt(width, height);
       try {
         const line = hintLine(view.captureCharFrame());
-        expect(line).toEndWith('alt+? Help  alt+q Quit');
+        expect(line).toEndWith('alt+q Quit');
+        expect(line).not.toContain('alt+? Help');
         expect(line.startsWith(` SHORTCUTS ${GLYPHS.pillPoint} `)).toBe(pill);
         expect(line).toMatchSnapshot();
       } finally {
@@ -47,12 +50,12 @@ describe('the key hints', () => {
     },
   );
 
-  // Catches an Info hint that drops before the Doctor and System hints to its
-  // right, so a bar wide enough for them never shows it (#555).
-  it('keeps alt+I Info left of alt+D Doctor and alt+S System where the line has room for them', async () => {
+  // Catches a hint that repeats a key the top bar or the INFO tab shows,
+  // even on a bar wide enough for it.
+  it('leaves out the keys the top bar and the tabs show, however wide the line', async () => {
     const view = await holdingAlt(280, 24);
     try {
-      expect(hintLine(view.captureCharFrame())).toContain('alt+I Info  alt+D Doctor  alt+S System');
+      expect(hintLine(view.captureCharFrame())).not.toMatch(/alt\+[IDS] |alt\+u |alt\+t /);
     } finally {
       await view.dispose();
     }
@@ -68,9 +71,9 @@ describe('the key hints', () => {
         { text: ' SHORTCUTS ', fg: '#2d2a2e', bg: '#939293', attributes: TextAttributes.BOLD },
         { text: GLYPHS.pillPoint, fg: '#939293', bg: '#2d2a2e', attributes: 0 },
       ]);
-      expect(view.styleOf('alt+q Quit')).toEqual([
-        { text: 'alt+q', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },
-        { text: ' Quit', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.DIM },
+      expect(view.styleOf('alt+c Theme')).toEqual([
+        { text: 'alt+c', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },
+        { text: ' Theme', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.DIM },
       ]);
     } finally {
       await view.dispose();

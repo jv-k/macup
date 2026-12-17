@@ -119,8 +119,8 @@ describe('placeLabel', () => {
 });
 
 describe('placeText', () => {
-  // Catches a status row that overflows a narrow window, a counter missing
-  // when every line is in view (#446), and a counter that reads `X of Y`
+  // Catches a status row that overflows a narrow window, a counter shown
+  // while every line is in view, and a counter that reads `X of Y`
   // where #445 Round 7 says `X / Y`.
   it.each([
     { first: 89, rows: 42, total: 200, room: 40, following: false, says: 'Lines 90 → 131 / 200' },
@@ -134,7 +134,7 @@ describe('placeText', () => {
     },
     { first: 89, rows: 42, total: 200, room: 15, following: false, says: '90→131 / 200' },
     { first: 89, rows: 42, total: 200, room: 15, following: true, says: '90→131 / 200 ↓' },
-    { first: 0, rows: 13, total: 9, room: 40, following: false, says: 'Lines 1 → 9 / 9' },
+    { first: 0, rows: 13, total: 9, room: 40, following: false, says: '' },
     { first: 0, rows: 13, total: 0, room: 40, following: false, says: '' },
   ])('says "$says"', ({ first, rows, total, room, following, says }) => {
     expect(placeText(first, rows, total, room, following)).toBe(says);
@@ -206,6 +206,20 @@ describe('updateWindowLines', () => {
       tone: 'bad',
       text: 'Failed: fd',
     });
+  });
+
+  // Catches a heading that repeats the versions the queue above already
+  // gives, and a good result that repeats the queue's tick (#446 follow-up).
+  it('leaves the versions and the good results to the queue when it lists every package', () => {
+    const lines = updateWindowLines(said, true, () => '2.40.0 → 2.43.0', false);
+    expect(lines).toEqual([
+      { kind: 'head', place: { index: 1, total: 2 }, title: 'Update git', right: 'brew formula' },
+      { kind: 'out', text: '==> Upgrading git' },
+      { kind: 'blank' },
+      { kind: 'head', place: { index: 2, total: 2 }, title: 'Update fd', right: 'brew formula' },
+      { kind: 'blank' },
+      { kind: 'result', tone: 'bad', text: 'Failed: fd' },
+    ]);
   });
 
   // Catches a finished run with no results that ends on an empty Summary.

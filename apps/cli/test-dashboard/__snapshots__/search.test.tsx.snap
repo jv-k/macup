@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search overlay searches the open tab’s plugin, and tracks the pick with Track only 1`] = `
-"  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS               Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                  ╭───────────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ─────────┴───────────┴──╮ 
@@ -23,13 +23,13 @@ exports[`the search overlay searches the open tab’s plugin, and tracks the pic
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                                   
   SHORTCUTS   enter Search                                                                                   esc Close 
 "
 `;
 
 exports[`the search overlay searches the open tab’s plugin, and tracks the pick with Track only 2`] = `
-"  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS               Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                       ╭───────────╮╭──────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                    │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ──────────────┴───────────┴┴──────┴──╮ 
@@ -51,13 +51,13 @@ exports[`the search overlay searches the open tab’s plugin, and tracks the pic
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                                   
   SHORTCUTS   ↑↓ Move  space Mark  enter Add  alt+I Info                                                     esc Close 
 "
 `;
 
 exports[`the search overlay searches every plugin on the ALL tab, and groups what each found 1`] = `
-"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS               Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                 ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›              │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Search ────────┴───────────┴┴──────┴──╮ 
@@ -79,7 +79,7 @@ exports[`the search overlay searches every plugin on the ALL tab, and groups wha
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                                   
   SHORTCUTS   ↑↓ Move  space Mark  enter Add  alt+I Info                                                     esc Close 
 "
 `;

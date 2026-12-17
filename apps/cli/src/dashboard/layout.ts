@@ -41,13 +41,6 @@ export const CARD_HEADER_ROWS = 1;
 export const DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
 
 /**
- * Cells the Display row keeps for the activity line before a long filter
- * takes them, so the filter pill shows the end of the filter and the
- * activity line still says something.
- */
-export const ACTIVITY_ROOM = 24;
-
-/**
  * Cells of padding a tab keeps for each side of its label in the top bar,
  * both drawn after it so the first tab sits on the shared left edge, and
  * the cells between its label and its marker.

@@ -54,7 +54,11 @@ describe('bundle install (#348)', () => {
     const r = await cli.run(['bundle', 'install', 'dev', '--dry-run'], machine);
 
     expect(r.code).toBe(0);
-    const lines = r.stdout.split('\n').filter((l) => l.startsWith('[dry-run] brew install'));
+    // Each hangs under the step that would run it, as the tool's output does.
+    const lines = r.stdout
+      .split('\n')
+      .filter((l) => l.startsWith('  [dry-run] brew install'))
+      .map((l) => l.trim());
     expect(lines).toEqual(['[dry-run] brew install node', '[dry-run] brew install --cask raycast']);
     expect(r.stdout).toContain('Dry run: 2 planned, 1 already installed');
     expect(await cli.stateOnDisk()).toBeUndefined();
@@ -62,8 +66,8 @@ describe('bundle install (#348)', () => {
   });
 
   it.each([
-    { effect: 'would track', argv: ['dev', '--dry-run'], line: /ℹ would track dev under bundles:/ },
-    { effect: 'tracked', argv: ['dev'], line: /ℹ tracked: dev is under bundles:/ },
+    { effect: 'would track', argv: ['dev', '--dry-run'], line: /ℹ would track dev(?!\S)/ },
+    { effect: 'tracked', argv: ['dev'], line: /ℹ tracked: dev(?!\S)/ },
     {
       effect: 'untracked',
       argv: ['./config/macup/bundles/dev.yaml'],

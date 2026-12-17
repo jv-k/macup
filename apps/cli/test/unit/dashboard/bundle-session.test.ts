@@ -195,9 +195,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
     const preview = await requestFor(session, 'bundle-uninstall', 'a');
 
     const plan = preview.verb === 'bundle-uninstall' ? preview.plan : undefined;
-    expect(plan?.kept.map((k) => [k.record.name, k.reason])).toEqual([
-      ['wget', 'tracked in the applist'],
-    ]);
+    expect(plan?.kept.map((k) => [k.record.name, k.reason])).toEqual([['wget', 'tracked']]);
     expect(plan?.removal.map((r) => r.name)).toEqual(['jq']);
   });
 });

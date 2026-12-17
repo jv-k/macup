@@ -60,11 +60,11 @@ describe('doctor report — renderText', () => {
       ]),
     ]);
     const text = renderText(report);
-    expect(text).toContain('ENVIRONMENT:');
-    expect(text).toContain('PLUGINS:');
+    expect(text).toMatch(/^ENVIRONMENT$/m);
+    expect(text).toMatch(/^PLUGINS$/m);
     expect(text).toContain('darwin 25.2.0 (arm64)');
     expect(text).toContain('install pnpm');
-    expect(text).toContain('SUMMARY: 1 ok, 1 warning, 0 errors');
+    expect(text).toMatch(/^ {2}1 passed, 1 warning$/m);
   });
 
   // Catches detail lines drawn after the hint, or on the check's own line.
@@ -89,6 +89,19 @@ describe('doctor report — renderText', () => {
     expect(lines[at('pnpm ls -g')]).toMatch(/^ {6}pnpm ls -g exited 1$/);
   });
 
+  // Catches a piped report that breaks a long path across two lines, which a
+  // script then cannot match.
+  it('wraps a long detail to the terminal, and keeps it whole without one', () => {
+    const path = '/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/macup/bin/brew';
+    const report = buildReport('1', [
+      section('Plugins', [{ level: 'ok', label: 'brew', detail: `Homebrew 4.2.7 (${path})` }]),
+    ]);
+    expect(renderText(report, { width: 80 })).toContain(`Homebrew 4.2.7 (${path})`);
+    const wrapped = renderText(report, { width: 60, wrap: 60 }).split('\n');
+    expect(wrapped.every((line) => line.length <= 60)).toBe(true);
+    expect(wrapped.filter((line) => line.startsWith(' '.repeat(18))).length).toBeGreaterThan(0);
+  });
+
   it('pluralises the summary counts correctly', () => {
     const report = buildReport('1', [
       section('S', [
@@ -98,6 +111,6 @@ describe('doctor report — renderText', () => {
         { level: 'error', label: 'd' },
       ]),
     ]);
-    expect(renderText(report)).toContain('SUMMARY: 0 ok, 2 warnings, 2 errors');
+    expect(renderText(report)).toMatch(/^ {2}0 passed, 2 warnings, 2 errors$/m);
   });
 });

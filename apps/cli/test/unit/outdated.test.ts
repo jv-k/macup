@@ -156,13 +156,43 @@ describe('formatOutdatedReport', () => {
       ]),
     );
     expect(out).toContain('brew');
-    expect(out).toContain('(3 outdated)');
+    expect(out).toMatch(/! \S+ +3 {2}\S/);
     expect(out).toContain('deno');
     expect(out).toContain('gh');
     expect(out).toContain('pnpm');
     expect(out).toContain('npm');
     expect(out).toContain('up to date');
     expect(out).toContain('3 packages outdated');
+  });
+
+  // Catches `up to date` and an uncheckable count that start in the count
+  // column, so they do not line up with the package names.
+  it("starts every row's words in one column, with an uncheckable count in the count column", () => {
+    const report = build([
+      { id: 'brew', names: ['git', 'jq'] },
+      { id: 'appstore', names: Array.from({ length: 13 }, (_, i) => `app${i}`) },
+      { id: 'pnpm', names: [] },
+    ]);
+    const go = {
+      ...(report.plugins[2] as OutdatedReport['plugins'][number]),
+      pluginId: 'go',
+      uncheckable: ['a', 'b', 'c', 'd'].map((name) => ({
+        ref: { kind: 'go', name },
+        installed: true,
+        installedVersion: '1',
+        updateStatus: 'unknown' as const,
+      })),
+    };
+    const out = formatOutdatedReport(
+      { ...report, plugins: [...report.plugins, go], totalUncheckable: 4 },
+      { maxNames: 1 },
+    );
+    expect(out.split('\n').slice(0, 4)).toEqual([
+      '  ! brew       2  git +1',
+      '  ! appstore  13  app0 +12',
+      '  ✔ pnpm          up to date',
+      '  ? go         4  uncheckable',
+    ]);
   });
 
   it('truncates long lists with a `+N` suffix once past `maxNames`', () => {

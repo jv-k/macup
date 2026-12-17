@@ -91,9 +91,12 @@ export function actionsFor(
     const changed = removing ? applied.filter((row) => removes(row.backend)) : applied;
     const shown = changed.length > 0 ? changed : applied;
     if (shown.length === 0) return [];
+    // The menu's title already counts the rows, so an entry that takes every
+    // one of them is its verb alone; a count names only a part of them.
     const noun = shown.length === 1 ? 'package' : 'packages';
     const asks = id === 'uninstall' ? GLYPHS.ellipsis : '';
-    const label = `${verb} ${shown.length} ${noun}${asks}`;
+    const count = shown.length === rows.length ? '' : ` ${shown.length} ${noun}`;
+    const label = `${verb}${count}${asks}`;
     return [{ id, label, rows: changed, ...(changed.length === 0 ? { faint: true } : {}) }];
   });
 }

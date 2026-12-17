@@ -360,15 +360,15 @@ export function activity(
       text: `Checking ${checking} of ${all.length} plugins${GLYPHS.ellipsis}`,
     };
   }
+  // The tabs' markers and Update all already count the outdated rows, so
+  // the line counts them only where nothing is: none is outdated.
   const outdated = rows.filter((r) => r.state === 'outdated').length;
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
   const timedOut = inState('timed-out').map(([id]) => id);
   const loaded = inState('loaded').length;
-  const counts = [
-    `Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`,
-    `${outdated} outdated`,
-  ];
+  const counts = [`Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`];
+  if (outdated === 0 && failed.length === 0 && timedOut.length === 0) counts.push('all up to date');
   if (unavailable > 0) counts.push(`${unavailable} unavailable`);
   // Each list of names is a sentence of its own, so one list never reads on into the next.
   const sentences = [counts.join(', ')];
@@ -386,11 +386,15 @@ export const columnText = (text: string, width: number, last: boolean): string =
 export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
   row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
 
-/** One choice of the subtype control: a subtype's id, or none for All, its name and its rows. */
+/**
+ * One choice of the subtype control: a subtype's id, or none for All, its
+ * name, and how many rows it shows. All has no count: the scope control
+ * beside it already counts the same rows.
+ */
 export interface SubtypeChoice {
   readonly id: string | undefined;
   readonly label: string;
-  readonly count: number;
+  readonly count?: number | undefined;
 }
 
 /** The rows of `rows` in the subtype `subtype`, by the row's subtype field, or every row for none. */
@@ -399,7 +403,7 @@ export const ofSubtype = (rows: readonly Row[], subtype: string | undefined): re
 
 /**
  * The subtype control's choices over `rows` (layout H): All, then each of
- * `subtypes` by the name its manifest gives, each with its count. None for a
+ * `subtypes` by the name its manifest gives with its count. None for a
  * plugin without subtypes, so the control does not show.
  */
 export function subtypeChoices(
@@ -408,7 +412,7 @@ export function subtypeChoices(
 ): SubtypeChoice[] {
   if (subtypes === undefined || subtypes.length === 0) return [];
   return [
-    { id: undefined, label: 'All', count: rows.length },
+    { id: undefined, label: 'All' },
     ...subtypes.map((s) => ({
       id: s.id,
       label: s.displayName,

@@ -366,13 +366,14 @@ export function bundleRows(
 export function stateLabel(row: BundleRow): string {
   switch (row.state) {
     case 'realized':
-      return 'Fully realized';
+      return 'Installed';
     case 'partial':
-      return `${row.installed}/${row.packages.length} installed`;
+      // The Installed column carries the count, so the state does not.
+      return 'Partly installed';
     case 'not-adopted':
-      return 'Not adopted';
+      return 'Not tracked';
     case 'moved':
-      return `Moved +${row.entry.moved?.added.length ?? 0} ${GLYPHS.minus}${row.entry.moved?.dropped.length ?? 0}`;
+      return `Changed +${row.entry.moved?.added.length ?? 0} ${GLYPHS.minus}${row.entry.moved?.dropped.length ?? 0}`;
     case 'shadowed':
       return 'Shadowed';
     case 'checking':

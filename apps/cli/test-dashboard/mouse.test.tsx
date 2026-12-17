@@ -65,10 +65,10 @@ describe('the mouse', () => {
     }
   });
 
-  it("runs a hint's key on a click, and closes the help on a click outside it", async () => {
+  it('opens the help from the top bar on a click, and closes it on a click outside it', async () => {
     const view = await onBrew();
     try {
-      const help = locate(view, '? Help');
+      const help = locate(view, 'Help');
       await gesture(view, (m) => m.click(help.x, help.y));
       // The help takes the package card, and its title says so.
       expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
@@ -172,16 +172,16 @@ describe('the mouse', () => {
       await view.answer();
       await view.press(() => view.mockInput.pressEnter());
       const menu = view.captureCharFrame();
-      expect(menu).toContain('Actions for: git');
-      expect(menu).toContain('Update 1 package');
+      expect(menu).toContain('Actions for git');
+      expect(menu).toContain('   Update   ');
 
       // A click on the menu's own border keeps it open.
-      const title = locate(view, 'Actions for: git');
+      const title = locate(view, 'Actions for git');
       await gesture(view, (m) => m.click(title.x, title.y));
-      expect(view.captureCharFrame()).toContain('Actions for: git');
+      expect(view.captureCharFrame()).toContain('Actions for git');
 
       // A click on Untrack asks first, as t does.
-      const untrack = locate(view, 'Untrack 1 package');
+      const untrack = locate(view, 'Untrack');
       await gesture(view, (m) => m.click(untrack.x, untrack.y));
       expect(view.captureCharFrame()).toContain('Untrack git?');
       await view.pressEscape();

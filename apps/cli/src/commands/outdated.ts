@@ -28,6 +28,7 @@ import { probe } from '../plugins/probe';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { printDisabledNotice } from './disabled-notice';
 import { notifyIfAsked, outdatedNotificationText } from './notify';
 import { withSpinner } from './spinner';
@@ -279,6 +280,12 @@ export interface FormatOptions {
    * its title when the backend has no link (ADR 0083).
    */
   changes?: boolean;
+  /**
+   * The terminal's width. Each plugin's list of names stops where the next
+   * name would run past it, and ends in `+N`, so a line never wraps.
+   * Unbounded when absent, as under a pipe.
+   */
+  width?: number | undefined;
 }
 
 // The leading number of a version string: `10` for `10.2.0` and `v10.2`.
@@ -320,13 +327,27 @@ function changesRows(
 }
 
 /**
+ * Up to `max` of `names`, joined by commas, then `+N` for the rest, in at
+ * most `room` cells. At least one name shows, cut to fit where it must.
+ */
+function nameList(names: readonly string[], max: number, room: number): string {
+  const more = (shown: number) => (names.length > shown ? ` +${names.length - shown}` : '');
+  let shown = Math.min(max, names.length);
+  const text = (n: number) => `${names.slice(0, n).join(', ')}${more(n)}`;
+  while (shown > 1 && visualWidth(text(shown)) > room) shown--;
+  const line = text(shown);
+  return visualWidth(line) <= room ? line : clipToWidth(line, Math.max(1, room));
+}
+
+/**
  * Render a one-pane outdated summary. Layout:
  *
- *     ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv +4
- *     ! npm       (3 outdated)  bun, eslint, prettier
- *     ✔ pnpm      up to date
- *     ? appstore  unavailable: `mas` not on PATH (install with `brew install mas`)
- *     - system    excluded (skip.all)
+ *     ! brew      8  deno, gh, netlify-cli, pipenv +4
+ *     ! npm       3  bun, eslint, prettier
+ *     ✔ pnpm         up to date
+ *     ? go        4  uncheckable
+ *     ? appstore     unavailable: `mas` not on PATH (install with `brew install mas`)
+ *     - system       excluded (skip.all)
  *
  *     Held back
  *       npm       typescript (pinned ≤ 5.3.9), nodemon (skipped)
@@ -342,44 +363,63 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
   const { good, accent, warning, muted } = paint;
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
-  // Pad the "(N outdated)" column so the package-name lists start in one
-  // column across rows.
-  const countPad = Math.max(
-    0,
-    ...report.plugins.map((p) =>
-      p.outdated.length > 0 ? `(${p.outdated.length} outdated)`.length : 0,
-    ),
-  );
+  // The OUTDATED heading says what the count counts, so a row gives the
+  // number alone, right-aligned. An uncheckable count takes the same column.
+  const counted = (p: OutdatedPluginSummary): number | undefined =>
+    p.excluded || !p.available
+      ? undefined
+      : p.outdated.length > 0
+        ? p.outdated.length
+        : p.uncheckable.length > 0
+          ? p.uncheckable.length
+          : undefined;
+  const countPad = Math.max(0, ...report.plugins.map((p) => String(counted(p) ?? '').length));
+  // Every row's words start in one column, after the count column where
+  // any row has a count, so `up to date` lines up with the package names.
+  const row = (glyph: string, id: string, count: string | undefined, words: string): string =>
+    countPad === 0
+      ? `  ${glyph} ${id}  ${words}`
+      : `  ${glyph} ${id}  ${count ?? ' '.repeat(countPad)}  ${words}`;
 
   const lines: string[] = [];
   for (const p of report.plugins) {
     const id = p.pluginId.padEnd(idPad);
     if (p.excluded) {
-      lines.push(`  ${muted(log.GLYPHS.excluded)} ${id}  ${muted(p.reason ?? EXCLUDED_REASON)}`);
+      lines.push(
+        row(muted(log.GLYPHS.excluded), id, undefined, muted(p.reason ?? EXCLUDED_REASON)),
+      );
       continue;
     }
     if (!p.available) {
       lines.push(
-        `  ${muted(log.GLYPHS.question)} ${id}  ${muted(`unavailable: ${p.reason ?? 'unknown'}`)}`,
+        row(
+          muted(log.GLYPHS.question),
+          id,
+          undefined,
+          muted(`unavailable: ${p.reason ?? 'unknown'}`),
+        ),
       );
       continue;
     }
     if (p.outdated.length === 0) {
       // Don't claim "up to date" when currency couldn't be verified (ADR 0036).
       if (p.uncheckable.length > 0) {
-        lines.push(
-          `  ${accent(log.GLYPHS.question)} ${id}  ${muted(`${p.uncheckable.length} uncheckable`)}`,
-        );
+        const count = String(p.uncheckable.length).padStart(countPad);
+        lines.push(row(accent(log.GLYPHS.question), id, accent(count), muted('uncheckable')));
       } else {
-        lines.push(`  ${good(log.GLYPHS.success)} ${id}  ${muted('up to date')}`);
+        lines.push(row(good(log.GLYPHS.success), id, undefined, muted('up to date')));
       }
       continue;
     }
-    const names = p.outdated.slice(0, maxNames).map((s) => s.ref.name);
-    const more = p.outdated.length > maxNames ? ` +${p.outdated.length - maxNames}` : '';
-    const namesStr = `${names.join(', ')}${more}`;
-    const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
-    lines.push(`  ${warning(log.GLYPHS.warning)} ${id}  ${accent(count)}  ${muted(namesStr)}`);
+    const count = String(p.outdated.length).padStart(countPad);
+    // The glyph, the id and the count come first: the names take what is left.
+    const room = (opts.width ?? Number.POSITIVE_INFINITY) - (2 + 2 + idPad + 2 + countPad + 2);
+    const namesStr = nameList(
+      p.outdated.map((s) => s.ref.name),
+      maxNames,
+      room,
+    );
+    lines.push(row(warning(log.GLYPHS.warning), id, accent(count), muted(namesStr)));
     if (opts.changes) lines.push(...changesRows(p.outdated, paint));
   }
 
@@ -469,7 +509,11 @@ export function buildOutdatedCommand(deps: CliDeps) {
       if (log.isJsonOutput()) log.printDocument(report);
       else
         log.print(
-          formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
+          formatOutdatedReport(report, {
+            color: deps.color,
+            changes: Boolean(args.changes),
+            width: log.terminalColumns(),
+          }),
         );
       await notify(report);
     },

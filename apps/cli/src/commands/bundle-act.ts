@@ -252,9 +252,7 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
         ? []
         : [
             logui.info(
-              plan.dryRun
-                ? `would drop ${applistRef} from bundles: in ${bdeps.applistPath}`
-                : `dropped ${applistRef} from bundles: in ${bdeps.applistPath}`,
+              plan.dryRun ? `would stop tracking ${applistRef}` : `stopped tracking ${applistRef}`,
             ),
           ];
     logui.print(['', bundleReportText(report, plugins, deps.color), ...dropped].join('\n'));

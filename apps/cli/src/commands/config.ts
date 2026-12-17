@@ -74,21 +74,37 @@ export async function buildConfigReport(paths: PathResolution): Promise<ConfigRe
 // point the reader away from the actual problem.
 function missingFileNote(report: ConfigReport): string {
   return report.explicit
-    ? 'no (missing — a named applist is not created for you)'
-    : 'no (will be created on first write)';
+    ? 'no, and macup does not create an applist named with a flag or a variable'
+    : 'no, and macup will create it on first write';
 }
+
+/** Who chose the applist's path, as `macup config` says it. */
+const CHOSEN_BY: Readonly<Record<ConfigReport['source'], string>> = {
+  'flag-applist': '--applist',
+  'env-applist': '$MACUP_APPLIST',
+  'env-macup': '$MACUP_CONFIG',
+  'env-legacy': '$MACOS_UPDATETOOL_CONFIG',
+  'xdg-macup': 'the default location, under $XDG_CONFIG_HOME',
+  'home-macup': 'the default location',
+  'legacy-home': 'the old default location',
+};
 
 /** {@link ConfigReport} as the labelled block `macup config` prints. */
 export function formatConfigReport(report: ConfigReport): string {
-  const lines: string[] = [
-    `applist:     ${report.applistPath}`,
-    `source:      ${report.source}`,
-    `exists:      ${report.exists ? 'yes' : missingFileNote(report)}`,
-    `schema:      ${report.schemaValid ? `valid${report.schemaVersion ? ` (v${report.schemaVersion})` : ''}` : `INVALID — ${report.schemaError ?? 'unknown'}`}`,
-    `pins:        ${report.pinsCount}`,
-    `skip:        ${report.skipCount}`,
-    `backups dir: ${report.backupDir}`,
+  const valid = report.schemaValid
+    ? `yes${report.schemaVersion ? `, version ${report.schemaVersion}` : ''}`
+    : `no: ${report.schemaError ?? 'unknown'}`;
+  const facts: [label: string, value: string][] = [
+    ['Applist', report.applistPath],
+    ['Chosen by', CHOSEN_BY[report.source] ?? report.source],
+    ['Exists', report.exists ? 'yes' : missingFileNote(report)],
+    ['Valid', valid],
+    ['Pins', String(report.pinsCount)],
+    ['Skipped', String(report.skipCount)],
+    ['Backups', report.backupDir],
   ];
+  const labelCells = Math.max(...facts.map(([label]) => label.length)) + 2;
+  const lines: string[] = facts.map(([label, value]) => `${label.padEnd(labelCells)}${value}`);
   if (report.deprecationWarning) {
     lines.push('', `warning: ${report.deprecationWarning}`);
   }

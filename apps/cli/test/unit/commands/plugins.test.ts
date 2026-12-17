@@ -119,14 +119,36 @@ describe('formatPluginsReport', () => {
     });
     const out = formatPluginsReport(report, { color: false });
 
-    expect(out).toContain('plugins: 1 / 2 available');
-    expect(out).toContain('platform: darwin');
+    expect(out).toContain('PLUGINS (2)  1 available');
     expect(out).toMatch(/✔\s+brew\s+Homebrew/);
     expect(out).toMatch(/✖\s+mas\s+App Store\s+missing: mas/);
     expect(out).toContain('list, install, update, track, untrack');
   });
 
-  it('appends subtypes in brackets when a plugin has more than one', () => {
+  // Catches a header that says the total twice when every plugin is
+  // available, and a last column that runs past a narrow terminal.
+  it('leaves out the available count when it is the total, and wraps the last column to the terminal', () => {
+    const plugins = [
+      mkPlugin({
+        id: 'brew',
+        displayName: 'Homebrew',
+        capabilities: caps({ install: true, update: true, track: true, untrack: true }),
+      }),
+    ];
+    const report = buildPluginsReport(plugins, { platform: 'darwin', onPath: () => true });
+    expect(formatPluginsReport(report).split('\n')[0]).toBe('  PLUGINS (1)');
+    // The last column starts at cell 20: 2 + glyph 2 + id 4 + 2 + name 8 + 2.
+    expect(formatPluginsReport(report, { wrap: 44 }).split('\n').slice(2)).toEqual([
+      '  ✔ brew  Homebrew  list, install, update,',
+      '                    track, untrack',
+    ]);
+    // In a pipe, the row stays whole.
+    expect(formatPluginsReport(report).split('\n')[2]).toBe(
+      '  ✔ brew  Homebrew  list, install, update, track, untrack',
+    );
+  });
+
+  it('names the subtypes after the plugin name when it has more than one', () => {
     const plugins = [
       mkPlugin({
         id: 'brew',
@@ -154,7 +176,7 @@ describe('formatPluginsReport', () => {
       onPath: () => true,
     });
     const out = formatPluginsReport(report, { color: false });
-    expect(out).toContain('[formulas|casks]');
+    expect(out).toMatch(/Homebrew \(formulas, casks\)\s+list/);
   });
 
   it('omits ANSI escapes when color is false', () => {
@@ -207,7 +229,7 @@ describe('runPlugins (wiring)', () => {
     ]);
     // The composite `all` is appended from its own declaration (ADR 0033,
     // ADR 0053) and is always available, so both counts are one higher.
-    expect(out).toContain('plugins: 2 / 3 available');
+    expect(out).toContain('PLUGINS (3)  2 available');
     expect(out).toContain('brew');
     expect(out).toContain('missing: npm');
     expect(out).toMatch(/✔\s+all\s+All plugins/);
@@ -225,7 +247,7 @@ describe('runPlugins (wiring)', () => {
     const out = await render(deps);
     // appstore and xcode both need `mas`; `all` is always available.
     const available = BUILTIN_PLUGINS.filter((p) => !p.manifest.requires.includes('mas')).length;
-    expect(out).toContain(`plugins: ${available + 1} / ${BUILTIN_PLUGINS.length + 1} available`);
+    expect(out).toContain(`PLUGINS (${BUILTIN_PLUGINS.length + 1})  ${available + 1} available`);
     expect(out).toMatch(/✖\s+appstore\s+.*missing: mas/);
   });
 

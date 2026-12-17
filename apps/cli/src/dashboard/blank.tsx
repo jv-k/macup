@@ -100,7 +100,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       title: 'Every plugin is disabled',
       problem: {
         role: 'muted',
-        reason: `The applist turns every plugin off, so nothing is checked. Press ${altCap(WINDOW_KEYS.settings)} to open Settings and turn a plugin on.`,
+        reason: `Every plugin is turned off, so nothing is checked. Press ${altCap(WINDOW_KEYS.settings)} to open Settings and turn a plugin on.`,
       },
     };
   }

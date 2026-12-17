@@ -1,6 +1,7 @@
 // The Actions menu's entries (#445): what enter offers for the marked rows or
-// the row at the cursor, each with how many rows it changes, and Reinstall and
-// Uninstall drawn faint where the plugin cannot uninstall (#534).
+// the row at the cursor, each with how many rows it changes when that is not
+// all of them, and Reinstall and Uninstall drawn faint where the plugin cannot
+// uninstall (#534).
 
 import { describe, expect, it } from 'vitest';
 import { actionsFor, primaryAction } from '../../../src/dashboard/actions';
@@ -38,11 +39,7 @@ describe('actionsFor', () => {
       rows: [row('Xcode', { backend: 'xcode', state: 'outdated', tracked: false })],
       tracks: false,
       removes: false,
-      labels: [
-        'Update 1 package',
-        'Show the info',
-        `Uninstall 1 package${GLYPHS.ellipsis} (faint)`,
-      ],
+      labels: ['Update', 'Show the info', `Uninstall${GLYPHS.ellipsis} (faint)`],
     },
     // A plugin with no uninstall can neither reinstall nor uninstall (#534).
     {
@@ -50,7 +47,7 @@ describe('actionsFor', () => {
       rows: [row('ripgrep', { tracked: false }), row('fd', { tracked: false })],
       tracks: false,
       removes: false,
-      labels: ['Reinstall 2 packages (faint)', `Uninstall 2 packages${GLYPHS.ellipsis} (faint)`],
+      labels: ['Reinstall (faint)', `Uninstall${GLYPHS.ellipsis} (faint)`],
     },
     {
       case: 'offers nothing that changes no row',

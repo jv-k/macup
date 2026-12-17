@@ -67,21 +67,21 @@ BREW (3)
     UP-TO-DATE (1)
     ✔ iterm2 3.5
 --
-  ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv, a, b +2
-  ✔ npm       up to date
-  ? appstore  1 uncheckable
-  ? pip       unavailable: missing: pip
+  ! brew      8  deno, gh, netlify-cli, pipenv, a, b +2
+  ✔ npm          up to date
+  ? appstore  1  uncheckable
+  ? pip          unavailable: missing: pip
 
   8 packages outdated, 1 uncheckable. Run `macup all update` to upgrade.
 --
-  ? appstore  1 uncheckable
+  ? appstore  1  uncheckable
 
   1 package uncheckable. Currency could not be determined.
 --
-plugins: 1 / 2 available  (platform: darwin)
+  PLUGINS (2)  1 available
 
-  ✔ brew      Homebrew         list, install, update, track  [formulas|casks]
-  ✖ appstore  App Store (mas)  missing: mas
+  ✔ brew      Homebrew (formulas, casks)  list, install, update, track
+  ✖ appstore  App Store (mas)             missing: mas
 --
   ✔ brew  jq       installed
   • brew  ripgrep  already installed
@@ -91,13 +91,13 @@ plugins: 1 / 2 available  (platform: darwin)
 
   1 installed, 1 already installed, 1 failed
 --
-PLUGINS:
+PLUGINS
   ✔ brew          4.4.0
-  ! mas         
+  ! mas
     ↳ brew install mas
-  ✖ npm         
+  ✖ npm
 
-SUMMARY: 1 ok, 1 warning, 1 error
+  1 passed, 1 warning, 1 error
 --
   …
   line 3

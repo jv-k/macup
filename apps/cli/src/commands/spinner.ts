@@ -4,14 +4,16 @@
  * Two presentation modes, one rendering path (ADR 0043):
  *   - withSpinner          : queries (list, outdated, health) produce no
  *                            streamed output, so an animated spinner
- *                            (`ui/spinner.ts`) is the feedback, settling to
- *                            the same done/failed line as a user action.
+ *                            (`ui/spinner.ts`) is the feedback. It clears
+ *                            on success and settles to a failed line on
+ *                            failure (ADR 0108).
  *   - withUserActionSpinner: install/update stream their subprocess output as
  *                            gutter lines, so there is no animated spinner to
  *                            fight with. An activity header opens the section,
  *                            update() prints progress/counter lines, the sink
- *                            prints the streamed output, and one completion
- *                            line closes it.
+ *                            prints the streamed output. Only a failure
+ *                            prints a closing line: the run's report names
+ *                            each success (ADR 0108).
  *
  * Both fall through to plain await when the bar is suppressed (e.g. under
  * --debug, where the TracingExecRunner streams output to stderr line-by-line)
@@ -66,7 +68,8 @@ export async function withSpinner<T>(
   s.start(message);
   try {
     const result = await fn((m) => s.message(m));
-    s.stop(log.success(`${title} done.`));
+    // The output that follows shows the query is done, so the line goes.
+    s.stop('');
     return result;
   } catch (err) {
     s.stop(log.error(`${title} failed.`));
@@ -90,10 +93,11 @@ export async function withUserActionSpinner<T>(
   // Header opens the section; update() prints each progress/counter line;
   // the StreamSink prints the subprocess's own lines between them. All
   // through log.print, so the whole block is one append-only transcript.
+  // A step that succeeds prints no closer: the run's report names each
+  // package's outcome (ADR 0108). A failure still says so where it happened.
   log.print(log.activity(message));
   try {
     const result = await fn((m) => log.print(m));
-    log.print(log.success(`${title} done.`));
     return result;
   } catch (err) {
     log.print(log.error(`${title} failed.`));

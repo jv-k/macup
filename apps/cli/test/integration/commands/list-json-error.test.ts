@@ -159,7 +159,7 @@ describe('list --all marks the tracked packages', () => {
     expect(text).toMatch(/• ✔ alpha/);
     expect(text).toMatch(/ {2}✔ beta/);
     expect(text).not.toMatch(/• ✔ beta/);
-    expect(text.match(/• Tracked in applist\.yaml/g)).toHaveLength(1);
+    expect(text.match(/• Tracked$/gm)).toHaveLength(1);
   });
 
   // A plugin with no applist keys is not offered `--all` (cli/surface.ts), and
@@ -181,6 +181,6 @@ describe('list --all marks the tracked packages', () => {
 
     expect(text).toContain('alpha');
     expect(text).not.toContain('•');
-    expect(text).not.toContain('Tracked in applist.yaml');
+    expect(text).not.toMatch(/• Tracked$/m);
   });
 });

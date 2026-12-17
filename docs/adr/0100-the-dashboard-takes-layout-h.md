@@ -18,7 +18,8 @@ slice cites this record.
 ## Decision
 
 **The top bar is a breadcrumb.** It reads `MACUP › 9 PLUGINS › BREW`, or `MACUP › 4 BUNDLES` on the
-BUNDLES tab. Its buttons follow, in this order: Update macup, only while a newer macup is out (ADR
+BUNDLES tab. (Amended by ADR 0110: the breadcrumb stops at `9 PLUGINS`, and the
+open folder tab names the plugin.) Its buttons follow, in this order: Update macup, only while a newer macup is out (ADR
 0098), Shortcuts, Refresh, Doctor, System, Help, About, then `✕`. A narrow bar shows the buttons'
 keys in place of their words, then drops buttons in a fixed keep order, so no button runs off the
 screen. `✕` is kept longest. Button ends are round where the theme's pills are round

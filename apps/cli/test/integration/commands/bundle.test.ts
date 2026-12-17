@@ -212,13 +212,17 @@ describe('bundle list', () => {
     expect(rows.find((r) => r.name === 'design')).not.toHaveProperty('path');
 
     const text = await run(['bundle', 'list']);
-    expect(text.stdout).toMatch(/base\s+inline\s+✔ adopted/);
-    expect(text.stdout).toMatch(/base\s+file\s+-\n\s+↳ shadowed by the inline definition/);
-    expect(text.stdout).toMatch(/tools\s+file\s+-/);
-    expect(text.stdout).toMatch(/tools\s+cached acme\/kit\/tools\s+-\n\s+↳ shadowed by the file/);
-    expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+✔ adopted/);
-    expect(text.stdout).toMatch(/cli-essentials\s+built-in\s+-/);
-    expect(text.stdout).toContain('9 bundles, 3 adopted, 2 shadowed');
+    expect(text.stdout).toMatch(/base\s+inline\s+✔ Tracked/);
+    expect(text.stdout).toMatch(
+      /base\s+file\s+○ Not tracked\n\s+↳ shadowed by the inline definition/,
+    );
+    expect(text.stdout).toMatch(/tools\s+file\s+○ Not tracked/);
+    expect(text.stdout).toMatch(
+      /tools\s+cached acme\/kit\/tools\s+○ Not tracked\n\s+↳ shadowed by the file/,
+    );
+    expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+✔ Tracked/);
+    expect(text.stdout).toMatch(/cli-essentials\s+built-in\s+○ Not tracked/);
+    expect(text.stdout).toContain('9 bundles, 3 tracked, 2 shadowed');
 
     // The shells' lookup: each name once, one per line, and nothing else.
     const names = await run(['bundle', 'list', '--names']);
@@ -236,7 +240,7 @@ describe('bundle show and export', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toContain('Dev tools');
     expect(r.stdout).toContain(`file ${bundleFile('tools')}`);
-    expect(r.stdout).toContain('resolves to 2 packages across 2 targets');
+    expect(r.stdout).toContain('2 packages in 2 lists');
     expect(r.stderr).toContain('bundle "tools" is defined in 2 places');
     expect(runs).not.toHaveBeenCalled();
   });

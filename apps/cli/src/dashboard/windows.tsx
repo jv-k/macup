@@ -34,6 +34,7 @@ import {
   APPLE_SCALES,
   type Apple,
   type BrandCell,
+  VERSION_TEXT,
   WORDMARK_WIDTH,
   apple,
   wordmark,
@@ -42,10 +43,12 @@ import { Card, type CardMouse, type Track } from './card';
 import { sgrColor } from './colors';
 import { LinesView } from './doctor';
 import {
+  ACTIONS_ROWS,
   BRAND_GAP,
   CARD_BORDER_ROWS,
   CLOSE_INSET,
   CONTROL_GAP,
+  FOLDER_ROWS,
   GLYPH_CELLS,
   GLYPH_GAP,
   HINT_ROWS,
@@ -60,6 +63,7 @@ import {
   SHADOW_OFFSET_CELLS,
   SHADOW_OFFSET_ROWS,
   SMALL_WINDOW_MAX_WIDTH,
+  TAB_BAR_ROWS,
   TAG_PADDING,
   WINDOW_BLOCK_GAP,
   WINDOW_BORDER,
@@ -79,6 +83,7 @@ import {
   innerCells,
   pagerRows,
   windowInner,
+  windowTitleCells,
   windowTitleRoom,
 } from './size';
 import { type ViewLine, placeText, wrap } from './window-lines';
@@ -284,6 +289,7 @@ export function PagerWindow({
   following,
   status,
   button,
+  counted = true,
   colors,
   onClose,
   onScroll,
@@ -293,6 +299,8 @@ export function PagerWindow({
   screen: Screen;
   title: string;
   head?: readonly ViewLine[];
+  /** Whether the bottom edge says where the view is: not while the lines are still loading. */
+  counted?: boolean;
   lines: readonly ViewLine[];
   top: number;
   following: boolean;
@@ -310,7 +318,7 @@ export function PagerWindow({
   const last = Math.max(0, lines.length - rows);
   const first = following ? last : Math.min(top, last);
   const buttonCells = button === undefined ? 0 : button.cells + CONTROL_GAP;
-  const place = placeText(first, rows, lines.length, inner - buttonCells, following);
+  const place = counted ? placeText(first, rows, lines.length, inner - buttonCells, following) : '';
   const lead = status.glyph === undefined ? '' : `${status.glyph}${spaces(GLYPH_GAP)}`;
   const at = status.lead === undefined ? '' : `${status.lead}${spaces(CONTROL_GAP)}`;
   const barCells = status.progress === undefined ? 0 : progressCells(inner);
@@ -402,6 +410,9 @@ export function WindowButton({
 export const windowButtonCells = (label: string, cap?: string): number =>
   altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
 
+/** The first row a small window may take: the package card's top edge, under the folder tabs. */
+const CLEAR_TOP = TAB_BAR_ROWS + FOLDER_ROWS - 1;
+
 /**
  * A small window of drawn lines, as wide as its longest line up to the small
  * windows' width, with a gap above and below them: System and Settings.
@@ -419,18 +430,40 @@ function LinesWindow({
   colors: Palette;
   onClose: () => void;
 }): ReactNode {
+  // Never narrower than its title, so a window with one short line, such as
+  // System while it waits, does not cut its own name.
   const widest = Math.max(
+    windowTitleCells(title),
     ...lines.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
   );
-  const box = contentBox(
+  // A window too tall for the room under the folder tabs first gives up its
+  // gaps, then its blank lines, then its section headings, and sits just
+  // under the tabs.
+  const room = roomUnderTabs(screen);
+  const gap = lines.length + 2 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
+  const filled = (ls: readonly ViewLine[]) =>
+    ls.filter((line) => line.some((run) => run.text.trim() !== ''));
+  // Still too tall, it drops its section headings too: each row still names
+  // what it sets, such as a plugin or Theme.
+  const unheaded = (ls: readonly ViewLine[]) =>
+    ls.filter((line) => !(line.length === 1 && line[0]?.role === 'section'));
+  const compact = filled(lines);
+  const shown =
+    gap === 0 && lines.length + WINDOW_BORDER > room
+      ? compact.length + WINDOW_BORDER > room
+        ? unheaded(compact)
+        : compact
+      : lines;
+  const centred = contentBox(
     Math.min(innerCells(smallWindowWidth(screen.width)), widest),
-    lines.length + 2 * WINDOW_BLOCK_GAP,
+    shown.length + 2 * gap,
     screen,
   );
+  const box = underTabs(centred, room);
   return (
     <FloatingWindow box={box} screen={screen} title={title} colors={colors} onClose={onClose}>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <LinesView lines={lines} top={0} rows={lines.length} colors={colors} />
+      <box height={gap} flexShrink={0} />
+      <LinesView lines={shown} top={0} rows={shown.length} colors={colors} />
     </FloatingWindow>
   );
 }
@@ -483,6 +516,18 @@ export function SettingsWindow({
   );
 }
 
+/**
+ * The rows a small window has between the folder tabs and the Actions row,
+ * the shadow's row off. A window taller than that, centred, would cover the
+ * tabs and cut their labels.
+ */
+const roomUnderTabs = (screen: Screen): number =>
+  screen.height - CLEAR_TOP - ACTIONS_ROWS - HINT_ROWS - SHADOW_OFFSET_ROWS;
+
+/** `box`, moved down to sit just under the folder tabs where it would cover them and the room holds it. */
+const underTabs = (box: WindowBox, room: number): WindowBox =>
+  box.top < CLEAR_TOP && box.height <= room ? { ...box, top: CLEAR_TOP } : box;
+
 /** The width of the System and About windows on a screen `width` wide. */
 export const smallWindowWidth = (width: number): number => Math.min(SMALL_WINDOW_MAX_WIDTH, width);
 
@@ -512,9 +557,6 @@ function BrandRow({
   );
 }
 
-/** The version, as its tag shows it. */
-const versionText = `v${ABOUT.versionLabel}`;
-
 /**
  * The version tag (#535): the version on a plain square fill of the good
  * colour in dark text, with no rounded or pointed ends, or inverted where
@@ -522,7 +564,7 @@ const versionText = `v${ABOUT.versionLabel}`;
  */
 function VersionTag({ colors }: { colors: Palette }): ReactNode {
   const pad = spaces(TAG_PADDING);
-  return <span {...brightFill(colors, colors.good)}>{`${pad}${versionText}${pad}`}</span>;
+  return <span {...brightFill(colors, colors.good)}>{`${pad}${VERSION_TEXT}${pad}`}</span>;
 }
 
 /** Whether the theme has colour, so the brand draws its own colours. Under `mono` it is plain. */
@@ -560,35 +602,30 @@ export function AboutWindow({
     ['Licence', ABOUT.license],
   ];
   const labelCells = Math.max(...facts.map(([label]) => visualWidth(label))) + LABEL_GAP;
-  const rows =
-    wordmark().length +
-    WINDOW_BLOCK_GAP +
-    LINE_ROWS +
-    WINDOW_BLOCK_GAP +
-    description.length +
-    WINDOW_BLOCK_GAP +
-    facts.length +
-    WINDOW_BLOCK_GAP +
-    LINE_ROWS;
-  const box = centredBox(width, rows + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP, screen);
+  // The blocks, and the six gaps around and between them. A window too tall
+  // for the room under the folder tabs gives up its gaps and sits under them.
+  const blocks = wordmark().length + LINE_ROWS + description.length + facts.length + LINE_ROWS;
+  const room = roomUnderTabs(screen);
+  const gap = blocks + 6 * WINDOW_BLOCK_GAP + WINDOW_BORDER > room ? 0 : WINDOW_BLOCK_GAP;
+  const box = underTabs(centredBox(width, blocks + 6 * gap + WINDOW_BORDER, screen), room);
   return (
     <FloatingWindow box={box} screen={screen} title="About" colors={colors} onClose={onClose}>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {wordmark().map((cells, y) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
         <BrandRow key={y} cells={cells} colored={hasColour(colors)} />
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       <text wrapMode="none">
         <VersionTag colors={colors} />
       </text>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {description.map((line) => (
         <text key={line} wrapMode="none" fg={colors.muted}>
           {line}
         </text>
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       {facts.map(([label, value]) => (
         <text key={label} wrapMode="none">
           <span fg={colors.accent}>{`${GLYPHS.bullet}${spaces(GLYPH_GAP)}`}</span>
@@ -598,7 +635,7 @@ export function AboutWindow({
           </span>
         </text>
       ))}
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <box height={gap} flexShrink={0} />
       <WindowButton label={STAR_LABEL} cap={cap} colors={colors} onPress={onStar} />
     </FloatingWindow>
   );

@@ -47,7 +47,7 @@ describe('the search overlay', () => {
       expect(choice).toContain('Add: prettier');
       expect(choice).toContain('Install and track');
       expect(choice).toContain('Track only');
-      expect(ran).toContain('Tracked in npm: prettier');
+      expect(ran).toContain('Tracked: prettier (npm)');
       expect(ran).not.toContain('Installed: prettier');
       expect(view.captureCharFrame()).toMatch(/Tracked 2 +All installed/);
     } finally {
@@ -73,7 +73,7 @@ describe('the search overlay', () => {
       const ran = view.captureCharFrame();
 
       expect(ran).toContain('Installed: prettier');
-      expect(ran).toContain('Tracked in npm: prettier');
+      expect(ran).toContain('Tracked: prettier (npm)');
     } finally {
       await view.dispose();
     }

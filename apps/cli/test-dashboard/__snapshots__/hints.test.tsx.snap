@@ -1,9 +1,9 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`the key hints fits the hint line to 25 columns, ending with alt+? Help and alt+q Quit 1`] = `" alt+? Help  alt+q Quit"`;
+exports[`the key hints fits the hint line to 25 columns, ending with alt+q Quit and leaving Help to the top bar 1`] = `"↑↓ Move      alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 80 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit"`;
+exports[`the key hints fits the hint line to 80 columns, ending with alt+q Quit and leaving Help to the top bar 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+c Theme         alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 120 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit"`;
+exports[`the key hints fits the hint line to 120 columns, ending with alt+q Quit and leaving Help to the top bar 1`] = `" SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check         alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 200 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit"`;
+exports[`the key hints fits the hint line to 200 columns, ending with alt+q Quit and leaving Help to the top bar 1`] = `" SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  ↑↓ Move  space Mark  type Filter  enter Actions  alt+c Theme  alt+r Check                                                            alt+q Quit"`;

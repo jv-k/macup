@@ -250,11 +250,11 @@ describe('subtypeChoices', () => {
     }) as Row;
   const rows = [row('git', 'formulas'), row('iterm2', 'casks'), row('jq', 'formulas')];
 
-  it('offers All, then each subtype by its display name with its count, and keeps only its rows', () => {
+  it('offers All with no count, then each subtype by its display name with its count, and keeps only its rows', () => {
     const choices = subtypeChoices(brewPlugin.manifest.subtypes, rows);
 
     expect(choices.map(({ id, label, count }) => [id, label, count])).toEqual([
-      [undefined, 'All', 3],
+      [undefined, 'All', undefined],
       ['formulas', 'Formulas', 2],
       ['casks', 'Casks', 1],
     ]);
@@ -329,7 +329,19 @@ describe('activity', () => {
         xcode: { state: 'unavailable', reason: 'x' },
       },
       tone: 'good',
-      text: 'Checked 2 plugins, 1 outdated, 1 unavailable.',
+      text: 'Checked 2 plugins, 1 unavailable.',
+    },
+    // Catches a line that counts the outdated rows the tabs already count,
+    // and one that says nothing once none is outdated.
+    {
+      case: 'nothing is outdated',
+      entries: {
+        brew: { state: 'loaded', statuses: [] },
+        npm: { state: 'loaded', statuses: [] },
+        xcode: { state: 'unavailable', reason: 'x' },
+      },
+      tone: 'good',
+      text: 'Checked 2 plugins, all up to date, 1 unavailable.',
     },
     {
       case: 'one failed and one timed out',
@@ -339,7 +351,7 @@ describe('activity', () => {
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 1 plugin, 0 outdated. 1 failed: brew. 1 timed out: npm.',
+      text: 'Checked 1 plugin. 1 failed: brew. 1 timed out: npm.',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);

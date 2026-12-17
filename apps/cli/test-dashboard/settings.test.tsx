@@ -56,7 +56,8 @@ describe('the Settings window', () => {
     const view = await renderDashboard(140, 40);
     try {
       await view.answer();
-      expect(hintLine(view)).toContain('alt+, Settings');
+      // The top bar's Settings button names the window, so the bar does not.
+      expect(hintLine(view)).not.toContain('alt+, Settings');
       await settingsOnPip(view);
       expect(frame(view)).toContain('─ Settings ─');
       expect(settingOf(view, 'pip')).toContain(`${GLYPHS.cursor} pip`);
@@ -82,7 +83,7 @@ describe('the Settings window', () => {
       expect(frame(view)).toContain('9 PLUGINS');
       const report: string[] = [];
       view.session.printReport(false, (text) => report.push(text));
-      expect(report.join('\n')).toContain('Set pip to disabled (plugins.disabled)');
+      expect(report.join('\n')).toContain('pip: off');
     } finally {
       await view.dispose();
     }
@@ -196,19 +197,19 @@ describe('the Appearance and Notifications sections (#698)', () => {
     const view = await renderDashboard(140, 40);
     try {
       await settingsOnPreference(view, 1);
-      expect(rowOf(view, 'Pill style')).toMatch(/● auto .*default/);
+      expect(rowOf(view, 'Pill style')).toMatch(/● auto +○ round +○ square *$/);
       expect(frame(view)).toContain(GLYPHS.pillLeft);
 
       await stepRight(view);
       await stepRight(view);
-      expect(rowOf(view, 'Pill style')).toMatch(/● square .*in the applist/);
+      expect(rowOf(view, 'Pill style')).toMatch(/● square *$/);
       expect(parse(await view.applist())).toMatchObject({ ui: { pills: 'square' } });
       expect(frame(view)).not.toContain(GLYPHS.pillLeft);
 
       await view.press(() => view.mockInput.pressArrow('down'));
-      expect(rowOf(view, 'Notify')).toMatch(/● Off .*default/);
+      expect(rowOf(view, 'Notify')).toMatch(/○ On +● Off *$/);
       await stepRight(view);
-      expect(rowOf(view, 'Notify')).toMatch(/● On .*in the applist/);
+      expect(rowOf(view, 'Notify')).toMatch(/● On +○ Off *$/);
       expect(parse(await view.applist())).toMatchObject({ notify: true });
     } finally {
       await view.dispose();
@@ -221,10 +222,10 @@ describe('the Appearance and Notifications sections (#698)', () => {
     const view = await renderDashboard(140, 40);
     try {
       await settingsOnPreference(view, 0);
-      expect(rowOf(view, 'Theme')).toContain('Monokai Modern →  default');
+      expect(rowOf(view, 'Theme')).toMatch(/Monokai Modern → *$/);
 
       await stepRight(view);
-      expect(rowOf(view, 'Theme')).toContain('Monokai Classic →  in the applist');
+      expect(rowOf(view, 'Theme')).toMatch(/Monokai Classic → *$/);
       expect(frame(view)).toContain('Saved as your theme');
       expect(await view.applist()).toContain('ui:\n  theme: monokai\n');
 
@@ -232,7 +233,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
       await pressAlt(view, 'c');
       await view.answer();
       await pressAlt(view, ',');
-      expect(rowOf(view, 'Theme')).toContain('Monokai Machine →  in the applist');
+      expect(rowOf(view, 'Theme')).toMatch(/Monokai Machine → *$/);
       expect(await view.applist()).toContain('ui:\n  theme: monokai-machine\n');
     } finally {
       await view.dispose();
@@ -248,7 +249,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
       row: 0,
       label: 'Theme',
       note: '--theme sets Monokai Modern for this run',
-      after: 'Monokai Classic →  in the applist',
+      after: 'Monokai Classic →',
       written: 'ui:\n  theme: monokai\n',
     },
     {
@@ -270,7 +271,7 @@ describe('the Appearance and Notifications sections (#698)', () => {
       expect(rowOf(view, each.label)).toContain(each.after);
       expect(await view.applist()).toContain(each.written);
       expect(frame(view)).toContain(each.note);
-      expect(frame(view)).toContain('Saved to the applist. It takes effect once');
+      expect(frame(view)).toContain('Saved. It takes effect once');
     } finally {
       await view.dispose();
     }
@@ -279,11 +280,11 @@ describe('the Appearance and Notifications sections (#698)', () => {
   // Catches a failed write that the window shows as done, or a theme left
   // on screen that the applist does not hold.
   it.each([
-    { row: 0, label: 'Theme', before: 'Monokai Modern →  default', options: {} },
+    { row: 0, label: 'Theme', before: 'Monokai Modern →', options: {} },
     {
       row: 0,
       label: 'Theme',
-      before: 'Monokai Modern →  default',
+      before: 'Monokai Modern →',
       options: { themeFromFlag: true },
     },
     { row: 1, label: 'Pill style', before: '● auto', options: {} },

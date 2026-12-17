@@ -809,7 +809,7 @@ describe('doctor — the system box (#262)', () => {
       await underJson(() => runDoctor(deps));
       const [text = '', json = ''] = out.mock.calls.map(([line]) => String(line));
 
-      const [box = '', sections = ''] = text.split('\nENVIRONMENT:');
+      const [box = '', sections = ''] = text.split('\nENVIRONMENT\n');
       const rows = box.trimEnd().split('\n');
       expect(rows[0]).toMatch(/^╭─ SYSTEM ─+╮$/);
       for (const row of rows) expect(visualWidth(row)).toBeLessThanOrEqual(80);
@@ -835,8 +835,8 @@ describe('doctor — the system box (#262)', () => {
         'Shell integration',
         'Cache',
       ]);
-      expect(text).toContain('\nAPPLIST:\n');
-      expect(text).toContain('\nCACHE:\n');
+      expect(text).toContain('\nAPPLIST\n');
+      expect(text).toContain('\nCACHE\n');
     } finally {
       out.mockRestore();
       process.exitCode = exitCode;

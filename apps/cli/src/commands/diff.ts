@@ -33,6 +33,7 @@ import type { TrackedStore, UnresolvedBundle } from '../plugins/operations';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
+import { visualWidth } from '../ui/width';
 import { printDisabledNotice } from './disabled-notice';
 import { withSpinner } from './spinner';
 import { keepExitCode, viewOver } from './tracked';
@@ -145,16 +146,28 @@ function sideLines<E extends DriftEntry>(
   remedies: (under: readonly E[]) => Remedies,
   updated: Set<string>,
   dim: (s: string) => string,
+  width: number,
 ): string[] {
   const lines: string[] = [];
   for (const key of m.configKeys) {
     const under = entries.filter((e) => e.key === key);
     if (under.length === 0) continue;
-    lines.push(`      ${key}  ${label}: ${under.map((e) => e.name).join(', ')}`);
     const { packages, bundles } = remedies(under);
+    // Where the commands carry every name, the line above them counts the
+    // names rather than list them a second time.
+    const named = packages.length === under.length;
+    const what = named
+      ? `${under.length} ${under.length === 1 ? 'package' : 'packages'}`
+      : under.map((e) => e.name).join(', ');
+    // The plugin heads the section, so a line names only its list's kind,
+    // `formulas` for `brew.formulas`, and nothing where the plugin has one list.
+    const kind = key.split('.')[1];
+    const head = `      ${kind === undefined ? '' : `${kind}  `}${label}: `;
+    lines.push(...hanging(head, what.split(' '), width, ' '));
     if (packages.length > 0) {
       for (const verb of verbs) {
-        lines.push(dim(`        macup ${m.id} ${verb}${scopeFlag(m, key)} ${packages.join(' ')}`));
+        const words = [`macup ${m.id} ${verb}${scopeFlag(m, key)}`, ...packages.map(shellWord)];
+        lines.push(...commandLines(words, width).map(dim));
       }
     }
     for (const ref of bundles) {
@@ -164,6 +177,50 @@ function sideLines<E extends DriftEntry>(
     }
   }
   return lines;
+}
+
+/** `word` as the shell reads it: quoted where it holds a space or another character the shell treats apart. */
+export function shellWord(word: string): string {
+  return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * `first` then `words`, joined by `join`, wrapped at `width` cells. Each row
+ * after the first starts with `indent`, the first's width where none is
+ * given. Unbounded where `width` is infinite.
+ */
+function hanging(
+  first: string,
+  words: readonly string[],
+  width: number,
+  join: string,
+  indent = ' '.repeat(first.length),
+): string[] {
+  const rows: string[] = [];
+  let row = first;
+  let fresh = true;
+  for (const word of words) {
+    const next = fresh ? `${row}${word}` : `${row}${join}${word}`;
+    if (!fresh && visualWidth(next) > width) {
+      rows.push(row);
+      row = `${indent}${word}`;
+    } else {
+      row = next;
+    }
+    fresh = false;
+  }
+  rows.push(row);
+  return rows;
+}
+
+/**
+ * A command to copy, wrapped at `width` with a backslash at the end of each
+ * row but the last, so it still pastes as one command. The backslash's two
+ * cells come out of each row's room.
+ */
+function commandLines(words: readonly string[], width: number): string[] {
+  const rows = hanging('        ', words, width - 2, ' ', ' '.repeat(10));
+  return rows.map((row, i) => (i < rows.length - 1 ? `${row} \\` : row));
 }
 
 // An untracked name has no claim, so each is tracked by its own package verb.
@@ -201,9 +258,10 @@ function noDriftLine(report: DriftReport): string {
 export function formatDriftReport(
   report: DriftReport,
   registry: readonly Plugin[],
-  opts: { color?: boolean } = {},
+  opts: { color?: boolean; width?: number | undefined } = {},
 ): string {
   const { good: green, warning: yellow, bad: red, muted: dim } = log.paint(opts.color ?? false);
+  const width = opts.width ?? Number.POSITIVE_INFINITY;
   const idPad = Math.max(4, ...report.backends.map((b) => b.pluginId.length));
   const lines: string[] = [];
   const updated = new Set<string>();
@@ -226,8 +284,17 @@ export function formatDriftReport(
     if (!m) continue;
     const verbs = ['install', 'untrack'];
     lines.push(
-      ...sideLines(m, 'installed, not tracked', b.untracked, ['track'], trackEach, updated, dim),
-      ...sideLines(m, 'tracked, not installed', b.missing, verbs, remediesOf, updated, dim),
+      ...sideLines(
+        m,
+        'installed, not tracked',
+        b.untracked,
+        ['track'],
+        trackEach,
+        updated,
+        dim,
+        width,
+      ),
+      ...sideLines(m, 'tracked, not installed', b.missing, verbs, remediesOf, updated, dim, width),
     );
   }
   // Like an unavailable backend: reported once, and not drift by itself.
@@ -276,7 +343,13 @@ export async function runDiff(input: DiffInput): Promise<number> {
   );
   const report: DriftReport = { ...scanned, backends: [...scanned.backends, ...dropped] };
   if (log.isJsonOutput()) log.printDocument(report);
-  else input.print(formatDriftReport(report, input.registry, { color: input.color ?? false }));
+  else
+    input.print(
+      formatDriftReport(report, input.registry, {
+        color: input.color ?? false,
+        width: log.terminalColumns(),
+      }),
+    );
   return report.drift > 0 ? 1 : 0;
 }
 

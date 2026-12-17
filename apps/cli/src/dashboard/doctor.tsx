@@ -193,7 +193,12 @@ function summary(report: DoctorReport): WindowLine {
   return {
     kind: 'result',
     tone: errors > 0 ? 'bad' : warnings > 0 ? 'warning' : 'good',
-    text: `${ok} passed, ${plural(warnings, 'warning')}, ${plural(errors, 'error')}`,
+    // A count of none is left out, as `macup bundle list`'s total does.
+    text: [
+      `${ok} passed`,
+      ...(warnings > 0 ? [plural(warnings, 'warning')] : []),
+      ...(errors > 0 ? [plural(errors, 'error')] : []),
+    ].join(', '),
   };
 }
 

@@ -1,19 +1,19 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
-"  MACUP  9 PLUGINS  ALL                             Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS                                   Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮╭─────────╮╭──────────╮       ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ ││ XCODE ◐ ││ SYSTEM ◐ │       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ─────────────│                                                                                  │─────────────────────────╮ │ 
  │ │  Tracked 5  All insta│  Checked 0 / 9 plugins                                               _           │                         │ │ 
  │ ╰───────────────────────│                                                                   _/=:           │─────────────────────────╯ │ 
- │     Name                │  ◐ brew       Checking                                          *~e:>            │   Pin     State           │ 
- │ ❯   git                 │  ◐ npm        Checking                                         /={|              │           ◐ Checking      │ 
- │     ripgrep             │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │           ◐ Checking      │ 
- │     iterm2              │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │           ◐ Checking      │ 
- │     typescript          │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │           ◐ Checking      │ 
- │     turbo               │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │           ◐ Checking      │ 
+ │     Name                │  ◐ brew       Checking                                          *~e:>            │Latest     State           │ 
+ │ ❯   git                 │  ◐ npm        Checking                                         /={|              │…          ◐ Checking      │ 
+ │     ripgrep             │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │…          ◐ Checking      │ 
+ │     iterm2              │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │…          ◐ Checking      │ 
+ │     typescript          │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │…          ◐ Checking      │ 
+ │     turbo               │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │…          ◐ Checking      │ 
  │                         │  ◐ app store  Checking                            /# @r*@\\a=>@.#va>=>+do=@#(     │                           │ 
  │                         │  ◐ xcode      Checking                            ty#_(</do.3#3\\~*(<)_ 0#)+>     │                           │ 
  │                         │  ◐ system     Checking                            [fr(=#i=*a=>_->#ol:([+a)=#     │                           │ 
@@ -29,20 +29,20 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
  │                         ╰───────────────────────────────────────────────────────────────────────  v1.0.0  ─╯                           │ 
  │                                                                                                                                        │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan               Search            Update all 0                               Untrack               Update          
+          Rescan               Search             Update all                                Untrack               Update          
   SHORTCUTS                                                                                                                      esc Close 
 "
 `;
 
 exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
-"  MACUP  9 PLUGINS  ALL         Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS               Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ │ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴┴──────┴┴─────────┴┴─────────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 5  All installed 5                                                                                  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
- │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │     Name                                                           Plugin    Installed  Latest     State           │ 
  │ ❯   git       ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮ ◐ Checking      │ 
  │     ripgrep   │                                                                                  │ ◐ Checking      │ 
  │     iterm2    │  Checked 0 / 9 plugins                                               _           │ ◐ Checking      │ 
@@ -73,13 +73,13 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-         Rescan              Search           Update all 0                Untrack             Update          
+         Rescan              Search            Update all                 Untrack             Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;
 
 exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
-"  MACUP  9 PLUGINS  ALL              R    D   S   ,   ?   A   ✕  
+"  MACUP  9 PLUGINS           Doctor   System   Settings   Help   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮    ╭───────────╮╭──────╮    
  ╭─ Checking for updates ────────────────────────────────────────────  ✕  ─╮    
  │                                                                         │──╮ 
@@ -101,7 +101,7 @@ exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
  ╰──────────────────────────────────────────────────────────────  v1.0.0  ─╯  │ 
  │                                                                            │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-     Rescan      Search    Update all…        Untrack     Update      
+     Rescan      Search    Update all         Untrack     Update      
   SHORTCUTS                                                          esc Close 
 "
 `;
@@ -123,19 +123,19 @@ exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
 `;
 
 exports[`folder tabs draws the tabs in a short terminal (120x14) 1`] = `
-"  MACUP  9 PLUGINS  ALL        ╭─ Checking for updates ───────────────────  ✕  ─╮Settings   Help   About   ✕  
+"  MACUP  9 PLUGINS              ╭─ Checking for updates ───────────────────  ✕  ─╮Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭─│                                                │╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ │  Checked 0 / 9 plugins                         ││ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴─│                                                │┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ────────────────────│  ◐ brew       Checking                         │────────────────────────────────╮ │ 
  │ │  Tracked 5  All installed 5 │  ◐ pnpm       Checking                         │                                │ │ 
  │ ╰──────────────────────────────│  ◐ pip        Checking                         │────────────────────────────────╯ │ 
- │     Name                       │  ◐ go         Checking                         │atest     Pin     State           │ 
- │ ❯   git                        │  ◐ cargo      Checking                         │                  ◐ Checking      ┃ 
- │     ripgrep                    │  ◐ xcode      Checking                         │                  ◐ Checking      ┃ 
- │     iterm2                     │  ◐ system     Checking                         │                  ◐ Checking      │ 
+ │     Name                       │  ◐ go         Checking                         │alled  Latest     State           │ 
+ │ ❯   git                        │  ◐ cargo      Checking                         │       …          ◐ Checking      ┃ 
+ │     ripgrep                    │  ◐ xcode      Checking                         │       …          ◐ Checking      ┃ 
+ │     iterm2                     │  ◐ system     Checking                         │       …          ◐ Checking      │ 
  ╰────────────────────────────────╰─────────────────────────────────────  v1.0.0  ─╯───────────────────────── 1 / 5 ──╯ 
-         Rescan              Search           Update all 0                Untrack             Update          
+         Rescan              Search            Update all                 Untrack             Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;

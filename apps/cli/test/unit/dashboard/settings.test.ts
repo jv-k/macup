@@ -46,31 +46,34 @@ describe('settingsLines', () => {
     expect(text.find((line) => line.includes('pip'))).toMatch(/● Disabled {2}not available$/);
   });
 
-  // Catches a row that shows a default as though the applist held it, or the
-  // other way round, so a person cannot tell whether a key is set.
-  it('shows each value, and says whether the applist holds it or it is the default', () => {
+  // Catches a row that shows the wrong value, or tags a value nobody chose.
+  it('shows each value in force, with no tag on a default', () => {
     const set = text({
       theme: { value: 'nord', set: true },
       pills: { value: 'square', set: true },
       notify: { value: true, set: true },
     });
-    expect(set.find((line) => line.includes('Theme'))).toMatch(/← Nord → {2}in the applist$/);
+    expect(set.find((line) => line.includes('Theme'))).toMatch(/← Nord →$/);
     expect(set.find((line) => line.includes('Pill style'))).toMatch(
-      /○ auto {2}○ round {2}● square {2}in the applist$/,
+      /○ auto {2}○ round {2}● square$/,
     );
-    expect(set.find((line) => line.includes('Notify'))).toMatch(/● On {2}○ Off {2}in the applist$/);
+    expect(set.find((line) => line.includes('Notify'))).toMatch(/● On {2}○ Off$/);
     const unset = text(DEFAULTS);
-    expect(unset.find((line) => line.includes('Theme'))).toMatch(/← Monokai Modern → {2}default$/);
-    expect(unset.find((line) => line.includes('Pill style'))).toMatch(/● auto .*default$/);
-    expect(unset.find((line) => line.includes('Notify'))).toMatch(/○ On {2}● Off {2}default$/);
+    // A value nobody chose reads the same as one the applist holds: the
+    // window adds no tag to it.
+    expect(unset.find((line) => line.includes('Theme'))).toMatch(/← Monokai Modern →$/);
+    expect(unset.find((line) => line.includes('Pill style'))).toMatch(
+      /● auto {2}○ round {2}○ square$/,
+    );
+    expect(unset.find((line) => line.includes('Notify'))).toMatch(/○ On {2}● Off$/);
   });
 
   // Catches a row that shows the applist's value with no word that --theme
   // or MACUP_PILLS draws another one this run.
   it('names the flag and the variable that outrank the applist, under their rows only', () => {
     const lines = text(DEFAULTS, { theme: 'dracula', pills: 'round' });
-    expect(rowOf(lines, 'Theme')).toMatch(/default\n +--theme sets Dracula for this run\n/);
-    expect(rowOf(lines, 'Pill style')).toMatch(/default\n +MACUP_PILLS sets round for this run\n/);
+    expect(rowOf(lines, 'Theme')).toMatch(/→\n +--theme sets Dracula for this run\n/);
+    expect(rowOf(lines, 'Pill style')).toMatch(/square\n +MACUP_PILLS sets round for this run\n/);
     expect(rowOf(lines, 'Notify')).not.toContain('for this run');
   });
 });

@@ -19,6 +19,7 @@ import {
   openTab,
   pressAlt,
   renderDashboard,
+  shownTab,
   typeText,
 } from './harness';
 
@@ -37,7 +38,7 @@ const bottomEdge = (view: View): string =>
 
 describe('the package card (layout H)', () => {
   it.each([
-    { tab: 'brew', index: TAB.brew, subtypes: 'All 3  Formulas 2  Casks 1' },
+    { tab: 'brew', index: TAB.brew, subtypes: 'All  Formulas 2  Casks 1' },
     { tab: 'npm', index: TAB.npm, subtypes: undefined },
   ])(
     'draws the Display row on the $tab tab, its subtype control only where the plugin has subtypes',
@@ -64,14 +65,14 @@ describe('the package card (layout H)', () => {
 
   // Catches alt+e that steps nothing, a subtype told by the row's key rather
   // than its field, a step that drops the filter or leaves the cursor where
-  // it was, and a key the hint line does not name.
+  // it was, and a hint that repeats the key the control shows with Alt held.
   it('steps the subtype control on alt+e, keeps the filter and puts the cursor on the first row', async () => {
     const view = await renderDashboard(200, 30);
     try {
       await openTab(view, TAB.brew);
       await typeText(view, 'i');
       await view.press(() => view.mockInput.pressArrow('down'));
-      expect(view.captureCharFrame()).toContain('alt+e Subtype');
+      expect(view.captureCharFrame()).not.toContain('alt+e Subtype');
 
       await pressAlt(view, 'e');
       expect(bottomEdge(view)).toContain(' 1 / 2 ');
@@ -144,7 +145,7 @@ describe('the package card (layout H)', () => {
 
       expect(cursorLine(view)).toMatch(/git .*Updating/);
       expect(bottomEdge(view)).toContain(' / 3 ');
-      expect(view.captureCharFrame().split('\n')[0]).toContain('BREW');
+      expect(shownTab(view)).toMatch(/^BREW/);
       await view.answer();
     } finally {
       await view.dispose();

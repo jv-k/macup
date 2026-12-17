@@ -282,8 +282,10 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     // Everything the binary said it would run is a call the guard below
     // recognises as mutating, so the guard is proven non-vacuous by the same
     // output it protects. Then: none of those calls reached a stub.
+    // Each line hangs under the step that would run it.
     const planned = stdout
       .split('\n')
+      .map((line) => line.trimStart())
       .filter((line) => line.startsWith('[dry-run] '))
       .map((line) => line.slice('[dry-run] '.length));
     expect(planned.length).toBeGreaterThanOrEqual(5);
@@ -298,11 +300,13 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     const { status, stdout } = macup(box, ['doctor']);
 
     expect(status).toBe(0);
-    for (const section of ['ENVIRONMENT:', 'APPLIST:', 'PLUGINS:', 'SUMMARY:']) {
-      expect(stdout).toContain(section);
+    for (const section of ['ENVIRONMENT', 'APPLIST', 'PLUGINS']) {
+      expect(stdout).toMatch(new RegExp(`^ ?${section} ?$`, 'm'));
     }
+    // Piped, a detail stays on one line, so the stub's path reads whole.
     expect(stdout).toContain(`Homebrew 4.2.7 (${join(box.stubs.bin, 'brew')})`);
-    expect(stdout).toContain('0 errors');
+    // The summary leaves out a count of none, so a clean run names no errors.
+    expect(stdout).toMatch(/^ {2}\d+ passed(, \d+ warnings?)?$/m);
     // Every built-in is probed, PATH-filtered or not: the three with no stub
     // show up as unavailable rather than vanishing.
     for (const missing of ['pip3', 'go', 'cargo']) {

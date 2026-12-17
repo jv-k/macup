@@ -167,8 +167,7 @@ describe('the help screen lists the surface (#148)', () => {
       const verbs = s.verbs.filter((v) => v.admittedBy === 'capability').map((v) => v.name);
       const row = screen.split('\n').find((l) => new RegExp(`^\\s*${esc2(id)}\\s`).test(l));
       expect(row, id).toBeDefined();
-      // The column formatter collapses the two spaces the row is built with.
-      expect(row).toContain(`${plugin.manifest.displayName} ${verbs.join(', ')}`);
+      expect(row).toContain(`${plugin.manifest.displayName}: ${verbs.join(', ')}`);
     });
   }
 

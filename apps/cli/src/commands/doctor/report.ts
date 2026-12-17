@@ -18,6 +18,7 @@ import type { ExecRunner, Logger, Plugin } from '../../plugins/types';
 import type { SystemInfo } from '../../system-info';
 import * as logui from '../../ui/log';
 import { renderSystemBox } from '../../ui/system-box';
+import { visualWidth, wrapAnsiToWidth } from '../../ui/width';
 
 /** Severity of one finding. The worst level present decides the exit code. */
 export type CheckLevel = 'ok' | 'warn' | 'error';
@@ -136,31 +137,51 @@ function glyphFor(level: CheckLevel): string {
   return logui.SYM.error;
 }
 
+/** The fewest cells a detail wraps into: on a narrower terminal it runs on and the terminal wraps it. */
+const MIN_DETAIL_CELLS = 24;
+
 /** Options for {@link renderText}. */
 export interface RenderTextOptions {
   /** The terminal's columns, which the system box fits. Omitted, the box takes its natural width. */
   readonly width?: number;
+  /** The terminal's columns, which a long detail wraps to. Omitted, as in a pipe, each detail stays on one line, so a script reads a path whole. */
+  readonly wrap?: number;
 }
 
 /** The human report: the system box, when the report has its facts, then the sections and the summary. */
 export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): string {
   const lines: string[] = [];
-  if (report.system) lines.push(renderSystemBox(report.system, { width: opts.width }));
+  if (report.system)
+    lines.push(renderSystemBox(report.system, { width: opts.width, plugins: false }));
   for (const section of report.sections) {
     if (lines.length > 0) lines.push('');
-    lines.push(`${section.title.toUpperCase()}:`);
+    // The same section pill `outdated`, `plugins` and `bundle list` head with.
+    lines.push(logui.header(section.title.toUpperCase()));
     const pad = Math.max(12, ...section.results.map((r) => r.label.length));
+    // A detail wider than the terminal wraps under itself, not under the glyph.
+    const lead = 2 + 2 + pad + 2;
     for (const r of section.results) {
-      const detail = r.detail ? `  ${r.detail}` : '';
-      lines.push(`  ${glyphFor(r.level)} ${r.label.padEnd(pad)}${detail}`);
+      const head = `  ${glyphFor(r.level)} ${r.label.padEnd(pad)}`;
+      if (!r.detail) {
+        lines.push(head.trimEnd());
+      } else {
+        const room = opts.wrap === undefined ? Number.POSITIVE_INFINITY : opts.wrap - lead;
+        const [first = '', ...more] =
+          room >= MIN_DETAIL_CELLS && visualWidth(r.detail) > room
+            ? wrapAnsiToWidth(r.detail, room, { hard: true })
+            : [r.detail];
+        lines.push(`${head}  ${first}`, ...more.map((row) => `${' '.repeat(lead)}${row}`));
+      }
       for (const line of r.detailLines ?? []) lines.push(logui.traceDetail(line));
       if (r.hint) lines.push(logui.trace(r.hint));
     }
   }
   const { ok, warnings, errors } = report.summary;
   lines.push('');
+  // Worded as the Dashboard's Doctor window words it, a count of none left out.
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   lines.push(
-    `SUMMARY: ${ok} ok, ${warnings} warning${warnings === 1 ? '' : 's'}, ${errors} error${errors === 1 ? '' : 's'}`,
+    `  ${[`${ok} passed`, ...(warnings > 0 ? [plural(warnings, 'warning')] : []), ...(errors > 0 ? [plural(errors, 'error')] : [])].join(', ')}`,
   );
   return lines.join('\n');
 }

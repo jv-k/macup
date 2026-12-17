@@ -61,8 +61,8 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
   {
     name: 'verbose',
     alias: 'V',
+    // No `help`: a flag that changes nothing yet stays off the help screen.
     description: 'Reserved for extra detail',
-    help: 'Reserved for extra detail (same as default today)',
     docs: 'Accepted for future use. It has no effect yet.',
   },
   {

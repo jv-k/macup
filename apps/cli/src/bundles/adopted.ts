@@ -238,7 +238,7 @@ export function claimsOn(set: AdoptedSet, pkg: PackageRecord): string[] {
  */
 export function keepReasonOf(set: AdoptedSet, pkg: PackageRecord): string | undefined {
   const claims = claimsOn(set, pkg);
-  if (claims.includes(APPLIST_CLAIM)) return 'tracked in the applist';
+  if (claims.includes(APPLIST_CLAIM)) return 'tracked';
   const bundle = claims[0];
   if (bundle !== undefined) return `claimed by ${bundle}`;
   const state = parsedState(set.state);

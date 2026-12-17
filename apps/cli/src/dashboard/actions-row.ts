@@ -49,6 +49,12 @@ export const ACTION_FILLS: Readonly<Record<ActionKind, 'good' | 'warning' | 'bad
 /** One button of the Actions row. */
 export interface ActionButton {
   readonly label: string;
+  /**
+   * A shorter label for a button too narrow for `label`, which says nothing
+   * the screen does not say elsewhere: Update all without the count the
+   * tab's marker gives.
+   */
+  readonly short?: string;
   /** The key a click sends with Alt, shown while Alt is held. Rescan has none. */
   readonly key?: string;
   readonly kind: ActionKind;
@@ -114,7 +120,9 @@ export function packageButtons(tab: PackageTab): ActionButton[] {
       verbs: ['install-track'],
     },
     {
-      label: `Update all ${tab.outdated}`,
+      // A count of none says nothing the dimmed button does not.
+      label: tab.outdated > 0 ? `Update all ${tab.outdated}` : 'Update all',
+      ...(tab.outdated > 0 ? { short: 'Update all' } : {}),
       key: BUTTON_KEYS.updateAll,
       kind: 'bulk',
       live: idle && tab.outdated > 0,

@@ -16,7 +16,19 @@ import { ErrUsage } from '../errors';
 import { INSTALL_HINTS, unquoted, withHint } from '../plugins/install-hints';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
-import { GLYPHS, info, isJsonOutput, paint, print, printDocument, success, trace } from '../ui/log';
+import {
+  GLYPHS,
+  header,
+  info,
+  isJsonOutput,
+  paint,
+  print,
+  printDocument,
+  success,
+  terminalColumns,
+  trace,
+} from '../ui/log';
+import { visualWidth, wrapAnsiToWidth } from '../ui/width';
 import { withComposite } from './composite';
 
 /** One plugin's availability on this machine, with the resolved binary path when it has one. */
@@ -105,14 +117,22 @@ export function buildPluginsReport(
 export interface FormatOptions {
   /** If true, wraps status glyphs and labels in ANSI. Otherwise plain ASCII. */
   color?: boolean;
+  /** The terminal's columns, which a long last column wraps to. Omitted, as in a pipe, each row stays on one line. */
+  wrap?: number;
 }
+
+/** The fewest cells the last column wraps into: on a narrower terminal it runs on and the terminal wraps it. */
+const MIN_TRAILING_CELLS = 16;
 
 /**
  * Render a plugins report for TTY output. Layout:
  *
- *   plugins: 6 / 7 available
+ *    PLUGINS (7)   6 available
  *
- *     ✔ brew       Homebrew              list, install, update, track, untrack  [formulas|casks]
+ * The count of available plugins shows only when it differs from the total.
+ * With `wrap`, a last column too wide for the terminal wraps under itself.
+ *
+ *     ✔ brew       Homebrew (formulas, casks)  list, install, update, track, untrack
  *     ✖ appstore   App Store (mas)       missing: mas (install with brew install mas)
  *     • pip        pip (global)          disabled
  *     ✔ all        All (composite)       list, install, update
@@ -122,13 +142,22 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
   const { good, bad, muted } = paint(color);
 
   const idPad = Math.max(4, ...report.statuses.map((s) => s.id.length));
-  const namePad = Math.max(4, ...report.statuses.map((s) => s.displayName.length));
+  // A plugin with subtypes names them after its name, so the row holds no
+  // bracketed list that would run past a narrow terminal.
+  const nameOf = (s: (typeof report.statuses)[number]): string =>
+    s.subtypes && s.subtypes.length > 1
+      ? `${s.displayName} (${s.subtypes.join(', ')})`
+      : s.displayName;
+  const namePad = Math.max(4, ...report.statuses.map((s) => nameOf(s).length));
 
   const lines: string[] = [];
-  lines.push(
-    `plugins: ${report.available} / ${report.total} available  (platform: ${report.platform})`,
-  );
+  const available =
+    report.available === report.total ? '' : `  ${muted(`${report.available} available`)}`;
+  lines.push(`  ${header('plugins', report.total, color)}${available}`);
   lines.push('');
+  // The last column starts after the glyph, the id and the name.
+  const lead = 2 + 2 + idPad + 2 + namePad + 2;
+  const room = opts.wrap === undefined ? Number.POSITIVE_INFINITY : opts.wrap - lead;
 
   for (const s of report.statuses) {
     const glyph = s.available
@@ -137,14 +166,16 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
         ? muted(GLYPHS.bullet)
         : bad(GLYPHS.error);
     const id = s.id.padEnd(idPad);
-    const name = s.displayName.padEnd(namePad);
+    const name = nameOf(s).padEnd(namePad);
 
     let trailing: string;
+    let tone: (text: string) => string = muted;
     if (s.disabled) {
       // A person's own choice, not a fault, so it is muted rather than red.
-      trailing = muted('disabled');
+      trailing = 'disabled';
     } else if (!s.available) {
-      trailing = bad(s.reason ?? 'unavailable');
+      trailing = s.reason ?? 'unavailable';
+      tone = bad;
     } else {
       const cmds: string[] = [];
       if (s.capabilities.list) cmds.push('list');
@@ -152,13 +183,17 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
       if (s.capabilities.update) cmds.push('update');
       if (s.capabilities.track) cmds.push('track');
       if (s.capabilities.untrack) cmds.push('untrack');
-      trailing = muted(cmds.join(', '));
-      if (s.subtypes && s.subtypes.length > 1) {
-        trailing += muted(`  [${s.subtypes.join('|')}]`);
-      }
+      trailing = cmds.join(', ');
     }
 
-    lines.push(`  ${glyph} ${id}  ${name}  ${trailing}`);
+    const [first = '', ...more] =
+      room >= MIN_TRAILING_CELLS && visualWidth(trailing) > room
+        ? wrapAnsiToWidth(trailing, room).map((row) => row.trimEnd())
+        : [trailing];
+    lines.push(
+      `  ${glyph} ${id}  ${name}  ${tone(first)}`,
+      ...more.map((row) => `${' '.repeat(lead)}${tone(row)}`),
+    );
   }
 
   return lines.join('\n');
@@ -181,7 +216,8 @@ export async function runPlugins(
     onPath: (b) => deps.exec.onPath(b),
     disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   });
-  print(formatPluginsReport(report, { color: deps.color }));
+  const columns = terminalColumns();
+  print(formatPluginsReport(report, { color: deps.color, ...(columns ? { wrap: columns } : {}) }));
 }
 
 // ─── disable and enable ──────────────────────────────────────────────────────
@@ -264,8 +300,8 @@ export async function runPluginsToggle(
     const shown = changed.join(', ');
     print(
       dryRun
-        ? info(`[dry-run] would ${verb} ${shown} in ${applistPath}`)
-        : success(`${verb === 'disable' ? 'Disabled' : 'Enabled'} ${shown} in ${applistPath}`),
+        ? info(`[dry-run] would ${verb} ${shown}`)
+        : success(`${verb === 'disable' ? 'Disabled' : 'Enabled'} ${shown}`),
     );
     print(
       trace(`plugins.disabled: ${disabled.length > 0 ? `[${disabled.join(', ')}]` : '(none)'}`),

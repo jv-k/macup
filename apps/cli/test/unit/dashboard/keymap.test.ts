@@ -408,7 +408,8 @@ describe('route', () => {
   )('alt+I on the %s follows info=%s', (_where, info, mode) => {
     const at: Mode = { ...mode, info };
     expect(route(at, alt('I'))?.kind === 'info').toBe(info);
-    if (at.modal === undefined) expect(caps(at).includes('alt+I')).toBe(info);
+    // The INFO tab shows alt+I as a cap, so the shortcuts bar never does.
+    if (at.modal === undefined) expect(caps(at).includes('alt+I')).toBe(false);
   });
 });
 
@@ -481,29 +482,23 @@ const VERB_KEYS = [
 ];
 const caps = (mode: Mode): string[] => hints(mode).map((h) => h.key);
 
-/** The keys at the end of every main hint line, from Alt with o on. */
-const TAIL = [
-  'alt+o Output 2',
-  'alt+D Doctor 4',
-  'alt+S System 3',
-  'alt+, Settings 9',
-  'alt+? Help -',
-  'alt+q Quit -',
-];
-/** The bundles tab's verb keys, under either of its layers. */
-const BUNDLE_VERBS = [
-  'alt+i Install 7',
-  'alt+u Update 6',
-  'alt+x Back out 7',
-  'alt+r Check 3',
-  ...TAIL,
-];
+/**
+ * The keys at the end of every main hint line, from Alt with o on. The top
+ * bar shows Doctor, System, Settings and Help as caps while Alt is held, so
+ * the line leaves them out; the ✕ button shows no cap, so Quit stays.
+ */
+const TAIL = ['alt+o Output 2', 'alt+q Quit -'];
+/**
+ * The bundles tab's verb keys, under either of its layers. Install, Update
+ * and Back out are Actions buttons with caps, and Rescan has none.
+ */
+const BUNDLE_VERBS = ['alt+r Check 3', ...TAIL];
 
 describe('hints', () => {
   // Catches a hint line that drifts from what its mode answers to: q missing
   // from the confirmation, alt+o from the doctor, r offered while the doctor
-  // checks, a paging window that hides g, G or space, a main bar
-  // without the D and S windows the top bar also opens (#543), and a table
+  // checks, a paging window that hides g, G or space, a main bar that
+  // repeats a key the top bar or a button shows as a cap, and a table
   // that names a bare shortcut where its key types into the filter (#558).
   it.each([
     [
@@ -513,21 +508,13 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
         `${ARROW_KEYS} Move 13`,
         'space Mark 12',
         'type Filter 10',
-        'alt+u Update 11',
-        'alt+U All 4',
-        'alt+i Install 5',
         'enter Actions 7',
         'alt+c Theme 9',
-        'alt+t Untrack 9',
-        'alt+s Search 6',
         'alt+r Check 3',
-        'alt+a View 7',
         'alt+o Output 2',
-        'alt+I Info 4',
         ...TAIL.slice(1),
       ],
     ],
@@ -538,23 +525,28 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
         `${ARROW_KEYS} Move 13`,
         'type Filter 10',
         'esc Clear 10',
         'alt+c Theme 9',
-        'alt+a View 7',
         'alt+o Output 2',
-        'alt+I Info 4',
         ...TAIL.slice(1),
       ],
     ],
     [
       'an untrack to confirm',
       on({ modal: { kind: 'confirm' } }),
-      ['y Untrack -', 'esc Cancel -', 'q Quit -'],
+      ['y Untrack 20', 'esc Cancel -', 'q Quit -'],
+    ],
+    // y already says Quit, so q, which quits too, has no hint of its own.
+    [
+      'the quit dialog',
+      on({ modal: { kind: 'confirm-quit' } }),
+      ['esc Cancel -', 'enter Choose 20', 'y Quit 20'],
     ],
     ['the help', win({ id: 'help' }), ['esc Close -', ...PAGER('G End 3')]],
+    // Every line in view: the scroll keys move nothing, so the bar leaves them out.
+    ['a help that fits', win({ id: 'help', overflows: false }), ['esc Close -']],
     ['the doctor at rest', DOCTOR, ['esc Close -', 'r Run again 6', ...PAGER('G End 3')]],
     ['the doctor checking', CHECKING, ['esc Close -', ...PAGER('G End 3')]],
     [
@@ -564,11 +556,11 @@ describe('hints', () => {
     ],
     ['a running verb', win({ id: 'run' }), ['esc Close -', ...PAGER('G Follow 3')]],
     ['the loading card', win({ id: 'loading' }), ['esc Close -']],
-    ['the about window', win({ id: 'about' }), ['esc Close -', 's Star on GitHub -']],
+    ['the about window', win({ id: 'about' }), ['esc Close -', 's Star on GitHub 20']],
     [
       'the Settings window',
       win({ id: 'settings' }),
-      ['esc Close -', `${ARROW_KEYS} Move 2`, '←→ Change -'],
+      ['esc Close -', `${ARROW_KEYS} Move 2`, '←→ Change 20'],
     ],
     [
       'the Settings window while a verb runs',
@@ -582,12 +574,11 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
-        'alt+c Theme 9',
         `${ARROW_KEYS} Move 9`,
-        'enter Open 10',
         'type Filter 10',
         'esc Clear 10',
+        'enter Open 10',
+        'alt+c Theme 9',
         ...BUNDLE_VERBS,
       ],
     ],
@@ -599,10 +590,9 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
-        'alt+c Theme 9',
         `${ARROW_KEYS} Move 9`,
         'type Filter 10',
+        'alt+c Theme 9',
         ...BUNDLE_VERBS,
       ],
     ],
@@ -613,14 +603,12 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
-        'alt+c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
         'enter Actions 10',
+        'alt+c Theme 9',
         // alt+I closes the bundle card (layout H).
-        ...BUNDLE_VERBS.slice(0, 5),
-        'alt+I Info 4',
+        ...BUNDLE_VERBS.slice(0, 2),
         ...TAIL.slice(1),
       ],
     ],
@@ -628,12 +616,12 @@ describe('hints', () => {
     [
       'an install preview',
       preview('bundle-install'),
-      ['enter Install -', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
+      ['enter Install 20', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
     ],
     [
       'a back-out preview',
       preview('bundle-uninstall'),
-      ['y Back out -', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
+      ['y Back out 20', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
     ],
     [
       'the search query',
@@ -688,11 +676,16 @@ describe('hints', () => {
   // Catches a hint word that ignores the mode: alt+t and alt+a name what they
   // do in the view on show. The owner's bar (#445): alt+t follows the view,
   // and alt+a always reads View.
-  it('words alt+t and alt+a for everything installed', () => {
-    const words = hints(on({}, { view: 'installed' })).filter(
-      (h) => h.key === 'alt+t' || h.key === 'alt+a',
-    );
-    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['alt+t Track', 'alt+a View']);
+  // Catches a hint that repeats the Track button or the view control, which
+  // show alt+t and alt+a as caps while Alt is held.
+  it('leaves alt+t and alt+a to the Track button and the view control', () => {
+    const caps = hints(on({}, { view: 'installed' })).map((h) => h.key);
+    expect(caps).not.toContain('alt+t');
+    expect(caps).not.toContain('alt+a');
+  });
+
+  it('leaves alt+s to the Search button', () => {
+    expect(hints(TABLE).map((h) => h.key)).not.toContain('alt+s');
   });
 
   // Catches the dead hints of a verb running: the
@@ -703,44 +696,13 @@ describe('hints', () => {
       'the table',
       on({ running: true }),
       VERB_KEYS,
-      [
-        'tab',
-        'shift+tab',
-        'alt+1-9',
-        'alt+b',
-        ARROW_KEYS,
-        'type',
-        'alt+c',
-        'alt+a',
-        'alt+o',
-        'alt+I',
-        'alt+D',
-        'alt+S',
-        'alt+,',
-        'alt+?',
-        'alt+q',
-      ],
+      ['tab', 'shift+tab', 'alt+1-9', ARROW_KEYS, 'type', 'alt+c', 'alt+o', 'alt+q'],
     ],
     [
       'an open bundle',
       { ...BUNDLE, running: true },
       [alt('r'), alt('i'), alt('u'), alt('x')],
-      [
-        'tab',
-        'shift+tab',
-        'alt+1-9',
-        'alt+b',
-        'alt+c',
-        'esc',
-        ARROW_KEYS,
-        'alt+o',
-        'alt+I',
-        'alt+D',
-        'alt+S',
-        'alt+,',
-        'alt+?',
-        'alt+q',
-      ],
+      ['tab', 'shift+tab', 'alt+1-9', 'esc', ARROW_KEYS, 'alt+c', 'alt+o', 'alt+q'],
     ],
   ] as const)(
     'hides the verb keys on %s while a verb runs, and keeps the rest',

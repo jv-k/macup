@@ -109,13 +109,18 @@ export function HeaderButton({
 /** One half of the section control. */
 export interface Segment {
   readonly label: string;
-  readonly count: number;
+  /** How many rows it shows, or none where another segment already says it. */
+  readonly count?: number | undefined;
 }
+
+/** A segment's words: its label, then its count when it has one. */
+const segmentText = (s: Segment, pad: string): string =>
+  s.count === undefined ? `${pad}${s.label}${pad}` : `${pad}${s.label}${pad}${s.count}${pad}`;
 
 /** Cells the section control takes, with its Alt key cap when it shows one, and its two ends. */
 export const segmentCells = (segments: readonly Segment[], cap?: string): number =>
   segments.reduce(
-    (sum, s) => sum + visualWidth(s.label) + String(s.count).length + 3 * TAB_PADDING,
+    (sum, s) => sum + visualWidth(segmentText(s, spaces(TAB_PADDING))),
     altCapCells(cap) + 2 * PILL_CAP,
   );
 
@@ -166,7 +171,7 @@ export function Segments({
       {segments.map((segment, i) => (
         <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
           {i === 0 ? end(i, GLYPHS.pillLeft) : null}
-          <span {...styleOf(i)}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>
+          <span {...styleOf(i)}>{segmentText(segment, pad)}</span>
           {i === segments.length - 1 ? end(i, GLYPHS.pillRight) : null}
         </text>
       ))}

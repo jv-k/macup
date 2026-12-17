@@ -135,3 +135,6 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0105](0105-macup-remnants-moves-app-remnants-to-the-trash.md) | `macup remnants` moves app remnants to the Trash | accepted |
 | [0106](0106-a-dry-run-store-writes-nothing.md) | A dry-run store writes nothing | accepted |
 | [0107](0107-the-dashboard-searches-the-tabs-plugins-and-installs-and-tracks-a-result.md) | The Dashboard searches the tab's plugins, and installs and tracks a result | accepted |
+| [0108](0108-a-spinner-or-step-leaves-no-line-when-it-succeeds.md) | A spinner or step leaves no line when it succeeds | accepted |
+| [0109](0109-the-shortcuts-bar-leaves-out-keys-a-cap-shows.md) | The shortcuts bar leaves out keys a cap shows | accepted |
+| [0110](0110-the-dashboard-names-the-open-tab-and-the-line-count-once.md) | The Dashboard names the open tab once, and counts lines only when they scroll | accepted |

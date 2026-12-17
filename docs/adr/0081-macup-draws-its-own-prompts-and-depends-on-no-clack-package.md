@@ -27,7 +27,8 @@ The maintainer decided on #250 (2026-12-02) to replace every clack prompt. macup
 only, and depends on neither `@clack/core` nor `@clack/prompts`.
 
 - **Append-only.** A prompt prints its question once and redraws only the rows under it, which settle
-  to one answer line. The spinner owns one row and settles to its done or failed line. The command
+  to one answer line. The spinner owns one row and settles to its done or failed line. (Amended by ADR 0108: a query's
+  spinner clears its row on success and settles only to a failed line.) The command
   line stays the transcript of ADR 0043.
 - **Keys.** The prompts read keys in raw mode. Escape and Ctrl-C cancel, and the caller treats a
   cancel as a no, as it treated a clack cancel, so the exit code is unchanged. Raw mode and the cursor

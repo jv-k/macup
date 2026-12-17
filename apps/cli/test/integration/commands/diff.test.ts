@@ -91,11 +91,11 @@ describe('macup diff', () => {
   it('lists each side of the drift with the command that resolves it, and exits 1', async () => {
     const { code, stdout } = await diff(literal(DRIFTED), false);
     expect(code).toBe(1);
-    expect(stdout).toContain('installed, not tracked: ripgrep');
+    expect(stdout).toContain('installed, not tracked: 1 package');
     expect(stdout).toContain('macup brew track --formula ripgrep');
-    expect(stdout).toContain('installed, not tracked: firefox');
+    expect(stdout).toMatch(/casks {2}installed, not tracked: 1 package/);
     expect(stdout).toContain('macup brew track --cask firefox');
-    expect(stdout).toContain('tracked, not installed: wget');
+    expect(stdout).toContain('formulas  tracked, not installed: 1 package');
     expect(stdout).toContain('macup brew install --formula wget');
     expect(stdout).toContain('macup brew untrack --formula wget');
     // A tracked dependency is installed, so it is not drift (#178).

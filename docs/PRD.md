@@ -221,7 +221,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 | Command | Behaviour |
 |---|---|
 | `macup bundle list` | List every bundle with a source column (inline, file, or cached with its origin), and mark a shadowed one (ADR 0062). |
-| `macup bundle show <name>` | Print the bundle as written, with a "resolves to N packages across M targets" line. It never probes the machine (ADR 0057). |
+| `macup bundle show <name>` | Print the bundle as written, with an "N packages for M lists" line. It never probes the machine (ADR 0057). |
 | `macup bundle install <name>` | Resolve, preview, and install every absent package, then adopt the bundle into `applist.yaml`'s `bundles:` (ADR 0038, ADR 0057). A re-run is idempotent: it places absent packages only, reports surplus, and never prunes (ADR 0063). |
 | `macup bundle install <name> --no-track` | Install without adopting. Nothing is written to `bundles:` and no last-known set is recorded (ADR 0038, ADR 0063). |
 | `macup bundle install <name> --refresh` | Bypass the remote cache and re-fetch (URL and GitHub sources only) (ADR 0063) |

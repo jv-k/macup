@@ -277,8 +277,8 @@ export function layoutLines(
 /**
  * Where a pager is in its lines, in at most `room` cells (#445 Round 7):
  * `Lines 90 → 131 / 200`, or `90→131 / 200` where that does not fit, with
- * `, following` or `↓` while it follows new output. Shown when every line
- * is in view too, and empty only when there are no lines.
+ * `, following` or `↓` while it follows new output. Empty while every line
+ * is in view: there is nothing to say where the view is.
  */
 export function placeText(
   first: number,
@@ -287,7 +287,7 @@ export function placeText(
   room: number,
   following: boolean,
 ): string {
-  if (total === 0) return '';
+  if (total <= rows && first === 0) return '';
   const from = first + 1;
   const to = Math.min(total, first + rows);
   const wide = `Lines ${from} ${GLYPHS.arrow} ${to} / ${total}${following ? ', following' : ''}`;
@@ -360,12 +360,16 @@ export function keepRunLines(said: readonly RunLine[]): readonly RunLine[] {
  * formula ──`, the tool's output under it, then a blank line
  * and each result with its glyph. `versions` gives a step's versions, from
  * its row. Once the run is `done`, a Summary heading ends it, with how many
- * results came out each way.
+ * results came out each way, where the run worked on a package. With
+ * `summary` false, as when the queue at the window's top already lists each
+ * package's outcome and versions, it has none, and a heading leaves the
+ * versions to the queue.
  */
 export function updateWindowLines(
   said: readonly RunLine[],
   done: boolean,
   versions: (key: string) => string | undefined,
+  summary = true,
 ): WindowLine[] {
   const lines: WindowLine[] = [];
   // A blank line goes before the first result after a step's output.
@@ -377,7 +381,7 @@ export function updateWindowLines(
       if (step === undefined) {
         lines.push({ kind: 'head', title: line.text });
       } else {
-        const range = versions(step.key);
+        const range = summary ? versions(step.key) : undefined;
         lines.push({
           kind: 'head',
           place: { index: step.index, total: step.total },
@@ -398,15 +402,30 @@ export function updateWindowLines(
     resulting = true;
     lines.push({ kind: 'result', tone, text: line.text });
   }
+  // Where the queue lists how each package went, a line that only says one
+  // went well repeats it; a warning or a failure says more, so it stays.
+  if (!summary) {
+    const kept = lines.filter((l) => !(l.kind === 'result' && l.tone === 'good'));
+    // A dropped result leaves its blank line beside the next step's: keep one.
+    return trimBlanks(
+      kept.filter((l, i) => !(l.kind === 'blank' && kept[i - 1]?.kind === 'blank')),
+    );
+  }
   if (!done) return lines;
   const counts = new Map<string, { tone: Tone; count: number }>();
   for (const line of lines) {
-    if (line.kind !== 'result') continue;
-    // `Updated: git` counts under `Updated`.
+    // `Updated: git` counts under `Updated`. A line with no package, such as
+    // `Nothing to do`, counts under none.
+    if (line.kind !== 'result' || !line.text.includes(':')) continue;
     const word = line.text.split(':')[0] ?? line.text;
     const now = counts.get(word);
     counts.set(word, { tone: line.tone, count: (now?.count ?? 0) + 1 });
   }
+  // A Summary that would only repeat the run's one result, or its line with
+  // no package such as `Nothing to do`, is left out: the result says it.
+  const results = [...counts.values()].reduce((sum, c) => sum + c.count, 0);
+  const steps = lines.some((l) => l.kind === 'head' && l.place !== undefined);
+  if (lines.length > 0 && !steps && results <= 1) return lines;
   return [
     ...lines,
     ...(lines.length > 0 ? [{ kind: 'blank' } as const] : []),
@@ -424,6 +443,13 @@ export function updateWindowLines(
   ];
 }
 
+/** `lines` without the blank lines at its end. */
+function trimBlanks(lines: WindowLine[]): WindowLine[] {
+  let end = lines.length;
+  while (end > 0 && lines[end - 1]?.kind === 'blank') end--;
+  return lines.slice(0, end);
+}
+
 /**
  * The Help window's lines (#446): what macup is and does, then every key in
  * its group, each group under a heading rule, as the key map lists them.
@@ -435,7 +461,7 @@ export function helpWindowLines(
 ): WindowLine[] {
   const about = [
     `One place to keep every package and app on your Mac up to date, and to install bundles of apps and tools for your workflows. Each source has a plugin: ${plugins.join(', ')}.`,
-    'You list the packages you care about in one file, the applist, and macup calls them tracked. It asks each plugin for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a package alone. A bundle is a named set of packages you install on a new Mac in one step.',
+    'You list the packages you care about in one file, and macup calls them tracked. It asks each plugin for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a package alone. A bundle is a named set of packages you install on a new Mac in one step.',
     'This Dashboard shows the same packages as the command line and runs the same installs and updates. Every action here is also a command, such as macup brew update or macup doctor.',
   ];
   // How the keys work (#558), and the setting a Mac terminal needs for Alt.

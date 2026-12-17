@@ -315,7 +315,8 @@ describe('the activity header with a nested counter', () => {
 
 describe('the closer under its activity header', () => {
   // #237: the closer trimmed the counter's two spaces, so its 3/12 sat two
-  // cells left of the header's.
+  // cells left of the header's. A step that succeeds prints no closer (ADR
+  // 0108), so the failed closer is the one that lines up.
   it('puts its 3/12 at the column where the header put 3/12', async () => {
     const out: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((text: unknown) => {
@@ -326,15 +327,33 @@ describe('the closer under its activity header', () => {
       withUserActionSpinner(
         { suppressBar: false },
         counter(3, 12, 'Updating', 'ripgrep'),
-        async () => {},
+        async () => {
+          throw new Error('no network');
+        },
       ),
-    );
+    ).catch(() => {});
     const [header = '', closer = ''] = out;
     expect(out).toHaveLength(2);
     expect(header.startsWith('  ◐ '), header).toBe(true);
-    expect(closer.startsWith('  ✔ '), closer).toBe(true);
-    expect(closer.endsWith('3/12 Updating ripgrep done.'), closer).toBe(true);
+    expect(closer.endsWith('3/12 Updating ripgrep failed.'), closer).toBe(true);
     expect(closer.indexOf('3/12')).toBe(header.indexOf('3/12'));
+  });
+
+  // Catches a closer that repeats the header when the step succeeds: the
+  // run's report names the outcome.
+  it('prints only the header when the step succeeds', async () => {
+    const out: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((text: unknown) => {
+      out.push(stripAnsi(String(text)));
+    });
+    await withTty(() =>
+      withUserActionSpinner(
+        { suppressBar: false },
+        counter(3, 12, 'Updating', 'ripgrep'),
+        async () => {},
+      ),
+    );
+    expect(out).toHaveLength(1);
   });
 });
 

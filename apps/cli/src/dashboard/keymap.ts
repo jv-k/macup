@@ -201,6 +201,8 @@ export interface OpenWindow {
   readonly done?: boolean;
   /** Whether the doctor's report has a fix that f runs: App Store apps with no ID (#730). */
   readonly fixable?: boolean;
+  /** Whether its lines run past its rows, so the scroll keys move them. Unset, they do. */
+  readonly overflows?: boolean;
 }
 
 /** The keys of the Settings window (ADR 0099): move between its plugins, and step a plugin's setting. */
@@ -452,9 +454,11 @@ const following = (mode: Mode): boolean =>
   openWindow(mode)?.id === 'run' && openWindow(mode)?.done !== true;
 /** Whether the window on top is Settings (ADR 0099). */
 const settingsOpen = (mode: Mode): boolean => openWindow(mode)?.id === 'settings';
-/** Whether the window on top pages its lines: Doctor, Help and the run window. */
-const pages = (mode: Mode): boolean =>
-  ['doctor', 'help', 'run'].includes(openWindow(mode)?.id ?? '');
+/** Whether the window on top pages its lines: Doctor, Help and the run window, while they run past it. */
+const pages = (mode: Mode): boolean => {
+  const window = openWindow(mode);
+  return ['doctor', 'help', 'run'].includes(window?.id ?? '') && window?.overflows !== false;
+};
 
 /**
  * The help's rows, in the order it lists them in each group. A binding names
@@ -658,6 +662,26 @@ export const INFO_KEY = 'I';
 /** The key that opens the BUNDLES tab with Alt (layout H). */
 export const BUNDLES_KEY = 'b';
 
+/**
+ * The keys a held Alt shows as caps on the screen: the Actions row's buttons,
+ * the Display card's controls, the top bar's windows and the INFO and BUNDLES
+ * tabs. Rescan, Refresh's menu, Output and Quit have no cap, so the shortcuts
+ * bar keeps theirs.
+ */
+const CAPPED_KEYS: readonly string[] = [
+  BUTTON_KEYS.search,
+  BUTTON_KEYS.update,
+  BUTTON_KEYS.updateAll,
+  BUTTON_KEYS.track,
+  BUTTON_KEYS.install,
+  BUTTON_KEYS.backOut,
+  BUTTON_KEYS.view,
+  BUTTON_KEYS.subtype,
+  ...Object.values(WINDOW_KEYS),
+  INFO_KEY,
+  BUNDLES_KEY,
+];
+
 /** The keys that open a tab by its place in the bar with Alt, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -673,6 +697,14 @@ const SCROLL_KINDS = {
 } as const satisfies Record<'row' | 'page' | 'start' | 'end', readonly ScrollMove[]>;
 
 type Hint = NonNullable<Binding['hint']>;
+
+/**
+ * The drop place of a window's, a menu's or a dialog's own keys, such as
+ * enter Run or ←→ Change. A place puts them on the left of the bar, as the
+ * main screen's keys are, and leaves the right end to esc and Quit, which
+ * never drop. They are the last to drop.
+ */
+const OWN_KEY_DROP = 20;
 
 /** Whether a hint's cap is one character a table would type into its filter, as `g` is. */
 const typesCap = (cap: string): boolean =>
@@ -806,7 +838,7 @@ const dialog = (
     takes: isReturn,
     live: always,
     action: () => ({ kind: 'press-dialog' }),
-    hint: { cap: 'enter', word: 'Choose' },
+    hint: { cap: 'enter', word: 'Choose', drop: OWN_KEY_DROP },
     help: HELP.confirm,
   },
   {
@@ -814,7 +846,7 @@ const dialog = (
     takes: named(DIALOG_KEYS.yes),
     live: always,
     action: () => yes,
-    hint: { cap: DIALOG_KEYS.yes, word },
+    hint: { cap: DIALOG_KEYS.yes, word, drop: OWN_KEY_DROP },
     help: HELP.confirm,
   },
   {
@@ -824,7 +856,8 @@ const dialog = (
     action: () => ({ kind: 'dialog-focus' }),
     help: HELP.row,
   },
-  quits(layer),
+  // The quit dialog's y already says Quit, so its q quits with no hint of its own.
+  layer === 'confirm-quit' ? { ...quits(layer), hint: undefined } : quits(layer),
 ];
 
 /** The id of each menu's entries, by the menu's layer. */
@@ -879,7 +912,7 @@ const menu = <L extends MenuLayer>(
     takes: moves('row-down'),
     live: always,
     action: () => acts.move(1),
-    hint: { cap: ARROW_KEYS, word: 'Move' },
+    hint: { cap: ARROW_KEYS, word: 'Move', drop: OWN_KEY_DROP },
     help: HELP.row,
   },
   {
@@ -894,7 +927,7 @@ const menu = <L extends MenuLayer>(
     takes: isReturn,
     live,
     action: () => acts.run,
-    hint: { cap: 'enter', word: 'Run' },
+    hint: { cap: 'enter', word: 'Run', drop: OWN_KEY_DROP },
     help: HELP.open,
   },
   ...(Object.entries(keys) as [MenuEntryId[L], MenuKey][]).map(
@@ -997,6 +1030,53 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'enter', word: 'Actions', drop: 7 },
     help: HELP.open,
   },
+  // The cursor in the bundle card (layout H): Escape takes it back to the
+  // bundle table, the scroll keys move it through the card's packages, and
+  // Enter opens the Actions menu for the package at it. Enter ranks with the
+  // table's Enter, so the one key to act shows at 80 columns.
+  {
+    layer: 'bundle-open',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'bundle-cursor', step: { kind: 'back' } }),
+    hint: { cap: 'esc', word: 'Back', drop: 9 },
+    help: HELP.escape,
+  },
+  ...scrollBindings(
+    'bundle-open',
+    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
+    },
+  ),
+  {
+    layer: 'bundle-open',
+    takes: isReturn,
+    live: idle,
+    action: () => ({ kind: 'open-actions' }),
+    hint: { cap: 'enter', word: 'Actions', drop: 10 },
+    help: HELP.open,
+  },
+  // The bundle table: the scroll keys move its cursor, Enter opens the bundle
+  // at it, and a typed key filters it by name (#558). Enter ranks with the
+  // filter, so the one key into a bundle shows at 80 columns, and shows only
+  // while there is a bundle to open (#447).
+  ...scrollBindings(
+    'bundle-table',
+    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Move', drop: 9 },
+    },
+  ),
+  ...filters('bundle-table', bundleFiltered),
+  {
+    layer: 'bundle-table',
+    takes: isReturn,
+    live: hasBundles,
+    action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
+    hint: { cap: 'enter', word: 'Open', drop: 10 },
+    help: HELP.open,
+  },
   // alt+c follows enter in the hint line, and its rank ties with alt+t's and
   // comes first, so `alt+c Theme` shows before it (#535).
   {
@@ -1068,53 +1148,6 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap(BUTTON_KEYS.subtype), word: 'Subtype', drop: 7 },
     help: HELP.subtype,
   },
-  // The cursor in the bundle card (layout H): Escape takes it back to the
-  // bundle table, the scroll keys move it through the card's packages, and
-  // Enter opens the Actions menu for the package at it. Enter ranks with the
-  // table's Enter, so the one key to act shows at 80 columns.
-  {
-    layer: 'bundle-open',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'bundle-cursor', step: { kind: 'back' } }),
-    hint: { cap: 'esc', word: 'Back', drop: 9 },
-    help: HELP.escape,
-  },
-  ...scrollBindings(
-    'bundle-open',
-    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
-    {
-      row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
-    },
-  ),
-  {
-    layer: 'bundle-open',
-    takes: isReturn,
-    live: idle,
-    action: () => ({ kind: 'open-actions' }),
-    hint: { cap: 'enter', word: 'Actions', drop: 10 },
-    help: HELP.open,
-  },
-  // The bundle table: the scroll keys move its cursor, Enter opens the bundle
-  // at it, and a typed key filters it by name (#558). Enter ranks with the
-  // filter, so the one key into a bundle shows at 80 columns, and shows only
-  // while there is a bundle to open (#447).
-  ...scrollBindings(
-    'bundle-table',
-    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
-    {
-      row: { cap: ARROW_KEYS, word: 'Move', drop: 9 },
-    },
-  ),
-  {
-    layer: 'bundle-table',
-    takes: isReturn,
-    live: hasBundles,
-    action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
-    hint: { cap: 'enter', word: 'Open', drop: 10 },
-    help: HELP.open,
-  },
-  ...filters('bundle-table', bundleFiltered),
   // Under either: Alt with i, u and x acts on the open bundle, else the one at
   // the cursor, and Alt with r reads the bundles and checks every backend again. One verb
   // runs at a time, as on every tab, but the cursor keys above still act.
@@ -1236,7 +1269,7 @@ const BINDINGS: readonly Binding[] = [
     takes: named('y'),
     live: always,
     action: () => ({ kind: 'untrack' }),
-    hint: { cap: 'y', word: 'Untrack' },
+    hint: { cap: 'y', word: 'Untrack', drop: OWN_KEY_DROP },
     help: HELP.confirm,
   },
   {
@@ -1329,7 +1362,7 @@ const BINDINGS: readonly Binding[] = [
     takes: named('right'),
     live: (mode) => settingsOpen(mode) && idle(mode),
     action: () => ({ kind: 'settings-step', step: 1 }),
-    hint: { cap: `${GLYPHS.left}${GLYPHS.right}`, word: 'Change' },
+    hint: { cap: `${GLYPHS.left}${GLYPHS.right}`, word: 'Change', drop: OWN_KEY_DROP },
     help: HELP.setting,
   },
   {
@@ -1369,7 +1402,7 @@ const BINDINGS: readonly Binding[] = [
     takes: typed(BUTTON_KEYS.star),
     live: (mode) => openWindow(mode)?.id === 'about',
     action: () => ({ kind: 'star' }),
-    hint: { cap: BUTTON_KEYS.star, word: 'Star on GitHub' },
+    hint: { cap: BUTTON_KEYS.star, word: 'Star on GitHub', drop: OWN_KEY_DROP },
     help: HELP.star,
   },
   ...scrollBindings(
@@ -1403,7 +1436,7 @@ const BINDINGS: readonly Binding[] = [
       ...PREVIEW_KEYS[PREVIEW_CONFIRM[verb]],
       live: (mode) => previewing(mode)?.verb === verb && previewing(mode)?.shows === true,
       action: () => ({ kind: 'run-preview' }),
-      hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb] },
+      hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb], drop: OWN_KEY_DROP },
     }),
   ),
   ...scrollBindings(
@@ -1530,6 +1563,10 @@ export function hints(mode: Mode): readonly KeyHint[] {
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   );
   const shown = new Set<string>(own.map((h) => h.key));
+  // With no window or menu open, the bar leaves out each key that a button,
+  // tab or control shows as a cap while Alt is held, so it names only what
+  // nothing else on the screen does.
+  if (mode.modal === undefined) for (const k of CAPPED_KEYS) shown.add(altCap(k));
   return [
     ...own,
     ...hinted.flatMap(({ hint }) => {

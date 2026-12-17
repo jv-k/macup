@@ -74,8 +74,8 @@ export function previewLines(
         {
           text: `${INDENT}${
             plan.track && plan.portable !== undefined
-              ? `Tracks ${plan.portable} under bundles: in the applist.`
-              : 'Leaves bundles: in the applist as it is.'
+              ? `Adds ${plan.portable} to your tracked bundles.`
+              : 'Leaves your tracked bundles as they are.'
           }`,
           role: 'info',
         },
@@ -93,8 +93,8 @@ export function previewLines(
       {
         text: `${INDENT}${
           applistRef === undefined
-            ? `${plan.bundle} is not under bundles: in the applist, so only state.yaml forgets it.`
-            : `Drops ${applistRef} from bundles: in the applist.`
+            ? `${plan.bundle} is not one of your tracked bundles, so macup only forgets that it installed it.`
+            : `Drops ${applistRef} from your tracked bundles.`
         }`,
         role: 'info',
       },

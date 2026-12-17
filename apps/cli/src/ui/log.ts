@@ -341,14 +341,14 @@ export const capital = (text: string): string => `${text.charAt(0).toUpperCase()
 
 /** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
 export function trackedLegend(): string {
-  return `  ${paint().muted(`${GLYPHS.bullet} Tracked in applist.yaml`)}`;
+  return `  ${paint().muted(`${GLYPHS.bullet} Tracked`)}`;
 }
 
 // ── Per-package progress counter ────────────────────────────────
 
 /**
  * `3/12 Updating ripgrep`: per-item progress during a bulk run. A body for
- * {@link activity} and for the `done.` closer, never printed alone, so it
+ * {@link activity} and for the `failed.` closer, never printed alone, so it
  * composes the text and leaves the wrap to the formatter that prints it.
  */
 export function counter(idx: number, total: number, action: string, name: string): string {

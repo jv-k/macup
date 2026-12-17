@@ -277,8 +277,8 @@ export function layoutLines(
 /**
  * Where a pager is in its lines, in at most `room` cells (#445 Round 7):
  * `Lines 90 → 131 / 200`, or `90→131 / 200` where that does not fit, with
- * `, following` or `↓` while it follows new output. Shown when every line
- * is in view too, and empty only when there are no lines.
+ * `, following` or `↓` while it follows new output. Empty while every line
+ * is in view: there is nothing to say where the view is.
  */
 export function placeText(
   first: number,
@@ -287,7 +287,7 @@ export function placeText(
   room: number,
   following: boolean,
 ): string {
-  if (total === 0) return '';
+  if (total <= rows && first === 0) return '';
   const from = first + 1;
   const to = Math.min(total, first + rows);
   const wide = `Lines ${from} ${GLYPHS.arrow} ${to} / ${total}${following ? ', following' : ''}`;

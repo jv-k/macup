@@ -22,7 +22,7 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────╯ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────────────  Copy to clipboard   ─╯────╯ 
          Rescan              Search            Update all                 Untrack             Update          
   SHORTCUTS   y Copy                                                                                         esc Close 
 "

@@ -1008,7 +1008,7 @@ exports[`the gallery draws update window, two queued at 80x24 1`] = `
   11 more rows the same as the one above
  │  ◐ 1 / 2 ────────────────── Update git                                     │ 
  │                                                                            │ 
- ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS                                                          esc Close
 
 mono:
@@ -1034,7 +1034,7 @@ exports[`the gallery draws update window, two queued at 120x40 1`] = `
   23 more rows the same as the one above
  │    │  ◐ 1 / 2 ──────────────────── Update git                                                                 │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────╯ 
+ ╰────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
   SHORTCUTS                                                                                                  esc Close
 
@@ -1069,7 +1069,7 @@ exports[`the gallery draws update window, two queued at 200x60 1`] = `
   37 more rows the same as the one above
  │                                            │  ◐ 1 / 2 ──────────────────── Update git                                                                 │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
   SHORTCUTS                                                                                                                                                                                  esc Close
 
@@ -2243,7 +2243,7 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
   9 more rows the same as the one above
  │    │  Ran 5 checks                                                                                            │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯────╯ 
+ ╰────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
   SHORTCUTS   r Run again                                                                                    esc Close
 
@@ -2286,7 +2286,7 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
   29 more rows the same as the one above
  │                                            │  Ran 5 checks                                                                                            │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
   SHORTCUTS   r Run again                                                                                                                                                                    esc Close
 
@@ -2308,7 +2308,7 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  │     applist.                                                               │ 
  │                                                                            │ 
   15 more rows the same as the one above
- ╰────────────────────────────────────────────────────────── Lines 1 → 2 / 2 ─╯ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   r Run again                                            esc Close
 
 mono:
@@ -2332,7 +2332,7 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
  │    │                                                                                                          │led │ 
  │    │                                                                                                          │    │ 
   25 more rows the same as the one above
- ╰────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯────╯ 
+ ╰────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────╯ 
          Rescan              Search           Update all 5                Untrack             Update          
   SHORTCUTS   r Run again                                                                                    esc Close
 
@@ -2365,7 +2365,7 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
  │                                            │                                                                                                          │                                            │ 
   39 more rows the same as the one above
- ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 5                                                                                           Untrack               Update          
   SHORTCUTS   r Run again                                                                                                                                                                    esc Close
 
@@ -3299,13 +3299,13 @@ exports[`the gallery draws run window, backed out at 80x24 1`] = `
  │     not installed by macup                                                 │ 
  │                                                                            │ 
   10 more rows the same as the one above
- ╰──────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯ 
+ ╰─────────────────────────────────────────────────────  Copy to clipboard   ─╯ 
   SHORTCUTS   y Copy                                                 esc Close
 
 mono:
  1   MACUP   10 BUNDLES            Doctor     System     Settings     Help     ✕   
  4  ╭─ Back out finished ────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-23  ╰────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯ 
+23  ╰───────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯ 
 24   SHORTCUTS    y Copy                                                 esc Close 
 "
 `;
@@ -3326,14 +3326,14 @@ exports[`the gallery draws run window, backed out at 120x40 1`] = `
  │ ❯  │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
   23 more rows the same as the one above
- ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯────╯ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────────────  Copy to clipboard   ─╯────╯ 
           Rescan          ! Checked 5 plugins. 4 failed: pnpm…          ↓ Install bundle        ↩ Back out        
   SHORTCUTS   y Copy                                                                                         esc Close
 
 mono:
  1   MACUP   10 BUNDLES                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴─╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────╮ 
-38  ╰────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯────╯ 
+38  ╰────╰─────────────────────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯────╯ 
 39            Rescan           ! Checked 5 plugins. 4 failed: pnpm…           ↓ Install bundle          ↩ Back out         
 40   SHORTCUTS    y Copy                                                                                         esc Close 
 "
@@ -3357,14 +3357,14 @@ exports[`the gallery draws run window, backed out at 200x60 1`] = `
  │     web-dev                                │                                                                                                          │                                            │ 
  │                                            │                                                                                                          │                                            │ 
   41 more rows the same as the one above
- ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 7 / 7 ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────  Copy to clipboard   ─╯────────────────────────────────────────────╯ 
           Rescan                               ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                     ↓ Install bundle        ↩ Back out        
   SHORTCUTS   y Copy                                                                                                                                                                         esc Close
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────────────────────────────────────────────╮ 
-58  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 7 / 7 ─╯────────────────────────────────────────────╯ 
+58  ╰────────────────────────────────────────────╰─────────────────────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯────────────────────────────────────────────╯ 
 59            Rescan                                ! Checked 5 plugins. 4 failed: pnpm, pip, go, cargo.                                                      ↓ Install bundle          ↩ Back out         
 60   SHORTCUTS    y Copy                                                                                                                                                                         esc Close 
 "
@@ -4906,7 +4906,7 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
   14 more rows the same as the one above
  │  ◐ 1 / 1 ────────────────── Update typescript                              │ 
  │                                                                            │ 
- ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS                                                          esc Close
 
 mono:
@@ -4930,7 +4930,7 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
   25 more rows the same as the one above
  │    │  ◐ 1 / 1 ──────────────────── Update typescript                                                          │    │ 
  │    │                                                                                                          │    │ 
- ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────╯ 
+ ╰────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────╯ 
          Rescan              Search           Update all 1                Untrack             Update          
   SHORTCUTS                                                                                                  esc Close
 
@@ -4957,7 +4957,7 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
   45 more rows the same as the one above
  │                                            │  ◐ 1 / 1 ──────────────────── Update typescript                                                          │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────╯ 
           Rescan               Search            Update all 1                                                                                           Untrack               Update          
   SHORTCUTS                                                                                                                                                                                  esc Close
 
@@ -4985,13 +4985,13 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
  │   ✔ Updated: 1 package                                                     │ 
  │                                                                            │ 
   9 more rows the same as the one above
- ╰──────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯ 
+ ╰─────────────────────────────────────────────────────  Copy to clipboard   ─╯ 
   SHORTCUTS   y Copy                                                 esc Close
 
 mono:
  1   MACUP   9 PLUGINS             Doctor     System     Settings     Help     ✕   
  4  ╭─ Update finished ──────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-23  ╰────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯ 
+23  ╰───────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯ 
 24   SHORTCUTS    y Copy                                                 esc Close 
 "
 `;
@@ -5011,7 +5011,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
  │    │   ✔ Updated: 1 package                                                                                   │    │ 
  │    │                                                                                                          │    │ 
   24 more rows the same as the one above
- ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────╯ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────────────  Copy to clipboard   ─╯────╯ 
          Rescan              Search            Update all                 Untrack             Update          
   SHORTCUTS   y Copy                                                                                         esc Close
 
@@ -5019,7 +5019,7 @@ mono:
  1   MACUP   9 PLUGINS                 Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭────╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │     updated typescript                                                                                   │. │ │ 
-38  ╰────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────╯ 
+38  ╰────╰─────────────────────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯────╯ 
 39           Rescan                Search              Update all                   Untrack               Update           
 40   SHORTCUTS    y Copy                                                                                         esc Close 
 "
@@ -5040,7 +5040,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
  │                                            │   ✔ Updated: 1 package                                                                                   │                                            │ 
  │                                            │                                                                                                          │                                            │ 
   44 more rows the same as the one above
- ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────  Copy to clipboard   ─╯────────────────────────────────────────────╯ 
           Rescan               Search             Update all                                                                                            Untrack               Update          
   SHORTCUTS   y Copy                                                                                                                                                                         esc Close
 
@@ -5048,7 +5048,7 @@ mono:
  1   MACUP   9 PLUGINS                                                                                                 Shortcuts     Refresh     Doctor     System     Settings     Help     About     ✕   
  4  ╭──┴────────┴┴─────────┴╯       ╰┴──────┴┴───╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 1  All installed 4             │     updated typescript                                                                                   │ plugins. 4 failed: pnpm, pip, go, cargo. │ │ 
-58  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 8 / 8 ─╯────────────────────────────────────────────╯ 
+58  ╰────────────────────────────────────────────╰─────────────────────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩  ─╯────────────────────────────────────────────╯ 
 59            Rescan                 Search               Update all                                                                                              Untrack                 Update           
 60   SHORTCUTS    y Copy                                                                                                                                                                         esc Close 
 "

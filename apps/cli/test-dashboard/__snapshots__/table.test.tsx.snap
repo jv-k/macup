@@ -34,7 +34,7 @@ exports[`package table draws the table loaded 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1     ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
+ │ │  Tracked 3  All installed 6   All  Formulas 2  Casks 1       ! Checked 5 plugins. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                     Installed  Latest     State           │ 
  │ ❯   git                                                                      2.40.0 →   2.43.0     ↓ Outdated      │ 

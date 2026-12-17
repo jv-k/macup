@@ -132,7 +132,7 @@ import {
 } from './actions-row';
 import { ActionsRow } from './actions-row-view';
 import { Blank, tableBlank } from './blank';
-import { ABOUT } from './brand';
+import { VERSION_TEXT } from './brand';
 import { BundleCard, bundleCardLines, bundleCardPage } from './bundle-card';
 import type { BundleEntry } from './bundles';
 import {
@@ -1615,6 +1615,8 @@ export function Dashboard({
                   checking: doctorState.step === 'running',
                   done: runDone,
                   fixable: offeredFix !== undefined,
+                  // While every line is in view, the scroll keys move nothing and the bar leaves them out.
+                  overflows: lastWindowTop > 0,
                 },
               }
             : search.overlay !== undefined
@@ -2038,6 +2040,8 @@ export function Dashboard({
       following={following && !runDone}
       status={status}
       button={button}
+      // The Doctor's one Checking line is no page to count yet.
+      counted={!(shownWindow === 'doctor' && doctorState.step === 'running')}
       colors={theme}
       onClose={closeWindow}
       {...pagerMouse}
@@ -2084,7 +2088,7 @@ export function Dashboard({
             },
       )
     ) : shownWindow === 'help' ? (
-      pager('Help', { text: `macup ${ABOUT.versionLabel}` })
+      pager('Help', { text: `macup ${VERSION_TEXT}` })
     ) : shownWindow === 'run' && runVerb !== undefined ? (
       pager(
         // `Backing out` while the verb runs, then `Back out finished` (layout H).
@@ -2130,7 +2134,8 @@ export function Dashboard({
               )
             : []
         }
-        waiting={doctorState.step === 'failed' ? doctorState.reason : 'Checking'}
+        // The spinner the Doctor window shows while the same checks run.
+        waiting={doctorState.step === 'failed' ? doctorState.reason : `${spinner} Checking`}
         screen={screen}
         colors={theme}
         onClose={closeWindow}

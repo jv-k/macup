@@ -362,7 +362,8 @@ export function keepRunLines(said: readonly RunLine[]): readonly RunLine[] {
  * its row. Once the run is `done`, a Summary heading ends it, with how many
  * results came out each way, where the run worked on a package. With
  * `summary` false, as when the queue at the window's top already lists each
- * package's outcome, it has none.
+ * package's outcome and versions, it has none, and a heading leaves the
+ * versions to the queue.
  */
 export function updateWindowLines(
   said: readonly RunLine[],
@@ -380,7 +381,7 @@ export function updateWindowLines(
       if (step === undefined) {
         lines.push({ kind: 'head', title: line.text });
       } else {
-        const range = versions(step.key);
+        const range = summary ? versions(step.key) : undefined;
         lines.push({
           kind: 'head',
           place: { index: step.index, total: step.total },
@@ -403,7 +404,13 @@ export function updateWindowLines(
   }
   // Where the queue lists how each package went, a line that only says one
   // went well repeats it; a warning or a failure says more, so it stays.
-  if (!summary) return trimBlanks(lines.filter((l) => !(l.kind === 'result' && l.tone === 'good')));
+  if (!summary) {
+    const kept = lines.filter((l) => !(l.kind === 'result' && l.tone === 'good'));
+    // A dropped result leaves its blank line beside the next step's: keep one.
+    return trimBlanks(
+      kept.filter((l, i) => !(l.kind === 'blank' && kept[i - 1]?.kind === 'blank')),
+    );
+  }
   if (!done) return lines;
   const counts = new Map<string, { tone: Tone; count: number }>();
   for (const line of lines) {

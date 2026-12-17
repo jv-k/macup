@@ -68,13 +68,13 @@ BREW (3)
     ✔ iterm2 3.5
 --
   ! brew      8  deno, gh, netlify-cli, pipenv, a, b +2
-  ✔ npm       up to date
-  ? appstore  1 uncheckable
-  ? pip       unavailable: missing: pip
+  ✔ npm          up to date
+  ? appstore  1  uncheckable
+  ? pip          unavailable: missing: pip
 
   8 packages outdated, 1 uncheckable. Run `macup all update` to upgrade.
 --
-  ? appstore  1 uncheckable
+  ? appstore  1  uncheckable
 
   1 package uncheckable. Currency could not be determined.
 --

@@ -27,16 +27,17 @@ macup brew update --dry-run
 macup npm install --dry-run
 ```
 
-Each line is printed in the form `[dry-run] <cmd>`:
+Each line is printed in the form `[dry-run] <cmd>`, indented under the step
+that would run it:
 
 ```text
-[dry-run] brew install git
-[dry-run] brew upgrade jq
-[dry-run] npm install -g typescript
-[dry-run] pnpm add -g eslint
-[dry-run] mas install 497799835
-[dry-run] xcode-select --install
-[dry-run] softwareupdate --install macOS --verbose
+  [dry-run] brew install git
+  [dry-run] brew upgrade jq
+  [dry-run] npm install -g typescript
+  [dry-run] pnpm add -g eslint
+  [dry-run] mas install 497799835
+  [dry-run] xcode-select --install
+  [dry-run] softwareupdate --install macOS --verbose
 ```
 
 No subprocess executes: each plugin returns before reaching the runner.
@@ -117,7 +118,7 @@ from a person. On a terminal, `--dry-run --no-defer` prints each quit command it
 would run after a yes, and runs none:
 
 ```text
-[dry-run] osascript -e 'quit app "iTerm"'
+  [dry-run] osascript -e 'quit app "iTerm"'
 ```
 
 ## Automatic backups

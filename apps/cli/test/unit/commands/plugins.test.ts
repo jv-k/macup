@@ -125,6 +125,29 @@ describe('formatPluginsReport', () => {
     expect(out).toContain('list, install, update, track, untrack');
   });
 
+  // Catches a header that says the total twice when every plugin is
+  // available, and a last column that runs past a narrow terminal.
+  it('leaves out the available count when it is the total, and wraps the last column to the terminal', () => {
+    const plugins = [
+      mkPlugin({
+        id: 'brew',
+        displayName: 'Homebrew',
+        capabilities: caps({ install: true, update: true, track: true, untrack: true }),
+      }),
+    ];
+    const report = buildPluginsReport(plugins, { platform: 'darwin', onPath: () => true });
+    expect(formatPluginsReport(report).split('\n')[0]).toBe('  PLUGINS (1)');
+    // The last column starts at cell 20: 2 + glyph 2 + id 4 + 2 + name 8 + 2.
+    expect(formatPluginsReport(report, { wrap: 44 }).split('\n').slice(2)).toEqual([
+      '  ✔ brew  Homebrew  list, install, update,',
+      '                    track, untrack',
+    ]);
+    // In a pipe, the row stays whole.
+    expect(formatPluginsReport(report).split('\n')[2]).toBe(
+      '  ✔ brew  Homebrew  list, install, update, track, untrack',
+    );
+  });
+
   it('names the subtypes after the plugin name when it has more than one', () => {
     const plugins = [
       mkPlugin({

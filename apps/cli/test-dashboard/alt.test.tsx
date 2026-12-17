@@ -22,7 +22,7 @@ describe('the Alt key caps', () => {
       expect(held).toContain(' b  + BUNDLES');
       expect(held).toContain(' I  INFO');
       expect(held).toContain(` ? ${GLYPHS.pillLeft} Help`);
-      expect(held).toContain(' u  Update 1 package');
+      expect(held).toContain(' u  Update   ');
 
       view.hold();
       await view.press(() => view.mockInput.pressKey('u', { meta: true }));

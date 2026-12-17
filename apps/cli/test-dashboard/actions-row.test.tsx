@@ -75,6 +75,21 @@ describe('the Actions row (layout H)', () => {
     }
   });
 
+  // Catches a label cut to `Update all…` at 80 columns, which hides the
+  // whole word for a count the tab's marker already gives.
+  it('drops the count from Update all before it cuts the label', async () => {
+    const view = await renderDashboard(80, 24, BUNDLED);
+    try {
+      await view.answer();
+      const row = actionsRow(view);
+      expect(row).toContain('Update all');
+      expect(row).not.toMatch(/Update all \d/);
+      expect(row).not.toContain(`Update all${GLYPHS.ellipsis}`);
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a fill that drifts from the risk scheme as the row draws it:
   // Update and Install bundle good, Update all warning, Untrack and Back out
   // bad, and Rescan and Track on the faint fill.

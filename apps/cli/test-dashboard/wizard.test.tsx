@@ -14,6 +14,7 @@ import {
   gesture,
   pressKey,
   renderDashboard,
+  shownTab,
   skipSetup,
   wizardSteps,
 } from './harness';
@@ -69,7 +70,7 @@ describe('the first-run wizard (#673)', () => {
       expect(applist).toContain('- cli-essentials');
       // The Update window closes onto the ALL tab, with the new tracked rows.
       await view.pressEscape();
-      expect(view.captureCharFrame().split('\n')[0]).toContain(' ALL ');
+      expect(shownTab(view)).toMatch(/^ALL/);
       expect(view.captureCharFrame()).toContain('ripgrep');
     } finally {
       await view.dispose();

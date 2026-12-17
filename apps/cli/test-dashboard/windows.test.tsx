@@ -44,18 +44,23 @@ function closeOf(view: View, title: string): { x: number; y: number } {
   return { x: (lines[y] ?? '').indexOf(GLYPHS.close), y };
 }
 
-/** The bottom edge of a pager: the lowest row that says which lines show. */
+/**
+ * The bottom edge of a pager: the lowest row that says which lines show, or,
+ * while every line is in view, the lowest edge that holds the window's button.
+ */
 const statusRow = (view: View): string =>
   [...view.captureCharFrame().split('\n')]
     .reverse()
-    .find((line) => /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line)) ?? '';
+    .find(
+      (line) =>
+        /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line) ||
+        (line.includes('╰') && /Copy to clipboard|Fix IDs/.test(line)),
+    ) ?? '';
 
-/** A pager's status row: two rows over its bottom edge, a blank row between. */
-const stepRow = (view: View): string => {
-  const lines = view.captureCharFrame().split('\n');
-  // The status row sits over a blank row, above the window's bottom edge.
-  return lines[lines.lastIndexOf(statusRow(view)) - 2] ?? '';
-};
+/** A run window's status row: the lowest row that gives a step as `index / total` and a bar. */
+const stepRow = (view: View): string =>
+  [...view.captureCharFrame().split('\n')].reverse().find((line) => / \d+ \/ \d+ ─+ /.test(line)) ??
+  '';
 
 describe('the floating windows', () => {
   // Catches a window that one of its ways out cannot close, its `✕`
@@ -199,7 +204,7 @@ describe('the floating windows', () => {
         /Mac App Store IDs +2 apps have no ID, so a new Mac cannot install them: GarageBand, Notez/,
       );
       expect(before).toContain('f Fix IDs');
-      expect(statusRow(view)).toMatch(/╰─+ {2}Fix IDs {2}Lines 1 → \d+ \/ \d+ ─╯/);
+      expect(statusRow(view)).toMatch(/╰─+ {2}Fix IDs +─╯/);
 
       const button = locate(view, ' Fix IDs ');
       view.hold();
@@ -234,7 +239,7 @@ describe('the floating windows', () => {
       expect(done).toMatch(/── 1 \/ 1 {3}Update typescript {2}5\.3\.3 → 5\.4\.0 ─+ npm ──/);
       expect(done).toContain(`${GLYPHS.success} Updated: typescript`);
       expect(done).toContain('── Summary ');
-      expect(statusRow(view)).toMatch(/╰─+ {2}Copy to clipboard {2}Lines 1 → \d+ \/ \d+ ─╯/);
+      expect(statusRow(view)).toMatch(/╰─+ {2}Copy to clipboard +─╯/);
 
       await pressKey(view, 'y');
       expect(view.copies).toHaveLength(1);

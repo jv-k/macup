@@ -1956,8 +1956,8 @@ export function Dashboard({
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
   // The package card's title, in its top edge between the folder tabs: what
   // the card shows, and where a longer list is, then the bundle table's
-  // filter. A plugin tab's card has none, because the breadcrumb names the
-  // tab, and its filter shows in the Display row (layout H).
+  // filter. A plugin tab's card has none, because the open folder tab names
+  // the plugin, and its filter shows in the Display row (layout H).
   const cardTitle = overlay
     ? 'Search'
     : onBundles
@@ -2577,7 +2577,10 @@ export function Dashboard({
                 ]
               : [
                   // The folder tab under it names the plugin, so the crumb stops here.
-                  { text: `${plugins.length} PLUGINS`, fill: theme.pillSelected ?? theme.selection },
+                  {
+                    text: `${plugins.length} PLUGINS`,
+                    fill: theme.pillSelected ?? theme.selection,
+                  },
                 ]),
           ]}
           buttons={WINDOW_BUTTONS.filter(

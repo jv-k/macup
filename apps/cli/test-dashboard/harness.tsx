@@ -938,6 +938,25 @@ export async function openTab(view: View, tabs: number): Promise<void> {
   await tabTo(view, tabs);
 }
 
+/**
+ * The open folder tab's label, such as `BREW ↓2`: the tab whose left edge
+ * turns out into the panel's top edge (`╯`), where the other tabs stand on
+ * it (`┴`). Only the left edge is read, as a window can cover the right. The
+ * breadcrumb stops at the plugin count, so a test reads the open tab here.
+ */
+export function shownTab(view: View): string {
+  const lines = view.captureCharFrame().split('\n');
+  const labels = lines.findIndex((line) => line.includes('││'));
+  const edge = lines[labels + 1] ?? '';
+  const label = lines[labels] ?? '';
+  for (let col = edge.indexOf('╯'); col >= 0; col = edge.indexOf('╯', col + 1)) {
+    if (label[col] !== '│') continue;
+    const end = label.indexOf('│', col + 1);
+    return label.slice(col + 1, end < 0 ? undefined : end).trim();
+  }
+  return '';
+}
+
 /** Press a key, one frame. */
 export const pressKey = (view: View, name: string) =>
   view.press(() => view.mockInput.pressKey(name));

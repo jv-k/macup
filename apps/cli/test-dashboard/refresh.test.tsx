@@ -15,6 +15,7 @@ import {
   pressAlt,
   pressKey,
   renderDashboard,
+  shownTab,
   typeText,
 } from './harness';
 
@@ -89,7 +90,7 @@ describe('the Refresh button (#677)', () => {
       const applist = await view.applist();
       expect(applist).toContain('casks: [ iterm2, firefox, visual-studio-code ]');
       expect(applist).toContain('npm: [ typescript ]');
-      expect(view.captureCharFrame().split('\n')[0]).toContain(' ALL ');
+      expect(shownTab(view)).toMatch(/^ALL/);
       expect(rowOf(view, 'firefox')).not.toBe('');
     } finally {
       await view.dispose();

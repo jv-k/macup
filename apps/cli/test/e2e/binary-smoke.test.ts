@@ -282,8 +282,10 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     // Everything the binary said it would run is a call the guard below
     // recognises as mutating, so the guard is proven non-vacuous by the same
     // output it protects. Then: none of those calls reached a stub.
+    // Each line hangs under the step that would run it.
     const planned = stdout
       .split('\n')
+      .map((line) => line.trimStart())
       .filter((line) => line.startsWith('[dry-run] '))
       .map((line) => line.slice('[dry-run] '.length));
     expect(planned.length).toBeGreaterThanOrEqual(5);

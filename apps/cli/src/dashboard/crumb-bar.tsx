@@ -1,7 +1,7 @@
 /**
  * The top bar (layout H, ADR 0100): a breadcrumb on the left, `MACUP › 9
- * PLUGINS › BREW`, or `MACUP › 4 BUNDLES` on the BUNDLES tab, and the
- * buttons on the right.
+ * PLUGINS`, or `MACUP › 4 BUNDLES` on the BUNDLES tab, and the buttons on
+ * the right. The open folder tab names the plugin (ADR 0110).
  *
  * The breadcrumb is a chain of pills, each in bold dark letters on its
  * fill. Where the theme's pills are round (`roundPills`), each ends in the

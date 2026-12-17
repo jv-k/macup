@@ -137,3 +137,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0107](0107-the-dashboard-searches-the-tabs-plugins-and-installs-and-tracks-a-result.md) | The Dashboard searches the tab's plugins, and installs and tracks a result | accepted |
 | [0108](0108-a-spinner-or-step-leaves-no-line-when-it-succeeds.md) | A spinner or step leaves no line when it succeeds | accepted |
 | [0109](0109-the-shortcuts-bar-leaves-out-keys-a-cap-shows.md) | The shortcuts bar leaves out keys a cap shows | accepted |
+| [0110](0110-the-dashboard-names-the-open-tab-and-the-line-count-once.md) | The Dashboard names the open tab once, and counts lines only when they scroll | accepted |

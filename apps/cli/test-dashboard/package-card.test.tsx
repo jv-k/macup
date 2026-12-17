@@ -19,6 +19,7 @@ import {
   openTab,
   pressAlt,
   renderDashboard,
+  shownTab,
   typeText,
 } from './harness';
 
@@ -144,7 +145,7 @@ describe('the package card (layout H)', () => {
 
       expect(cursorLine(view)).toMatch(/git .*Updating/);
       expect(bottomEdge(view)).toContain(' / 3 ');
-      expect(view.captureCharFrame().split('\n')[0]).toContain('BREW');
+      expect(shownTab(view)).toMatch(/^BREW/);
       await view.answer();
     } finally {
       await view.dispose();

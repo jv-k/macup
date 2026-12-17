@@ -1,5 +1,5 @@
-// The top bar (layout H, ADR 0100): the breadcrumb, `MACUP › 9 PLUGINS ›
-// ALL` or `MACUP › N BUNDLES`, then Shortcuts, Refresh, Doctor, System,
+// The top bar (layout H, ADR 0100): the breadcrumb, `MACUP › 9 PLUGINS`
+// or `MACUP › N BUNDLES`, then Shortcuts, Refresh, Doctor, System,
 // Help, About and the close button, each with round ends where the theme's
 // pills are round and square ends elsewhere.
 
@@ -14,6 +14,7 @@ import {
   pressAlt,
   pressKey,
   renderDashboard,
+  shownTab,
   toggleShortcuts,
 } from './harness';
 
@@ -64,8 +65,11 @@ describe('top bar', () => {
     try {
       await view.answer();
       const buttons = ['Shortcuts', 'Refresh', 'Doctor', 'System', 'Help', 'About', GLYPHS.close];
-      expect(order(bar(view), [' MACUP ', ' 9 PLUGINS ', ' ALL ', ...buttons])).not.toContain(-1);
+      expect(order(bar(view), [' MACUP ', ' 9 PLUGINS ', ...buttons])).not.toContain(-1);
       expect(bar(view)).not.toContain('Info');
+      // The folder tab names the plugin, so the breadcrumb stops at the count.
+      expect(bar(view)).not.toContain(' ALL ');
+      expect(shownTab(view)).toMatch(/^ALL/);
       // Monokai Modern's background on its yellow, then the arrow into the muted crumb.
       expect(view.styleOf(' MACUP ')[0]?.bg).toBe('#ffd866');
 
